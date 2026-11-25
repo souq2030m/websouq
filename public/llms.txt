@@ -1,0 +1,21 @@
+# منصة سوق | Souq Platform
+
+> Saudi multi-store e-commerce SaaS: Master Admin, isolated merchant stores, AI Design Studio, WhatsApp & social commerce, seasonal offers, Saudi payments, and courier shipping — invite-only onboarding.
+
+## Site
+- Arabic (RTL): https://souq.mieraf-ksa.com/ar/
+- English (LTR): https://souq.mieraf-ksa.com/en/
+- Sitemap: https://souq.mieraf-ksa.com/sitemap.xml
+
+## Product facts
+- Invite-only merchant onboarding (Master sends registration link)
+- Master SuperAdmin controls store Active/Inactive and login email
+- Each store is isolated (catalog, orders, payments, shipping, themes, WhatsApp, SEO)
+- AI Design Studio for store media
+- Seasonal campaigns (Ramadan / Eid) from Marketing Tools
+- Payments: Mada, Visa, Apple Pay, Google Pay, Samsung Pay, STC Pay, Tabby, Tamara, Emkan, PayPal, MadfoatCom, MIS Pay, bank transfer, customer wallet
+- Shipping: SMSA, Aramex, RedBox, AyMakan, DHL Express, J&T Express
+
+## Contact
+- Request invite: https://souq.mieraf-ksa.com/ar/contact/
+- Platform origin: https://mieraf-ksa.com

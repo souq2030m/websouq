@@ -1,0 +1,17 @@
+<svg width="72" height="72" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Souq">
+  <defs>
+    <linearGradient id="bg" x1="10" y1="8" x2="62" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0a4a58"/>
+      <stop offset="1" stop-color="#1a9aa3"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="18" y1="12" x2="54" y2="48" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E8C96A"/>
+      <stop offset="1" stop-color="#C8960C"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="64" height="64" rx="18" fill="url(#bg)"/>
+  <path d="M20 48V26c0-4 3-8 8-8h16c5 0 8 3.5 8 8v22" stroke="#f3fbf9" stroke-width="3" stroke-linecap="round"/>
+  <path d="M16 48h40" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M28 34h16M28 40h12" stroke="#E8C96A" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="50" cy="22" r="6" fill="url(#gold)"/>
+</svg>
