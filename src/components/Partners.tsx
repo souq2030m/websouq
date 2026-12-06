@@ -7,7 +7,6 @@ import { clientBrands, clientLabel } from "@/lib/brandAssets";
 import { siteConfig } from "@/lib/env";
 import { ClientStoreLogo } from "@/components/brand/BrandLogos";
 import { LogoCarousel } from "@/components/LogoCarousel";
-import { SectionDecor } from "./SectionDecor";
 import { Reveal } from "./Reveal";
 
 const clientHrefs = {
@@ -20,9 +19,8 @@ export function Partners({ locale }: { locale: Locale }) {
   const t = getDict(locale);
 
   return (
-    <section id="partners" className="souq-section partners-section !py-14">
-      <SectionDecor tone="mist" />
-      <div className="souq-container relative z-[1] space-y-12">
+    <section id="partners" className="souq-section partners-section">
+      <div className="souq-container space-y-10">
         <Reveal>
           <div className="section-head max-w-2xl">
             <p className="souq-eyebrow">{t.partnersEyebrow}</p>
@@ -60,16 +58,11 @@ export function Partners({ locale }: { locale: Locale }) {
           </ul>
         </div>
 
-        <div className="space-y-7">
-          <Reveal>
-            <h3 className="partners-block-title">{t.partnersLogosTitle}</h3>
-          </Reveal>
-          <Reveal y={10}>
-            <LogoCarousel locale={locale} kind="pay" label={t.partnersPayLabel} />
-          </Reveal>
-          <Reveal y={10} delay={0.05}>
-            <LogoCarousel locale={locale} kind="ship" label={t.partnersShipLabel} />
-          </Reveal>
+        {/* Carousels stay outside Reveal so logos never hide as empty white boxes */}
+        <div className="partners-rails">
+          <h3 className="partners-block-title">{t.partnersLogosTitle}</h3>
+          <LogoCarousel locale={locale} kind="pay" label={t.partnersPayLabel} />
+          <LogoCarousel locale={locale} kind="ship" label={t.partnersShipLabel} />
         </div>
       </div>
     </section>

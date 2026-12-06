@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ExternalLink } from "lucide-react";
+import { ArrowUpRight, ExternalLink } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import { getDict } from "@/i18n/dictionary";
 import { siteConfig } from "@/lib/env";
@@ -24,68 +24,60 @@ export function Footer({ locale }: { locale: Locale }) {
   ];
 
   return (
-    <footer className="border-t border-[color:var(--souq-border)] bg-white">
-      <div className="souq-container grid gap-10 py-12 md:grid-cols-4">
-        <div className="md:col-span-1">
-          <div className="mb-3 flex items-center gap-2">
-            <SouqLogo size={40} withWordmark locale={locale} />
-          </div>
-          <p className="max-w-sm font-medium text-[color:rgba(6,42,50,0.82)]">{t.footerTagline}</p>
-          <div className="mt-4">
-            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[color:var(--souq-mid)]">
-              {t.footerSocial}
-            </p>
+    <footer className="site-footer">
+      <div className="souq-container site-footer-main">
+        <div className="site-footer-brand">
+          <Link href={`/${locale}`} className="site-footer-logo">
+            <SouqLogo size={42} withWordmark locale={locale} />
+          </Link>
+          <p className="site-footer-tagline">{t.footerTagline}</p>
+          <div className="site-footer-social">
+            <p className="site-footer-label">{t.footerSocial}</p>
             <SocialLinks />
           </div>
         </div>
-        <div>
-          <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-[color:var(--souq-mid)]">
-            {t.footerNav}
-          </h3>
-          <ul className="space-y-2 font-semibold text-[color:rgba(6,42,50,0.8)]">
+
+        <div className="site-footer-col">
+          <h3 className="site-footer-label">{t.footerNav}</h3>
+          <ul className="site-footer-links">
             {nav.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="transition-colors duration-300 hover:text-[color:var(--souq-accent)]">
-                  {item.label}
-                </Link>
+                <Link href={item.href}>{item.label}</Link>
               </li>
             ))}
           </ul>
         </div>
-        <div>
-          <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-[color:var(--souq-mid)]">
-            {t.footerLiveStores}
-          </h3>
-          <ul className="space-y-2 font-semibold text-[color:rgba(6,42,50,0.8)]">
+
+        <div className="site-footer-col">
+          <h3 className="site-footer-label">{t.footerLiveStores}</h3>
+          <ul className="site-footer-links">
             {stores.map((s) => (
               <li key={s.href}>
-                <a
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 transition-colors duration-300 hover:text-[color:var(--souq-accent)]"
-                >
+                <a href={s.href} target="_blank" rel="noopener noreferrer">
                   {s.label}
-                  <ExternalLink size={14} />
+                  <ExternalLink size={13} aria-hidden />
                 </a>
               </li>
             ))}
           </ul>
         </div>
-        <div className="glass p-5">
-          <p className="font-display text-lg font-bold text-[color:var(--souq-deep)]">{t.ctaOpenStore}</p>
-          <p className="mt-2 text-sm font-medium text-[color:rgba(6,42,50,0.82)]">{t.contactPreviewBody}</p>
-          <Link href={`/${locale}/contact`} className="btn btn-primary mt-4">
+
+        <div className="site-footer-cta">
+          <p className="site-footer-cta-title">{t.ctaOpenStore}</p>
+          <p className="site-footer-cta-body">{t.contactPreviewBody}</p>
+          <Link href={`/${locale}/contact`} className="btn btn-footer">
             {t.ctaRequestInvite}
+            <ArrowUpRight size={16} />
           </Link>
         </div>
       </div>
-      <div className="border-t border-[color:var(--souq-border)]">
-        <div className="souq-container flex flex-wrap items-center justify-between gap-2 py-4 text-sm text-[color:var(--souq-text-muted)]">
+
+      <div className="site-footer-bottom">
+        <div className="souq-container site-footer-bottom-inner">
           <span>
             © {year} {t.brand}. {t.footerRights}
           </span>
-          <span className="text-[color:var(--souq-mid)]">{t.footerLegal}</span>
+          <span className="site-footer-legal">{t.footerLegal}</span>
         </div>
       </div>
     </footer>

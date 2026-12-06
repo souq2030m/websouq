@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { easeOutExpo } from "@/lib/motion";
 
 type Props = {
   href: string;
@@ -15,8 +16,10 @@ type Props = {
 
 export function SuccessLink({ href, className = "", children, external, successLabel }: Props) {
   const [burst, setBurst] = useState(false);
+  const reduce = useReducedMotion();
 
   function trigger() {
+    if (reduce) return;
     setBurst(true);
     window.setTimeout(() => setBurst(false), 900);
   }
@@ -35,7 +38,7 @@ export function SuccessLink({ href, className = "", children, external, successL
             initial={{ opacity: 0, scale: 0.7, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: -6 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.28, ease: easeOutExpo }}
             className="inline-flex items-center gap-2"
           >
             <Check size={17} strokeWidth={2.6} />
@@ -47,7 +50,7 @@ export function SuccessLink({ href, className = "", children, external, successL
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: 0.22, ease: easeOutExpo }}
             className="inline-flex items-center gap-2"
           >
             {children}

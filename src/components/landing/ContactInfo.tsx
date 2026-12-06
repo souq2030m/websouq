@@ -6,6 +6,7 @@ import { motion, useInView } from "motion/react";
 import { ArrowUpRight, Link2, Mail, MessageCircle, Phone, ShieldCheck } from "lucide-react";
 import { useRef } from "react";
 import type { Locale } from "@/i18n/config";
+import { scrollViewport } from "@/lib/motion";
 import { getDict } from "@/i18n/dictionary";
 import { onboardingUrl, siteConfig } from "@/lib/env";
 import { socialLinks } from "@/lib/social";
@@ -14,7 +15,7 @@ import { SuccessLink } from "./SuccessLink";
 export function ContactInfo({ locale }: { locale: Locale }) {
   const t = getDict(locale);
   const ref = useRef<HTMLElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.2 });
+  const inView = useInView(ref, scrollViewport);
   const phoneTel = siteConfig.contactPhone.replace(/\s/g, "");
 
   const rows = [
@@ -55,7 +56,7 @@ export function ContactInfo({ locale }: { locale: Locale }) {
           <motion.div
             className="contact-copy"
             initial={{ opacity: 0, y: 20 }}
-            animate={inView ? { opacity: 1, y: 0 } : undefined}
+            animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
             transition={{ duration: 0.65 }}
           >
             <p className="souq-eyebrow">{t.infoEyebrow}</p>
@@ -69,7 +70,7 @@ export function ContactInfo({ locale }: { locale: Locale }) {
                   <motion.li
                     key={row.label}
                     initial={{ opacity: 0, y: 14 }}
-                    animate={inView ? { opacity: 1, y: 0 } : undefined}
+                    animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
                     transition={{ duration: 0.45, delay: 0.08 + i * 0.05 }}
                   >
                     <a
@@ -108,7 +109,7 @@ export function ContactInfo({ locale }: { locale: Locale }) {
           <motion.aside
             className="contact-media"
             initial={{ opacity: 0, y: 20 }}
-            animate={inView ? { opacity: 1, y: 0 } : undefined}
+            animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
             transition={{ duration: 0.65, delay: 0.08 }}
           >
             <div className="contact-media-frame">

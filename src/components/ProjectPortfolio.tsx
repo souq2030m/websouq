@@ -5,6 +5,7 @@ import { ArrowUpRight, ExternalLink } from "lucide-react";
 import { motion, useInView } from "motion/react";
 import { useRef } from "react";
 import type { Locale } from "@/i18n/config";
+import { scrollViewport } from "@/lib/motion";
 import { getDict } from "@/i18n/dictionary";
 import { siteConfig } from "@/lib/env";
 import { SuccessLink } from "./landing/SuccessLink";
@@ -19,7 +20,7 @@ export function ProjectPortfolio({ locale, showHeader = true, limit }: Props) {
   const t = getDict(locale);
   const isAr = locale === "ar";
   const ref = useRef<HTMLElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.15 });
+  const inView = useInView(ref, scrollViewport);
 
   const projects = [
     {
@@ -74,7 +75,7 @@ export function ProjectPortfolio({ locale, showHeader = true, limit }: Props) {
               rel="noopener noreferrer"
               className={`portfolio-card ${i === 0 ? "portfolio-card-featured" : ""}`}
               initial={{ opacity: 0, y: 28 }}
-              animate={inView ? { opacity: 1, y: 0 } : undefined}
+              animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
               transition={{ duration: 0.6, delay: 0.08 * i, ease: [0.22, 1, 0.36, 1] }}
             >
               <div className="portfolio-media">

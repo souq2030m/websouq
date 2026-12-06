@@ -28,8 +28,8 @@ function replyFor(input: string, locale: Locale): string {
   }
   if (/price|سعر|باق|pricing|plan|مجاني|free|pro|premium/.test(q)) {
     return isAr
-      ? "الباقات: مجاني ٠ ر.س، برو ٣٠٠ ر.س، بريميوم ٥٠٠ ر.س شهرياً. التفعيل عبر دعوة الماستر."
-      : "Plans: Free 0 SAR, Pro 300 SAR, Premium 500 SAR / month. Activation is invite-only via Master.";
+      ? "الباقات: أساسي ١٠٠، احترافي ٣٠٠، مميز ٥٠٠ ر.س شهرياً. خصم ٦ أشهر ١٥٪ و١٢ شهراً ٢٥٪. إضافات الذكاء مقفلة حتى الدفع وموافقة الماستر. المميز: هوستنجر والنطاق مجاناً لأول ٢٠ متجراً."
+      : "Plans: Starter 100, Pro 300, Premium 500 SAR/mo. 6mo −15%, 12mo −25%. AI add-ons locked until pay + Master unlock. Premium: free Hostinger+domain for first 20 stores.";
   }
   if (/login|دخول|invite|دعو|سجل|register|onboard/.test(q)) {
     return isAr
@@ -53,6 +53,7 @@ export function AiChatBot({ locale }: { locale: Locale }) {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [nearFooter, setNearFooter] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
 
   const starter = useMemo<Msg>(
@@ -75,6 +76,21 @@ export function AiChatBot({ locale }: { locale: Locale }) {
     if (!listRef.current) return;
     listRef.current.scrollTop = listRef.current.scrollHeight;
   }, [messages, open]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const remaining =
+        document.documentElement.scrollHeight - (window.scrollY + window.innerHeight);
+      setNearFooter(remaining < 220);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
 
   const quick = isAr
     ? [
@@ -106,7 +122,7 @@ export function AiChatBot({ locale }: { locale: Locale }) {
   }
 
   return (
-    <div className={`ai-chat ${open ? "is-open" : ""}`}>
+    <div className={`ai-chat ${open ? "is-open" : ""} ${nearFooter ? "is-lifted" : ""}`}>
       {open ? (
         <div className="ai-chat-panel" role="dialog" aria-label={isAr ? "محادثة سوق" : "Souq chat"}>
           <div className="ai-chat-head">
@@ -158,7 +174,7 @@ export function AiChatBot({ locale }: { locale: Locale }) {
 
       <button
         type="button"
-        className="float-btn float-btn-chat"
+        className={`float-btn float-btn-chat ${nearFooter ? "is-lifted" : ""}`}
         aria-label={isAr ? "فتح المساعد" : "Open assistant"}
         onClick={() => setOpen((v) => !v)}
       >

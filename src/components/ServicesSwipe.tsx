@@ -1,6 +1,5 @@
 "use client";
 
-import { motion, useInView } from "motion/react";
 import { useRef } from "react";
 import {
   BellRing,
@@ -15,6 +14,7 @@ import {
 } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import { getDict } from "@/i18n/dictionary";
+import { Reveal } from "./Reveal";
 
 const icons: LucideIcon[] = [
   LayoutDashboard,
@@ -27,10 +27,11 @@ const icons: LucideIcon[] = [
   BellRing,
 ];
 
+const tones = ["deep", "accent", "gold", "mid", "accent", "deep", "mid", "gold"] as const;
+
 export function ServicesSwipe({ locale, limit }: { locale: Locale; limit?: number }) {
   const t = getDict(locale);
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.15 });
+  const trackRef = useRef<HTMLDivElement>(null);
 
   const items = [
     { title: t.service1Title, body: t.service1Body },
@@ -44,29 +45,31 @@ export function ServicesSwipe({ locale, limit }: { locale: Locale; limit?: numbe
   ].slice(0, limit ?? 8);
 
   return (
-    <div ref={ref}>
-      <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-[color:rgba(6,42,50,0.78)]">
-        <span className="inline-block h-1 w-8 rounded-full bg-[color:var(--souq-accent-soft)]" />
+    <div className="services-swipe">
+      <p className="services-swipe-hint">
+        <span className="services-swipe-hint-bar" aria-hidden />
         {t.swipeHint}
       </p>
-      <div className="swipe-track">
+
+      <div ref={trackRef} className="swipe-track" tabIndex={0}>
         {items.map((item, i) => {
           const Icon = icons[i] ?? ShoppingBag;
+          const tone = tones[i % tones.length];
+          const n = String(i + 1).padStart(2, "0");
           return (
-            <motion.article
-              key={item.title}
-              className="swipe-card"
-              initial={{ opacity: 0, x: 24 }}
-              animate={inView ? { opacity: 1, x: 0 } : undefined}
-              transition={{ duration: 0.55, delay: 0.05 * i, ease: [0.22, 1, 0.36, 1] }}
-              whileHover={{ y: -6, transition: { duration: 0.35 } }}
-            >
-              <div className="icon-badge mb-4">
-                <Icon size={20} strokeWidth={2.15} />
-              </div>
-              <h3 className="font-display text-xl font-bold text-[color:var(--souq-deep)]">{item.title}</h3>
-              <p className="mt-2 text-sm font-medium leading-relaxed text-[color:rgba(6,42,50,0.84)]">{item.body}</p>
-            </motion.article>
+            <Reveal key={item.title} delay={Math.min(i * 0.04, 0.16)} y={12}>
+              <article className={`swipe-tile swipe-tone-${tone}`}>
+                <div className="swipe-tile-top">
+                  <span className="swipe-tile-icon" aria-hidden>
+                    <Icon size={20} strokeWidth={2.1} />
+                  </span>
+                  <span className="swipe-tile-index">{n}</span>
+                </div>
+                <h3 className="swipe-tile-title">{item.title}</h3>
+                <p className="swipe-tile-body">{item.body}</p>
+                <span className="swipe-tile-accent" aria-hidden />
+              </article>
+            </Reveal>
           );
         })}
       </div>

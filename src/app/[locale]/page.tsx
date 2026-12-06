@@ -45,6 +45,9 @@ const ServicesSwipe = dynamic(() =>
 const ProjectPortfolio = dynamic(() =>
   import("@/components/ProjectPortfolio").then((m) => m.ProjectPortfolio),
 );
+const MarketplaceExtras = dynamic(() =>
+  import("@/components/MarketplaceExtras").then((m) => m.MarketplaceExtras),
+);
 const Pricing = dynamic(() => import("@/components/Pricing").then((m) => m.Pricing));
 const Reviews = dynamic(() => import("@/components/Reviews").then((m) => m.Reviews));
 const InviteForm = dynamic(() => import("@/components/InviteForm").then((m) => m.InviteForm));
@@ -73,16 +76,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <UsVsThem locale={locale} />
 
       <section className="souq-section services-preview-section">
-        <SectionDecor tone="mist" />
         <div className="souq-container relative z-[1]">
           <Reveal>
-            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div className="services-preview-head mb-7">
               <div className="section-head max-w-2xl">
                 <p className="souq-eyebrow">{t.brand}</p>
                 <h2 className="souq-title !text-[clamp(1.7rem,3.5vw,2.4rem)]">{t.servicesPreviewTitle}</h2>
                 <p className="souq-lead">{t.servicesPreviewBody}</p>
               </div>
-              <SuccessLink href={`/${locale}/services`} className="btn btn-ghost" successLabel={t.clickSuccess}>
+              <SuccessLink href={`/${locale}/services`} className="btn btn-primary btn-shine services-preview-cta" successLabel={t.clickSuccess}>
                 {t.servicesPreviewCta}
                 <ArrowUpRight size={16} />
               </SuccessLink>
@@ -95,6 +97,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <ProjectPortfolio locale={locale} />
 
       <Pricing locale={locale} />
+      <MarketplaceExtras locale={locale} />
       <Reviews locale={locale} />
       <OfferBanner locale={locale} />
 

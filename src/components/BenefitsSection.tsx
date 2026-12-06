@@ -4,6 +4,7 @@ import { motion, useInView } from "motion/react";
 import { HeartHandshake, Store } from "lucide-react";
 import { useRef } from "react";
 import type { Locale } from "@/i18n/config";
+import { scrollViewport } from "@/lib/motion";
 import { getDict } from "@/i18n/dictionary";
 import { getCustomerBenefits, getStoreOwnerBenefits } from "@/lib/platformFeatures";
 import { Reveal } from "./Reveal";
@@ -11,7 +12,7 @@ import { Reveal } from "./Reveal";
 export function BenefitsSection({ locale }: { locale: Locale }) {
   const t = getDict(locale);
   const ref = useRef<HTMLElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.15 });
+  const inView = useInView(ref, scrollViewport);
   const owners = getStoreOwnerBenefits(locale);
   const customers = getCustomerBenefits(locale);
 
@@ -28,7 +29,7 @@ export function BenefitsSection({ locale }: { locale: Locale }) {
           <motion.div
             className="benefit-panel benefit-panel-owner"
             initial={{ opacity: 0, y: 28 }}
-            animate={inView ? { opacity: 1, y: 0 } : undefined}
+            animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
             transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="benefit-panel-head">
@@ -41,7 +42,7 @@ export function BenefitsSection({ locale }: { locale: Locale }) {
                   key={item.title}
                   className="benefit-row"
                   initial={{ opacity: 0, x: locale === "ar" ? 12 : -12 }}
-                  animate={inView ? { opacity: 1, x: 0 } : undefined}
+                  animate={inView ? { opacity: 1, x: 0 } : { opacity: 0, x: 14 }}
                   transition={{ duration: 0.55, delay: 0.08 * i }}
                 >
                   <span className="benefit-row-index">0{i + 1}</span>
@@ -57,7 +58,7 @@ export function BenefitsSection({ locale }: { locale: Locale }) {
           <motion.div
             className="benefit-panel benefit-panel-customer"
             initial={{ opacity: 0, y: 28 }}
-            animate={inView ? { opacity: 1, y: 0 } : undefined}
+            animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
             transition={{ duration: 0.75, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="benefit-panel-head">
@@ -70,7 +71,7 @@ export function BenefitsSection({ locale }: { locale: Locale }) {
                   key={item.title}
                   className="benefit-row"
                   initial={{ opacity: 0, x: locale === "ar" ? -12 : 12 }}
-                  animate={inView ? { opacity: 1, x: 0 } : undefined}
+                  animate={inView ? { opacity: 1, x: 0 } : { opacity: 0, x: 14 }}
                   transition={{ duration: 0.55, delay: 0.08 * i + 0.05 }}
                 >
                   <span className="benefit-row-index alt">0{i + 1}</span>

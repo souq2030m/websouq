@@ -3,12 +3,15 @@
 import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 
-/** Lightweight CSS scroll-reveal — avoids Framer Motion jank on mobile. */
+/**
+ * Bi-directional CSS scroll reveal (GPU-friendly).
+ * Animates in on scroll down AND scroll up; hides again when leaving viewport.
+ */
 export function Reveal({
   children,
   className = "",
   delay = 0,
-  y = 14,
+  y = 16,
 }: {
   children: ReactNode;
   className?: string;
@@ -21,31 +24,42 @@ export function Reveal({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (reduce) {
+
+    if (reduce || typeof IntersectionObserver === "undefined") {
       el.classList.add("is-revealed");
+      el.classList.remove("from-above");
       return;
     }
 
-    if (typeof IntersectionObserver === "undefined") {
-      el.classList.add("is-revealed");
-      return;
-    }
+    el.style.setProperty("--reveal-y-base", `${y}px`);
 
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        el.classList.add("is-revealed");
-        io.disconnect();
+        if (!entry) return;
+
+        if (entry.isIntersecting) {
+          const fromAbove = entry.boundingClientRect.top < window.innerHeight * 0.18;
+          el.classList.toggle("from-above", fromAbove);
+          // Force reflow so direction class applies before reveal
+          void el.offsetWidth;
+          el.classList.add("is-revealed");
+          return;
+        }
+
+        el.classList.remove("is-revealed");
+        // Prepare next enter direction from where the block exited
+        el.classList.toggle("from-above", entry.boundingClientRect.top < 0);
       },
-      { threshold: 0.1, rootMargin: "0px 0px -8% 0px" },
+      { threshold: 0.14, rootMargin: "0px 0px -5% 0px" },
     );
+
     io.observe(el);
     return () => io.disconnect();
-  }, [reduce]);
+  }, [reduce, y]);
 
   const style = {
     "--reveal-delay": `${delay}s`,
-    "--reveal-y": `${y}px`,
+    "--reveal-y-base": `${y}px`,
   } as CSSProperties;
 
   return (

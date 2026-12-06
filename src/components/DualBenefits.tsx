@@ -16,13 +16,14 @@ import {
 } from "lucide-react";
 import { useRef } from "react";
 import type { Locale } from "@/i18n/config";
+import { scrollViewport } from "@/lib/motion";
 import { getDict } from "@/i18n/dictionary";
 import { SectionDecor } from "./SectionDecor";
 
 export function DualBenefits({ locale }: { locale: Locale }) {
   const t = getDict(locale);
   const ref = useRef<HTMLElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.15 });
+  const inView = useInView(ref, scrollViewport);
 
   const owner: { icon: LucideIcon; title: string; body: string }[] = [
     { icon: LayoutDashboard, title: t.ownerB1Title, body: t.ownerB1Body },
@@ -54,7 +55,7 @@ export function DualBenefits({ locale }: { locale: Locale }) {
           <motion.div
             className="benefit-panel benefit-panel-owner"
             initial={{ opacity: 0, y: 28 }}
-            animate={inView ? { opacity: 1, y: 0 } : undefined}
+            animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
             transition={{ duration: 0.7 }}
           >
             <div className="benefit-panel-media">
@@ -75,7 +76,7 @@ export function DualBenefits({ locale }: { locale: Locale }) {
                       key={item.title}
                       className="benefit-row"
                       initial={{ opacity: 0, y: 14 }}
-                      animate={inView ? { opacity: 1, y: 0 } : undefined}
+                      animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
                       transition={{ delay: 0.06 * i, duration: 0.45 }}
                     >
                       <span className="benefit-row-icon">
@@ -95,7 +96,7 @@ export function DualBenefits({ locale }: { locale: Locale }) {
           <motion.div
             className="benefit-panel benefit-panel-shopper"
             initial={{ opacity: 0, y: 28 }}
-            animate={inView ? { opacity: 1, y: 0 } : undefined}
+            animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
             transition={{ duration: 0.7, delay: 0.08 }}
           >
             <div className="benefit-panel-media">
@@ -116,7 +117,7 @@ export function DualBenefits({ locale }: { locale: Locale }) {
                       key={item.title}
                       className="benefit-row"
                       initial={{ opacity: 0, y: 14 }}
-                      animate={inView ? { opacity: 1, y: 0 } : undefined}
+                      animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
                       transition={{ delay: 0.1 + 0.06 * i, duration: 0.45 }}
                     >
                       <span className="benefit-row-icon benefit-row-icon-gold">

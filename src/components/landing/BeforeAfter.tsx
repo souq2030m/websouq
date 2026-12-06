@@ -1,21 +1,44 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useInView } from "motion/react";
+import { motion, useInView, useReducedMotion } from "motion/react";
 import { Check, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/i18n/config";
 import { getDict } from "@/i18n/dictionary";
+import { easeOutExpo, scrollViewport } from "@/lib/motion";
 
 export function BeforeAfter({ locale }: { locale: Locale }) {
   const t = getDict(locale);
   const isAr = locale === "ar";
+  const reduce = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.25 });
+  const inView = useInView(ref, scrollViewport);
   const [pos, setPos] = useState(50);
+  const [userTouched, setUserTouched] = useState(false);
+  const demoPlayed = useRef(false);
 
   const beforeItems = [t.beforeItem1, t.beforeItem2, t.beforeItem3];
   const afterItems = [t.afterItem1, t.afterItem2, t.afterItem3];
+
+  useEffect(() => {
+    if (!inView || reduce || userTouched || demoPlayed.current) return;
+    demoPlayed.current = true;
+    let frame = 0;
+    const start = performance.now();
+    const duration = 2000;
+    const from = 18;
+    const to = 78;
+
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setPos(Math.round(from + (to - from) * eased));
+      if (p < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [inView, reduce, userTouched]);
 
   const clipBefore = isAr
     ? `inset(0 0 0 ${100 - pos}%)`
@@ -24,16 +47,21 @@ export function BeforeAfter({ locale }: { locale: Locale }) {
   return (
     <section ref={ref} className="souq-section ba-section">
       <div className="souq-container">
-        <div className="section-head mb-8 max-w-2xl">
+        <motion.div
+          className="section-head mb-8 max-w-2xl"
+          initial={reduce ? false : { opacity: 0, y: 16 }}
+          animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+          transition={{ duration: 0.55, ease: easeOutExpo }}
+        >
           <p className="souq-eyebrow">{t.beforeEyebrow}</p>
           <h2 className="souq-title !text-[clamp(1.7rem,3.5vw,2.4rem)]">{t.beforeTitle}</h2>
           <p className="souq-lead !text-[color:var(--souq-text)]">{t.beforeBody}</p>
-        </div>
+        </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={inView ? { opacity: 1, y: 0 } : undefined}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          initial={reduce ? false : { opacity: 0, y: 24 }}
+          animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+          transition={{ duration: 0.7, ease: easeOutExpo }}
           className="ba-board"
         >
           <div className="ba-compare">
@@ -44,7 +72,6 @@ export function BeforeAfter({ locale }: { locale: Locale }) {
                 fill
                 className="object-cover"
                 sizes="(max-width: 768px) 100vw, 900px"
-                priority={false}
               />
               <span className="ba-chip ba-chip-after">{t.afterLabel}</span>
             </div>
@@ -76,7 +103,10 @@ export function BeforeAfter({ locale }: { locale: Locale }) {
                 min={8}
                 max={92}
                 value={pos}
-                onChange={(e) => setPos(Number(e.target.value))}
+                onChange={(e) => {
+                  setUserTouched(true);
+                  setPos(Number(e.target.value));
+                }}
                 className="ba-range"
                 aria-label={t.beforeSlider}
               />

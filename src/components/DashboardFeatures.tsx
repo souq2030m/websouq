@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useRef, useState } from "react";
 import type { Locale } from "@/i18n/config";
+import { scrollViewport } from "@/lib/motion";
 import { getDict } from "@/i18n/dictionary";
 import { SectionDecor } from "./SectionDecor";
 
@@ -27,7 +28,7 @@ type Feature = { icon: LucideIcon; title: string; body: string; tag: string };
 export function DashboardFeatures({ locale }: { locale: Locale }) {
   const t = getDict(locale);
   const ref = useRef<HTMLElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.15 });
+  const inView = useInView(ref, scrollViewport);
   const [tab, setTab] = useState<"ops" | "growth" | "design">("ops");
 
   const ops: Feature[] = [
@@ -92,7 +93,7 @@ export function DashboardFeatures({ locale }: { locale: Locale }) {
                 key={`${tab}-${item.title}`}
                 className="feat-card"
                 initial={{ opacity: 0, y: 24, scale: 0.97 }}
-                animate={inView ? { opacity: 1, y: 0, scale: 1 } : undefined}
+                animate={inView ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 16, scale: 0.985 }}
                 transition={{ duration: 0.55, delay: 0.05 * i, ease: [0.22, 1, 0.36, 1] }}
               >
                 <div className="mb-3 flex items-center justify-between gap-3">
