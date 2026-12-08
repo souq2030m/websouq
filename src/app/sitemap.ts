@@ -4,7 +4,19 @@ import { siteConfig } from "@/lib/env";
 
 export const dynamic = "force-static";
 
-const paths = ["", "/about", "/services", "/projects", "/pricing", "/contact"] as const;
+const paths = [
+  "",
+  "/themes",
+  "/pricing",
+  "/blog",
+  "/install-guide",
+  "/faq",
+  "/payment-terms",
+  "/shipping-terms",
+  "/privacy-policy",
+  "/return-refund-policy",
+  "/contact",
+] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteConfig.siteUrl.replace(/\/$/, "");

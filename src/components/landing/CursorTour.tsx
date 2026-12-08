@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowUpRight,
   Boxes,
   CreditCard,
   Package,
@@ -12,18 +12,19 @@ import {
 } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import { getDict } from "@/i18n/dictionary";
+import { onboardingUrl } from "@/lib/env";
 import { easeOutExpo, scrollViewport } from "@/lib/motion";
 import { Reveal } from "@/components/Reveal";
+import { SectionIconView, useSectionConfig } from "@/lib/storeCustomizer";
 import { SalePings } from "./SalePings";
 
-const HOTSPOTS = [
-  { x: 22, y: 30 },
-  { x: 68, y: 32 },
-  { x: 28, y: 68 },
-  { x: 72, y: 72 },
+const STEP_ICONS: LucideIcon[] = [Package, Boxes, CreditCard, Truck];
+const STEP_IMAGES = [
+  "/images/souq-onboarding.jpg",
+  "/images/souq-ai-studio.jpg",
+  "/images/souq-gifts.jpg",
+  "/images/souq-coffee.jpg",
 ];
-
-const ICONS: LucideIcon[] = [Package, Boxes, CreditCard, Truck];
 
 export function CursorTour({ locale }: { locale: Locale }) {
   const t = getDict(locale);
@@ -31,17 +32,63 @@ export function CursorTour({ locale }: { locale: Locale }) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, scrollViewport);
+  const { section } = useSectionConfig("cursorTour");
+  const title = section.customTitle || t.tourTitle;
+  const body = section.customSubtitle || t.tourBody;
   const [step, setStep] = useState(0);
   const [paused, setPaused] = useState(false);
 
-  const labels = useMemo(
-    () => [t.tourStep1, t.tourStep2, t.tourStep3, t.tourStep4],
-    [t.tourStep1, t.tourStep2, t.tourStep3, t.tourStep4],
-  );
-
-  const panels = useMemo(
-    () => [t.tourPanelOrders, t.tourPanelCatalog, t.tourPanelPayments, t.tourPanelShipping],
-    [t.tourPanelOrders, t.tourPanelCatalog, t.tourPanelPayments, t.tourPanelShipping],
+  const steps = useMemo(
+    () => [
+      {
+        title: t.tourStep1,
+        short: t.tourPanelOrders,
+        body: t.featOrdersBody,
+        metric: isAr ? "معالجة فورية للطلبات" : "Instant order routing",
+        img: section.image || STEP_IMAGES[0],
+        icon: STEP_ICONS[0],
+      },
+      {
+        title: t.tourStep2,
+        short: t.tourPanelCatalog,
+        body: t.featProductsBody,
+        metric: isAr ? "مخزون وخيارات غير محدودة" : "Unlimited SKU variants",
+        img: STEP_IMAGES[1],
+        icon: STEP_ICONS[1],
+      },
+      {
+        title: t.tourStep3,
+        short: t.tourPanelPayments,
+        body: t.featPaymentsBody,
+        metric: isAr ? "مدى · أبل باي · تمارا · تابي" : "Mada · Apple Pay · Tamara · Tabby",
+        img: STEP_IMAGES[2],
+        icon: STEP_ICONS[2],
+      },
+      {
+        title: t.tourStep4,
+        short: t.tourPanelShipping,
+        body: t.featShippingBody,
+        metric: isAr ? "بوالص شحن تلقائية داخل المملكة" : "Automated Saudi courier waybills",
+        img: STEP_IMAGES[3],
+        icon: STEP_ICONS[3],
+      },
+    ],
+    [
+      isAr,
+      t.tourStep1,
+      t.tourStep2,
+      t.tourStep3,
+      t.tourStep4,
+      t.tourPanelOrders,
+      t.tourPanelCatalog,
+      t.tourPanelPayments,
+      t.tourPanelShipping,
+      t.featOrdersBody,
+      t.featProductsBody,
+      t.featPaymentsBody,
+      t.featShippingBody,
+      section.image,
+    ],
   );
 
   const pings = useMemo(
@@ -65,25 +112,30 @@ export function CursorTour({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     if (!inView || reduce || paused) return;
-    const id = window.setInterval(() => setStep((s) => (s + 1) % HOTSPOTS.length), 2600);
+    const id = window.setInterval(() => setStep((s) => (s + 1) % steps.length), 3400);
     return () => window.clearInterval(id);
-  }, [inView, reduce, paused]);
+  }, [inView, reduce, paused, steps.length]);
 
-  const spot = HOTSPOTS[step];
+  const active = steps[step];
+  const ActiveIcon = active.icon;
 
   return (
     <section ref={ref} className="souq-section tour-section">
       <div className="souq-container">
         <Reveal>
-          <div className="section-head max-w-2xl mb-8">
-            <p className="souq-eyebrow">{t.tourEyebrow}</p>
-            <h2 className="souq-title !text-[clamp(1.7rem,3.5vw,2.4rem)]">{t.tourTitle}</h2>
-            <p className="souq-lead">{t.tourBody}</p>
+          <div className="section-head mb-9 max-w-2xl">
+            <p className="souq-eyebrow flex items-center gap-2">
+              <SectionIconView name={section.icon} size={15} style={{ color: "var(--souq-gold)" }} />
+              <span>{t.tourEyebrow}</span>
+            </p>
+            <h2 className="souq-title !text-[clamp(1.75rem,3.6vw,2.6rem)]">{title}</h2>
+            <p className="souq-lead">{body}</p>
           </div>
         </Reveal>
 
         <div
-          className="tour-stage"
+          className="grid overflow-hidden rounded-[var(--radius-xl)] shadow-[0_32px_84px_-28px_rgba(11,31,53,0.28)] lg:grid-cols-12"
+          style={{ background: "var(--souq-primary)" }}
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           onFocusCapture={() => setPaused(true)}
@@ -91,107 +143,189 @@ export function CursorTour({ locale }: { locale: Locale }) {
             if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(false);
           }}
         >
-          <div className="tour-stage-media" aria-hidden>
-            <Image
-              src="/images/flow-onboarding.jpg"
-              alt=""
-              fill
-              sizes="(max-width: 1024px) 100vw, 1100px"
-              quality={60}
-              className="object-cover"
+          <div className="group relative min-h-[420px] overflow-hidden sm:min-h-[480px] lg:col-span-8">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={active.img}
+                initial={reduce ? false : { opacity: 0, scale: 1.04 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={reduce ? undefined : { opacity: 0 }}
+                transition={{ duration: 0.5, ease: easeOutExpo }}
+                className="absolute inset-0"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={active.img}
+                  alt={active.title}
+                  referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+              </motion.div>
+            </AnimatePresence>
+
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 z-[1]"
+              style={{
+                background:
+                  "linear-gradient(180deg, rgba(11,31,53,0.12) 0%, rgba(11,31,53,0.28) 46%, rgba(11,31,53,0.88) 100%)",
+              }}
             />
-            <span className="tour-stage-veil" />
+
+            <SalePings items={pings} label={t.salePingLabel} placement="top" />
+
+            <div className="absolute inset-x-5 bottom-5 z-[4] sm:inset-x-7 sm:bottom-7">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={step}
+                  initial={reduce ? false : { opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduce ? undefined : { opacity: 0, y: -8 }}
+                  transition={{ duration: 0.35, ease: easeOutExpo }}
+                  className="flex flex-col gap-4 rounded-2xl p-5 text-white backdrop-blur-md sm:flex-row sm:items-end sm:justify-between sm:p-6"
+                  style={{
+                    background: "color-mix(in oklab, var(--souq-deep) 82%, transparent)",
+                  }}
+                >
+                  <div className="max-w-xl">
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                        style={{
+                          background: "color-mix(in oklab, var(--souq-accent-soft) 20%, transparent)",
+                          color: "var(--souq-accent-soft)",
+                        }}
+                      >
+                        <ActiveIcon size={19} strokeWidth={2.1} />
+                      </span>
+                      <div>
+                        <p
+                          className="text-[11px] font-extrabold uppercase tracking-wider"
+                          style={{ color: "var(--souq-gold-soft)" }}
+                        >
+                          {String(step + 1).padStart(2, "0")} · {active.short}
+                        </p>
+                        <h3 className="font-display text-xl font-black text-white sm:text-2xl">
+                          {active.title}
+                        </h3>
+                      </div>
+                    </div>
+                    <p className="mt-3 text-sm leading-relaxed text-white/85">
+                      {active.body}
+                    </p>
+                    <p
+                      className="mt-2.5 text-xs font-extrabold"
+                      style={{ color: "var(--souq-accent-soft)" }}
+                    >
+                      {active.metric}
+                    </p>
+                  </div>
+
+                  <a
+                    href={onboardingUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-gold shrink-0 whitespace-nowrap"
+                  >
+                    <span>{t.ctaStartFree}</span>
+                    <ArrowUpRight size={15} />
+                  </a>
+                </motion.div>
+              </AnimatePresence>
+            </div>
           </div>
 
-          <div className="tour-stage-grid">
-            <div className="tour-dashboard">
-              <div className="tour-dash-chrome">
-                <span className="tour-dash-dots" aria-hidden>
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                <span className="tour-dash-url">{isAr ? "لوحة المتجر · سوق" : "Store Admin · Souq"}</span>
-              </div>
+          <aside
+            className="flex flex-col justify-between p-6 text-white sm:p-8 lg:col-span-4"
+            style={{
+              background:
+                "linear-gradient(165deg, var(--souq-primary) 0%, var(--souq-deep) 100%)",
+            }}
+          >
+            <div>
+              <p
+                className="text-xs font-extrabold uppercase tracking-wider"
+                style={{ color: "var(--souq-gold-soft)" }}
+              >
+                {t.tourNow}
+              </p>
+              <h3 className="font-display mt-2 text-2xl font-black leading-tight text-white">
+                {active.title}
+              </h3>
 
-              <div className="tour-panels">
-                {panels.map((panel, i) => {
-                  const Icon = ICONS[i] ?? Package;
-                  const active = step === i;
+              <ol className="mt-6 space-y-2.5">
+                {steps.map((item, i) => {
+                  const Icon = item.icon;
+                  const isActive = i === step;
                   return (
-                    <button
-                      key={panel}
-                      type="button"
-                      className={`tour-panel${active ? " is-active" : ""}`}
-                      onClick={() => setStep(i)}
-                      aria-pressed={active}
-                    >
-                      <span className="tour-panel-head">
-                        <span className="tour-panel-icon">
-                          <Icon size={16} strokeWidth={2.15} />
+                    <li key={item.title}>
+                      <button
+                        type="button"
+                        onClick={() => setStep(i)}
+                        onMouseEnter={() => setStep(i)}
+                        aria-current={isActive ? "step" : undefined}
+                        className="flex w-full items-center gap-3.5 rounded-2xl px-4 py-3.5 text-start transition-all duration-200"
+                        style={{
+                          background: isActive
+                            ? "rgba(255, 255, 255, 0.14)"
+                            : "rgba(255, 255, 255, 0.04)",
+                        }}
+                      >
+                        <span
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors"
+                          style={{
+                            background: isActive
+                              ? "var(--souq-gold)"
+                              : "rgba(255,255,255,0.08)",
+                            color: isActive ? "#ffffff" : "var(--souq-accent-soft)",
+                          }}
+                        >
+                          <Icon size={16} />
                         </span>
-                        <span className="tour-panel-brand">{t.brandArShort}</span>
-                      </span>
-                      <span className="tour-panel-title">{panel}</span>
-                      <span className="tour-panel-lines" aria-hidden>
-                        <span />
-                        <span />
-                        <span />
-                      </span>
-                    </button>
+                        <div className="min-w-0 flex-1">
+                          <span
+                            className="block text-[10px] font-extrabold tabular-nums"
+                            style={{
+                              color: isActive
+                                ? "var(--souq-gold-soft)"
+                                : "rgba(255,255,255,0.5)",
+                            }}
+                          >
+                            {String(i + 1).padStart(2, "0")}
+                          </span>
+                          <span
+                            className={`block truncate text-sm font-bold ${
+                              isActive ? "text-white" : "text-white/70"
+                            }`}
+                          >
+                            {item.title}
+                          </span>
+                        </div>
+                      </button>
+                    </li>
                   );
                 })}
-              </div>
-
-              {!reduce ? (
-                <motion.div
-                  className="tour-cursor"
-                  animate={{ left: `${spot.x}%`, top: `${spot.y}%` }}
-                  transition={{ duration: 0.85, ease: easeOutExpo }}
-                  aria-hidden
-                >
-                  <svg viewBox="0 0 24 24" className="tour-cursor-svg" fill="currentColor">
-                    <path d="M4 3l16 8.2-7.1 2.1L10.8 21 4 3z" />
-                  </svg>
-                  <span className="tour-cursor-ring" />
-                </motion.div>
-              ) : null}
-
-              <SalePings items={pings} label={t.salePingLabel} className="sale-ping-tour" />
+              </ol>
             </div>
 
-            <aside className="tour-rail">
-              <p className="tour-rail-kicker">{t.tourNow}</p>
-              <AnimatePresence mode="wait">
-                <motion.p
-                  key={step}
-                  className="tour-rail-title"
-                  initial={reduce ? false : { opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={reduce ? undefined : { opacity: 0, y: -6 }}
-                  transition={{ duration: 0.28, ease: easeOutExpo }}
-                >
-                  {labels[step]}
-                </motion.p>
-              </AnimatePresence>
-
-              <ol className="tour-steps">
-                {labels.map((label, i) => (
-                  <li key={label}>
-                    <button
-                      type="button"
-                      className={`tour-step${i === step ? " is-active" : ""}`}
-                      onClick={() => setStep(i)}
-                      aria-current={i === step ? "step" : undefined}
-                    >
-                      <span className="tour-step-num">{String(i + 1).padStart(2, "0")}</span>
-                      <span className="tour-step-label">{label}</span>
-                    </button>
-                  </li>
-                ))}
-              </ol>
-            </aside>
-          </div>
+            <div className="mt-6 flex items-center gap-1.5">
+              {steps.map((item, i) => (
+                <button
+                  key={item.short}
+                  type="button"
+                  aria-label={item.title}
+                  onClick={() => setStep(i)}
+                  className="h-1.5 flex-1 rounded-full transition-all duration-300"
+                  style={{
+                    background:
+                      i === step ? "var(--souq-gold)" : "rgba(255,255,255,0.18)",
+                  }}
+                />
+              ))}
+            </div>
+          </aside>
         </div>
       </div>
     </section>

@@ -14,7 +14,15 @@ export default async function ProjectsPage({ params }: { params: Promise<{ local
 
   return (
     <>
-      <PageHero title={t.projectsPageTitle} subtitle={t.projectsPageSub} eyebrow={t.brand} />
+      <PageHero
+        locale={locale}
+        pageId="projects"
+        title={t.projectsPageTitle}
+        subtitle={t.projectsPageSub}
+        eyebrow={t.brand}
+        image="/images/souq-parallax-scale.jpg"
+        breadcrumbLabel={t.projectsPageTitle}
+      />
       <OfferBanner locale={locale} />
       <ProjectPortfolio locale={locale} showHeader={false} />
       <section className="souq-section !pt-0">

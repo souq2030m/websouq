@@ -4,14 +4,14 @@ import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 
 /**
- * Bi-directional CSS scroll reveal (GPU-friendly).
- * Animates in on scroll down AND scroll up; hides again when leaving viewport.
+ * Ultra-fast GPU-composited scroll reveal (zero synchronous reflow, zero scroll jank).
+ * Reveals cleanly once as the section approaches the viewport and disconnects immediately.
  */
 export function Reveal({
   children,
   className = "",
   delay = 0,
-  y = 16,
+  y = 14,
 }: {
   children: ReactNode;
   className?: string;
@@ -27,35 +27,24 @@ export function Reveal({
 
     if (reduce || typeof IntersectionObserver === "undefined") {
       el.classList.add("is-revealed");
-      el.classList.remove("from-above");
       return;
     }
 
-    el.style.setProperty("--reveal-y-base", `${y}px`);
-
     const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry) return;
-
-        if (entry.isIntersecting) {
-          const fromAbove = entry.boundingClientRect.top < window.innerHeight * 0.18;
-          el.classList.toggle("from-above", fromAbove);
-          // Force reflow so direction class applies before reveal
-          void el.offsetWidth;
-          el.classList.add("is-revealed");
-          return;
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            el.classList.add("is-revealed");
+            io.unobserve(el);
+          }
         }
-
-        el.classList.remove("is-revealed");
-        // Prepare next enter direction from where the block exited
-        el.classList.toggle("from-above", entry.boundingClientRect.top < 0);
       },
-      { threshold: 0.14, rootMargin: "0px 0px -5% 0px" },
+      { threshold: 0.04, rootMargin: "90px 0px -2% 0px" },
     );
 
     io.observe(el);
     return () => io.disconnect();
-  }, [reduce, y]);
+  }, [reduce]);
 
   const style = {
     "--reveal-delay": `${delay}s`,

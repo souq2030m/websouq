@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ShoppingBag } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { easeOutExpo } from "@/lib/motion";
 
@@ -10,22 +11,30 @@ export function SalePings({
   items,
   label,
   className = "",
+  placement = "top",
 }: {
   items: Array<{ city: string; product: string; amount: string }>;
   label: string;
   className?: string;
+  placement?: "top" | "bottom";
 }) {
   const reduce = useReducedMotion();
   const [active, setActive] = useState<Ping | null>(null);
-  const stable = useMemo(
-    () => items.filter((x) => x.city && x.product && x.amount),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- compare by content
-    [items.map((x) => `${x.city}|${x.product}|${x.amount}`).join("||")],
-  );
+  const itemsKey = items
+    .filter((x) => x.city && x.product && x.amount)
+    .map((x) => `${x.city}|${x.product}|${x.amount}`)
+    .join("||");
+
+  const stable = useMemo(() => {
+    if (!itemsKey) return [];
+    return itemsKey.split("||").map((entry) => {
+      const [city, product, amount] = entry.split("|");
+      return { city, product, amount };
+    });
+  }, [itemsKey]);
 
   useEffect(() => {
     if (reduce || !stable.length) {
-      setActive(null);
       return;
     }
 
@@ -47,11 +56,11 @@ export function SalePings({
       i += 1;
       later(() => {
         setActive(null);
-        later(show, 900);
-      }, 2800);
+        later(show, 950);
+      }, 2900);
     };
 
-    later(show, 600);
+    later(show, 650);
 
     return () => {
       cancelled = true;
@@ -60,33 +69,50 @@ export function SalePings({
     };
   }, [stable, reduce]);
 
-  if (reduce) return null;
+  if (reduce || !stable.length) return null;
+
+  const posClass =
+    placement === "bottom"
+      ? "inset-x-4 bottom-4"
+      : "inset-x-4 top-4";
 
   return (
-    <div className={`pointer-events-none absolute inset-x-3 bottom-3 z-20 sm:inset-x-4 sm:bottom-4 ${className}`.trim()}>
+    <div className={`pointer-events-none absolute z-20 ${posClass} ${className}`.trim()}>
       <AnimatePresence mode="wait">
         {active ? (
           <motion.div
             key={active.id}
-            initial={{ opacity: 0, y: 16, scale: 0.94, filter: "blur(4px)" }}
-            animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-            exit={{ opacity: 0, y: -8, scale: 0.97, filter: "blur(2px)" }}
-            transition={{ duration: 0.42, ease: easeOutExpo }}
-            className="sale-ping flex max-w-[280px] items-start gap-3 rounded-2xl border border-white/30 bg-[rgba(6,53,64,0.9)] px-3.5 py-3 text-white shadow-xl backdrop-blur-md"
+            initial={{ opacity: 0, y: placement === "top" ? -12 : 12, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: placement === "top" ? -6 : 6, scale: 0.97 }}
+            transition={{ duration: 0.36, ease: easeOutExpo }}
+            className="sale-ping inline-flex max-w-[275px] items-center gap-3 rounded-2xl px-3.5 py-2.5 text-white shadow-[0_18px_38px_-14px_rgba(11,31,53,0.48)] backdrop-blur-md"
+            style={{
+              background: "color-mix(in oklab, var(--souq-primary) 90%, transparent)",
+            }}
           >
-            <motion.span
-              className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-[color:var(--souq-accent-soft)]"
-              animate={{ boxShadow: ["0 0 0 0 rgba(62,196,190,0.45)", "0 0 0 8px rgba(62,196,190,0)"] }}
-              transition={{ duration: 1.4, repeat: Infinity, ease: "easeOut" }}
-            />
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[color:var(--souq-gold-soft)]">
+            <span
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+              style={{
+                background: "color-mix(in oklab, var(--souq-accent-soft) 22%, transparent)",
+                color: "var(--souq-accent-soft)",
+              }}
+            >
+              <ShoppingBag size={16} strokeWidth={2.2} />
+            </span>
+            <div className="min-w-0 text-start">
+              <p
+                className="text-[10px] font-extrabold uppercase tracking-wider"
+                style={{ color: "var(--souq-gold-soft)" }}
+              >
                 {label}
               </p>
-              <p className="mt-0.5 text-sm font-semibold leading-snug">
+              <p className="mt-0.5 truncate text-xs font-bold leading-snug text-white">
                 {active.product} · {active.city}
               </p>
-              <p className="text-xs text-white/75">{active.amount}</p>
+              <p className="text-[11px] font-semibold tabular-nums text-white/75">
+                {active.amount}
+              </p>
             </div>
           </motion.div>
         ) : null}

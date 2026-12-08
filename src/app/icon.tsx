@@ -28,38 +28,21 @@ export default function Icon() {
 
           borderRadius: 18,
 
-          background: "linear-gradient(135deg, #0a4a58, #1a9aa3)",
-
+          background: "#112E4D",
         }}
-
       >
-
         <div
-
           style={{
-
-            color: "#f3fbf9",
-
+            color: "#7CC8CE",
             fontSize: 34,
-
             fontWeight: 800,
-
             fontFamily: "system-ui",
-
           }}
-
         >
-
-          س
-
+          S
         </div>
-
       </div>
-
     ),
-
     { ...size },
-
   );
-
 }

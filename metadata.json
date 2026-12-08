@@ -1,0 +1,6 @@
+{
+  "name": "Souq Platform (WebSouq)",
+  "description": "Souq multi-store e-commerce SaaS platform with AI Design Studio, social commerce, seasonal offers, payments, and shipping.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

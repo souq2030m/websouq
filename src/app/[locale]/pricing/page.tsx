@@ -15,7 +15,15 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
 
   return (
     <>
-      <PageHero title={t.pricingPageTitle} subtitle={t.pricingPageSub} eyebrow={t.brand} />
+      <PageHero
+        locale={locale}
+        pageId="pricing"
+        title={t.pricingPageTitle}
+        subtitle={t.pricingPageSub}
+        eyebrow={t.brand}
+        image="/images/souq-parallax-growth.jpg"
+        breadcrumbLabel={t.navPricing}
+      />
       <OfferBanner locale={locale} />
       <Pricing locale={locale} />
       <MarketplaceExtras locale={locale} />

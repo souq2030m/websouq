@@ -1,14 +1,14 @@
 "use client";
 
-import Image from "next/image";
-import { ArrowUpRight, ExternalLink } from "lucide-react";
-import { motion, useInView } from "motion/react";
-import { useRef } from "react";
 import type { Locale } from "@/i18n/config";
-import { scrollViewport } from "@/lib/motion";
 import { getDict } from "@/i18n/dictionary";
-import { siteConfig } from "@/lib/env";
-import { SuccessLink } from "./landing/SuccessLink";
+import { SectionIconView, useSectionConfig } from "@/lib/storeCustomizer";
+import { CustomizableSection } from "./CustomizableSection";
+import {
+  FullBleedMedia,
+  HoverRevealImageCard,
+  ModernSweepCard,
+} from "./MotionPrimitives";
 
 type Props = {
   locale: Locale;
@@ -19,83 +19,161 @@ type Props = {
 export function ProjectPortfolio({ locale, showHeader = true, limit }: Props) {
   const t = getDict(locale);
   const isAr = locale === "ar";
-  const ref = useRef<HTMLElement>(null);
-  const inView = useInView(ref, scrollViewport);
+  const { section, motionStyle } = useSectionConfig("portfolio");
+  const noMotion = motionStyle === "minimal";
+  const title = section.customTitle || t.portfolioTitle;
+  const sub = section.customSubtitle || t.portfolioSub;
 
   const projects = [
     {
-      img: "/images/project-gifts.jpg",
+      id: "showcase-gifts",
+      img: section.image || "/images/souq-gifts.jpg",
       name: isAr ? t.project1NameAr : t.project1Name,
       cat: t.project1Cat,
       body: t.project1Body,
-      href: siteConfig.liveStores.flowers,
       tag: t.portfolioLive,
     },
     {
-      img: "/images/project-coffee.jpg",
+      id: "showcase-coffee",
+      img: "/images/souq-coffee.jpg",
       name: isAr ? t.project2NameAr : t.project2Name,
       cat: t.project2Cat,
       body: t.project2Body,
-      href: siteConfig.liveStores.coffee,
       tag: t.portfolioLive,
     },
     {
-      img: "/images/project-auto.jpg",
+      id: "showcase-auto",
+      img: "/images/souq-auto.jpg",
       name: isAr ? t.project3NameAr : t.project3Name,
       cat: t.project3Cat,
       body: t.project3Body,
-      href: siteConfig.liveStores.auto,
       tag: t.portfolioLive,
     },
   ].slice(0, limit ?? 3);
 
   return (
-    <section ref={ref} className="souq-section portfolio-section">
-      <div className="souq-container">
-        {showHeader ? (
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div className="section-head max-w-2xl">
-              <p className="souq-eyebrow">{t.portfolioEyebrow}</p>
-              <h2 className="souq-title !text-[clamp(1.7rem,3.5vw,2.45rem)]">{t.portfolioTitle}</h2>
-              <p className="souq-lead">{t.portfolioSub}</p>
+    <CustomizableSection sectionId="portfolio" locale={locale}>
+      <section className="souq-section portfolio-section">
+        <div className="souq-container">
+          {showHeader ? (
+            <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+              <div className="section-head max-w-2xl">
+                <p className="souq-eyebrow flex items-center gap-2">
+                  <SectionIconView
+                    name={section.icon}
+                    size={15}
+                    style={{ color: "var(--souq-gold)" }}
+                  />
+                  <span>{t.portfolioEyebrow}</span>
+                </p>
+                <h2 className="souq-title !text-[clamp(1.75rem,3.6vw,2.65rem)]">{title}</h2>
+                <p className="souq-lead">{sub}</p>
+              </div>
             </div>
-            <SuccessLink href={`/${locale}/projects`} className="btn btn-ghost" successLabel={t.clickSuccess}>
-              {t.projectsPreviewCta}
-              <ArrowUpRight size={16} />
-            </SuccessLink>
-          </div>
-        ) : null}
+          ) : null}
 
-        <div className="portfolio-grid">
-          {projects.map((p, i) => (
-            <motion.a
-              key={p.href}
-              href={p.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`portfolio-card ${i === 0 ? "portfolio-card-featured" : ""}`}
-              initial={{ opacity: 0, y: 28 }}
-              animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
-              transition={{ duration: 0.6, delay: 0.08 * i, ease: [0.22, 1, 0.36, 1] }}
+          {section.layout === "layout3" ? (
+            <div className="space-y-6">
+              {projects.map((p, i) => (
+                <ModernSweepCard
+                  key={p.id}
+                  variant={i === 1 ? "navy" : "white"}
+                  delay={0.08 * i}
+                  disabled={noMotion}
+                  className="group overflow-hidden"
+                >
+                  <div className="grid items-stretch md:grid-cols-[1.05fr_0.95fr]">
+                    <FullBleedMedia
+                      src={p.img}
+                      alt={p.name}
+                      aspectClass="aspect-[16/10] md:min-h-[290px] md:h-full md:aspect-auto"
+                      direction={i % 2 === 0 ? "left" : "right"}
+                      disabled={noMotion}
+                      scrim="bottom"
+                    >
+                      <div className="flex h-full items-end p-5">
+                        <span
+                          className="rounded-full px-3.5 py-1.5 text-[11px] font-extrabold text-white backdrop-blur-md"
+                          style={{
+                            background:
+                              "color-mix(in oklab, var(--souq-primary) 86%, transparent)",
+                          }}
+                        >
+                          {p.tag}
+                        </span>
+                      </div>
+                    </FullBleedMedia>
+                    <div className="flex flex-col justify-center p-8 sm:p-10">
+                      <p
+                        className="text-xs font-extrabold uppercase tracking-wider"
+                        style={{
+                          color: i === 1 ? "var(--souq-gold-soft)" : "var(--souq-gold)",
+                        }}
+                      >
+                        {p.cat}
+                      </p>
+                      <h3
+                        className={`mt-2 font-display text-2xl font-black sm:text-3xl ${
+                          i === 1 ? "text-white" : "text-[color:var(--souq-primary)]"
+                        }`}
+                      >
+                        {p.name}
+                      </h3>
+                      <p
+                        className={`mt-3 text-sm leading-relaxed ${
+                          i === 1 ? "text-white/80" : "text-[color:var(--souq-text-muted)]"
+                        }`}
+                      >
+                        {p.body}
+                      </p>
+                    </div>
+                  </div>
+                </ModernSweepCard>
+              ))}
+            </div>
+          ) : (
+            <div
+              className={
+                section.layout === "layout2"
+                  ? "grid gap-6 md:grid-cols-3"
+                  : "grid gap-6 lg:grid-cols-12"
+              }
             >
-              <div className="portfolio-media">
-                <Image src={p.img} alt={p.name} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
-                <div className="portfolio-veil" />
-                <span className="portfolio-live">{p.tag}</span>
-              </div>
-              <div className="portfolio-body">
-                <p className="portfolio-cat">{p.cat}</p>
-                <h3 className="portfolio-name">{p.name}</h3>
-                <p className="portfolio-desc">{p.body}</p>
-                <span className="portfolio-link">
-                  {t.projectVisit}
-                  <ExternalLink size={14} />
-                </span>
-              </div>
-            </motion.a>
-          ))}
+              {projects.map((p, i) => {
+                const featuredSpan =
+                  section.layout === "layout1" && i === 0
+                    ? "lg:col-span-6"
+                    : section.layout === "layout1"
+                      ? "lg:col-span-3"
+                      : "";
+                return (
+                  <div key={p.id} className={featuredSpan}>
+                    <HoverRevealImageCard
+                      src={p.img}
+                      alt={p.name}
+                      kicker={p.cat}
+                      title={p.name}
+                      body={p.body}
+                      aspectClass="min-h-[380px] h-full"
+                      badge={
+                        <span
+                          className="rounded-full px-3.5 py-1.5 text-[11px] font-extrabold text-white backdrop-blur-md"
+                          style={{
+                            background:
+                              "color-mix(in oklab, var(--souq-primary) 84%, transparent)",
+                          }}
+                        >
+                          {p.tag}
+                        </span>
+                      }
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
-      </div>
-    </section>
+      </section>
+    </CustomizableSection>
   );
 }

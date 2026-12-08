@@ -1,0 +1,375 @@
+"use client";
+
+import {
+  ArrowDown,
+  ArrowUp,
+  Copy,
+  Plus,
+  SlidersHorizontal,
+  Trash2,
+} from "lucide-react";
+import type { CSSProperties, MouseEvent, ReactNode } from "react";
+import type { Locale } from "@/i18n/config";
+import {
+  DEFAULT_CUSTOMIZER_CONFIG,
+  SECTION_META,
+  SectionIconView,
+  buildShadowCss,
+  useSectionConfig,
+  useStoreCustomizer,
+  type SectionId,
+} from "@/lib/storeCustomizer";
+import { HoverRevealImageCard, ModernSweepCard } from "./MotionPrimitives";
+
+const NATIVE_IMAGE_SECTIONS = new Set<SectionId>([
+  "hero",
+  "offerBanner",
+  "advancedFeatures",
+  "contactInfo",
+  "dualBenefits",
+  "dashboardFeatures",
+  "cursorTour",
+  "bentoBuild",
+  "processDraw",
+  "beforeAfter",
+  "services",
+  "portfolio",
+  "invite",
+]);
+
+export function CustomizableSection({
+  sectionId,
+  locale,
+  children,
+  className = "",
+  id,
+  blockKey,
+  isDuplicate = false,
+}: {
+  sectionId: SectionId;
+  locale: Locale;
+  children: ReactNode;
+  className?: string;
+  id?: string;
+  blockKey?: string;
+  isDuplicate?: boolean;
+}) {
+  const { section, openEditor, editOverlay } = useSectionConfig(sectionId);
+  const {
+    adminMode,
+    drawerOpen,
+    selectedSection,
+    setSelectedSection,
+    setActiveTab,
+    moveSectionUp,
+    moveSectionDown,
+    duplicateSectionBlock,
+    removeDuplicateBlock,
+    removeSectionItem,
+  } = useStoreCustomizer();
+  const meta = SECTION_META.find((m) => m.id === sectionId);
+  const isAr = locale === "ar";
+  const isSelected = editOverlay && selectedSection === sectionId;
+
+  if (!section.visible) return null;
+
+  const hasBgColor = Boolean(section.bgColor);
+  const hasBgImage = Boolean(section.bgImage);
+  const hasTextColor = Boolean(section.textColor);
+  const hasAccentColor = Boolean(section.accentColor);
+
+  const customStyle: CSSProperties = {};
+  const vars = customStyle as Record<string, string>;
+
+  if (hasBgColor) {
+    customStyle.background = section.bgColor;
+    vars["--sec-bg"] = section.bgColor;
+    vars["--bg-section-alt"] = section.bgColor;
+    vars["--souq-mist"] = section.bgColor;
+  }
+
+  if (hasTextColor) {
+    customStyle.color = section.textColor;
+    vars["--sec-text"] = section.textColor;
+    vars["--souq-primary"] = section.textColor;
+    vars["--souq-deep"] = section.textColor;
+    vars["--souq-text"] = section.textColor;
+    vars["--souq-text-muted"] = section.textColor;
+  }
+
+  if (hasAccentColor) {
+    vars["--sec-accent"] = section.accentColor;
+    vars["--souq-accent"] = section.accentColor;
+    vars["--souq-accent-soft"] = section.accentColor;
+    vars["--souq-gold"] = section.accentColor;
+    vars["--souq-gold-soft"] = section.accentColor;
+    vars["--souq-mid"] = section.accentColor;
+  }
+
+  if (section.shadowMode === "custom") {
+    vars["--sec-card-shadow"] = buildShadowCss(section.shadowColor || "#0B1F35", "medium");
+  }
+
+  if (section.roundedMode === "custom") {
+    vars["--sec-radius"] = `${section.borderRadiusPx}px`;
+  }
+
+  // Click anywhere inside a section while Admin Customizer / Edit mode is open to jump straight to that section in Customizer Bar!
+  const handleSectionSelectClick = (e: MouseEvent<HTMLDivElement>) => {
+    if (!adminMode || (!drawerOpen && !editOverlay)) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest("a, button, input, textarea, select, label")) return;
+    setSelectedSection(sectionId);
+    setActiveTab("sections");
+  };
+
+  const spacingClass =
+    section.spacing === "compact"
+      ? "[&_.souq-section]:py-8"
+      : section.spacing === "spacious"
+        ? "[&_.souq-section]:py-24"
+        : "";
+
+  const alignClass =
+    section.align === "center"
+      ? "text-center"
+      : section.align === "start"
+        ? "text-start"
+        : section.align === "end"
+          ? "text-end"
+          : "";
+
+  return (
+    <div
+      id={id}
+      onClick={handleSectionSelectClick}
+      data-section-id={sectionId}
+      data-section-layout={section.layout}
+      data-section-align={section.align !== "inherit" ? section.align : undefined}
+      data-section-spacing={section.spacing !== "normal" ? section.spacing : undefined}
+      data-has-bg={hasBgColor ? "true" : undefined}
+      data-has-bg-image={hasBgImage ? "true" : undefined}
+      data-has-text={hasTextColor ? "true" : undefined}
+      data-has-accent={hasAccentColor ? "true" : undefined}
+      data-sec-shadow={section.shadowMode !== "inherit" ? section.shadowMode : undefined}
+      data-sec-rounded={section.roundedMode === "off" ? "off" : undefined}
+      data-sec-radius-custom={section.roundedMode === "custom" ? "true" : undefined}
+      data-sec-overlay={section.overlayMode !== "inherit" ? section.overlayMode : undefined}
+      style={customStyle}
+      className={`customizable-section-wrap group/sec relative overflow-x-clip ${spacingClass} ${alignClass} ${
+        isSelected
+          ? "ring-2 ring-inset ring-[color:var(--souq-gold)]"
+          : editOverlay
+            ? "ring-1 ring-inset ring-[color:var(--souq-accent)]/40"
+            : ""
+      } ${className}`.trim()}
+    >
+      {hasBgImage ? (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+          style={{
+            backgroundImage: `url("${section.bgImage}")`,
+            backgroundSize: section.bgImageSize || "cover",
+            backgroundPosition: section.bgImagePosition || "center",
+            backgroundRepeat: section.bgImageRepeat || "no-repeat",
+          }}
+        >
+          <div
+            className="sp-media-scrim absolute inset-0"
+            style={{
+              background: hasBgColor
+                ? section.bgColor
+                : "linear-gradient(180deg, rgba(11,31,53,0.48) 0%, rgba(11,31,53,0.68) 100%)",
+              opacity: hasBgColor ? 0.65 : 1,
+            }}
+          />
+        </div>
+      ) : null}
+
+      {/* Admin-Only Quick Floating Toolbar per Section: Edit, Up, Down, Copy/Duplicate, Add */}
+      {editOverlay ? (
+        <div className="section-quick-edit-btn flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              openEditor();
+            }}
+            className="inline-flex items-center gap-1.5"
+            title={isAr ? "تخصيص هذا القسم" : "Customize this section"}
+          >
+            <SlidersHorizontal size={12} />
+            <span>{meta ? (isAr ? meta.nameAr : meta.nameEn) : sectionId}</span>
+          </button>
+
+          {sectionId !== "footer" ? (
+            <>
+              <span className="h-3 w-px bg-white/25" aria-hidden />
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  moveSectionUp(sectionId);
+                }}
+                className="rounded p-0.5 text-white/90 transition hover:bg-white/15"
+                title={isAr ? "تحريك للأعلى" : "Move Section Up"}
+                aria-label={isAr ? "تحريك للأعلى" : "Move Up"}
+              >
+                <ArrowUp size={12} />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  moveSectionDown(sectionId);
+                }}
+                className="rounded p-0.5 text-white/90 transition hover:bg-white/15"
+                title={isAr ? "تحريك للأسفل" : "Move Section Down"}
+                aria-label={isAr ? "تحريك للأسفل" : "Move Down"}
+              >
+                <ArrowDown size={12} />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  duplicateSectionBlock(sectionId);
+                }}
+                className="rounded p-0.5 text-[color:var(--souq-accent-soft)] transition hover:bg-white/15"
+                title={isAr ? "نسخ / تكرار القسم" : "Duplicate / Copy Section"}
+                aria-label={isAr ? "نسخ القسم" : "Duplicate Section"}
+              >
+                <Copy size={12} />
+              </button>
+            </>
+          ) : null}
+
+          {isDuplicate && blockKey ? (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                removeDuplicateBlock(blockKey);
+              }}
+              className="rounded p-0.5 text-rose-300 transition hover:bg-rose-500/30"
+              title={isAr ? "حذف النسخة" : "Remove Copy"}
+            >
+              <Trash2 size={12} />
+            </button>
+          ) : null}
+
+          <span className="h-3 w-px bg-white/25" aria-hidden />
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              openEditor();
+            }}
+            className="inline-flex items-center gap-1 text-[color:var(--souq-gold-soft)]"
+          >
+            <Plus size={12} />
+            <span>{isAr ? "إضافة" : "Add"}</span>
+          </button>
+        </div>
+      ) : null}
+
+      <div className="relative z-[1]">
+        {children}
+
+        {/* Featured Section Image Banner when SuperAdmin sets a custom image on sections without a native single photo slot */}
+        {!NATIVE_IMAGE_SECTIONS.has(sectionId) &&
+        Boolean(section.image) &&
+        section.image !== DEFAULT_CUSTOMIZER_CONFIG.sections[sectionId]?.image ? (
+          <div className="souq-container pb-10">
+            <div className="sp-media-stage relative overflow-hidden rounded-[var(--radius-xl)] shadow-[var(--souq-card-shadow)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={section.image}
+                alt={section.customTitle || (meta ? (isAr ? meta.nameAr : meta.nameEn) : sectionId)}
+                className="h-[260px] w-full object-cover sm:h-[340px]"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          </div>
+        ) : null}
+
+        {/* Runtime Custom Items Added by User to This Section */}
+        {section.customItems.length > 0 ? (
+          <div className="souq-container pb-12">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {section.customItems.map((item) => (
+                <div key={item.id} className="relative">
+                  {item.image ? (
+                    <HoverRevealImageCard
+                      src={item.image}
+                      alt={item.title}
+                      kicker={item.tag || (isAr ? "مضاف حديثاً" : "Added Item")}
+                      title={item.title}
+                      body={item.body}
+                      aspectClass="min-h-[290px]"
+                      badge={
+                        item.icon ? (
+                          <span
+                            className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-white shadow-md"
+                            style={{ background: "var(--souq-primary)" }}
+                          >
+                            <SectionIconView
+                              name={item.icon}
+                              size={17}
+                              style={{ color: "var(--souq-accent-soft)" }}
+                            />
+                          </span>
+                        ) : undefined
+                      }
+                    />
+                  ) : (
+                    <ModernSweepCard variant="white" className="h-full p-7">
+                      <div className="mb-4 flex items-center justify-between">
+                        <span
+                          className="inline-flex h-11 w-11 items-center justify-center rounded-2xl"
+                          style={{
+                            background: "var(--souq-mist)",
+                            color: "var(--souq-primary)",
+                          }}
+                        >
+                          <SectionIconView name={item.icon || "sparkles"} size={19} />
+                        </span>
+                        {item.tag ? (
+                          <span
+                            className="text-xs font-extrabold uppercase tracking-wider"
+                            style={{ color: "var(--souq-gold)" }}
+                          >
+                            {item.tag}
+                          </span>
+                        ) : null}
+                      </div>
+                      <h3 className="font-display text-xl font-extrabold text-[color:var(--souq-primary)]">
+                        {item.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-[color:var(--souq-text-muted)]">
+                        {item.body}
+                      </p>
+                    </ModernSweepCard>
+                  )}
+
+                  {editOverlay ? (
+                    <button
+                      type="button"
+                      onClick={() => removeSectionItem(sectionId, item.id)}
+                      className="absolute end-3 top-3 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-rose-600 text-white shadow-lg transition hover:scale-105"
+                      title={isAr ? "حذف العنصر" : "Remove item"}
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}

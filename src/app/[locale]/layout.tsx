@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
 import { isLocale, locales, type Locale } from "@/i18n/config";
 import { getDict } from "@/i18n/dictionary";
@@ -9,13 +8,11 @@ import { TopBar } from "@/components/TopBar";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { LocaleHtml } from "@/components/LocaleHtml";
-
-const BackToTop = dynamic(() =>
-  import("@/components/BackToTop").then((m) => m.BackToTop),
-);
-const AiChatBot = dynamic(() =>
-  import("@/components/AiChatBot").then((m) => m.AiChatBot),
-);
+import { ViewportStage } from "@/components/ViewportStage";
+import { RouteTransition } from "@/components/RouteTransition";
+import { BackToTop } from "@/components/BackToTop";
+import { AiChatBot } from "@/components/AiChatBot";
+import { StoreCustomizerStudio } from "@/components/StoreCustomizerStudio";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -185,11 +182,21 @@ export default async function LocaleLayout({
   return (
     <>
       <LocaleHtml locale={locale} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <TopBar locale={locale} />
-      <Header locale={locale} />
-      <main>{children}</main>
-      <Footer locale={locale} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+      <ViewportStage locale={locale}>
+        <TopBar locale={locale} />
+        <Header locale={locale} />
+        <main>
+          <RouteTransition>{children}</RouteTransition>
+        </main>
+        <Footer locale={locale} />
+      </ViewportStage>
+      <StoreCustomizerStudio locale={locale} />
       <BackToTop locale={locale} />
       <AiChatBot locale={locale} />
       <span className="sr-only">{t.brand}</span>

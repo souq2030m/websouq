@@ -1,0 +1,2973 @@
+"use client";
+
+import Link from "next/link";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  AlertTriangle,
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
+  ArrowDown,
+  ArrowUp,
+  Check,
+  ClipboardPaste,
+  Copy,
+  Download,
+  Eye,
+  EyeOff,
+  Film,
+  Image as ImageIcon,
+  Layers,
+  LayoutGrid,
+  LogOut,
+  MessageCircle,
+  Monitor,
+  Navigation,
+  Palette,
+  Phone,
+  Play,
+  Plus,
+  RotateCcw,
+  Settings,
+  ShieldCheck,
+  SlidersHorizontal,
+  Smartphone,
+  Sparkles,
+  Tablet,
+  Trash2,
+  Type,
+  Upload,
+  Wand2,
+  X,
+} from "lucide-react";
+import { useRef, useState, type ChangeEvent } from "react";
+import type { Locale } from "@/i18n/config";
+import { springSmooth } from "@/lib/motion";
+import {
+  COLOR_PRESETS,
+  CURATED_IMAGES,
+  GRADIENT_PRESETS,
+  INNER_PAGE_META,
+  MANAGED_PAGE_META,
+  PRICING_STYLE_PRESETS,
+  SECTION_META,
+  useStoreCustomizer,
+  type BgImagePosition,
+  type BgImageRepeat,
+  type BgImageSize,
+  type ButtonShape,
+  type ContentAlign,
+  type CustomizerTab,
+  type LayoutVariant,
+  type MotionStyle,
+  type PageLayoutVariant,
+  type PreviewDevice,
+  type SectionId,
+  type SectionSpacing,
+  type ShadowStrength,
+} from "@/lib/storeCustomizer";
+
+const QUICK_BG_SWATCHES = [
+  "",
+  "#FFFFFF",
+  "#F6FAFB",
+  "#EDF5F7",
+  "#112E4D",
+  "#0B1F35",
+  "#FBF7EE",
+  "#E8F6F7",
+];
+
+const QUICK_ACCENT_SWATCHES = [
+  "",
+  "#7CC8CE",
+  "#C5A86E",
+  "#112E4D",
+  "#2E7F8C",
+  "#0F9F7A",
+  "#D4AF37",
+];
+
+function buildGradientCss(c1: string, c2: string, angle: number) {
+  return `linear-gradient(${angle}deg, ${c1} 0%, ${c2} 100%)`;
+}
+
+function ToggleSwitch({
+  checked,
+  onChange,
+  label,
+  hint,
+}: {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  label: string;
+  hint?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => onChange(!checked)}
+      className="flex w-full items-center justify-between gap-3 rounded-xl bg-[#F4F8FA] px-3 py-2.5 text-start transition hover:bg-[#EAF3F6]"
+    >
+      <span className="min-w-0">
+        <span className="block text-[12px] font-bold text-[#112E4D]">{label}</span>
+        {hint ? (
+          <span className="block truncate text-[10px] font-medium text-[#5A758D]">{hint}</span>
+        ) : null}
+      </span>
+      <span
+        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+          checked ? "bg-[#112E4D]" : "bg-[#CBD8E2]"
+        }`}
+      >
+        <span
+          className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow transition-transform ${
+            checked ? "translate-x-[18px] rtl:-translate-x-[18px]" : "translate-x-[3px] rtl:-translate-x-[3px]"
+          }`}
+        />
+      </span>
+    </button>
+  );
+}
+
+function CardBlock({
+  title,
+  badge,
+  action,
+  children,
+}: {
+  title: string;
+  badge?: string;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="space-y-3 rounded-2xl bg-white p-3.5 shadow-[0_6px_22px_-12px_rgba(17,46,77,0.16)] ring-1 ring-[#112E4D]/[0.06]">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] font-black uppercase tracking-[0.08em] text-[#112E4D]">
+            {title}
+          </span>
+          {badge ? (
+            <span className="rounded-md bg-[#EBF5F7] px-1.5 py-0.5 text-[9.5px] font-extrabold text-[#1E5E6A]">
+              {badge}
+            </span>
+          ) : null}
+        </div>
+        {action}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
+  const isAr = locale === "ar";
+  const {
+    config,
+    adminMode,
+    adminEmail,
+    customizerBtnVisible,
+    setCustomizerBtnVisible,
+    logoutSuperAdmin,
+    notify,
+    setPopupPreviewOpen,
+    drawerOpen,
+    setDrawerOpen,
+    activeTab,
+    setActiveTab,
+    selectedSection,
+    setSelectedSection,
+    device,
+    setDevice,
+    editOverlay,
+    setEditOverlay,
+    copiedStyle,
+    copySectionStyle,
+    pasteSectionStyle,
+    moveSectionUp,
+    moveSectionDown,
+    duplicateSectionBlock,
+    updatePalette,
+    updatePageBg,
+    updateGlobalStyle,
+    updateTopbar,
+    updateNavbar,
+    updateSystem,
+    applyPreset,
+    updateLogo,
+    updateMotion,
+    updateSection,
+    addSectionItem,
+    removeSectionItem,
+    updatePricingPlan,
+    addPricingPlan,
+    removePricingPlan,
+    resetPricingPlans,
+    updatePricingStyle,
+    addPricingCategory,
+    removePricingCategory,
+    addPricingRow,
+    removePricingRow,
+    updatePricingRow,
+    updatePricingCell,
+    updateManagedPage,
+    updateContactConfig,
+    openSupportChat,
+    resetSection,
+    resetAll,
+    importConfig,
+  } = useStoreCustomizer();
+
+  const [gradC1, setGradC1] = useState("#112E4D");
+  const [gradC2, setGradC2] = useState("#7CC8CE");
+  const [gradAngle, setGradAngle] = useState(135);
+  const [newItemTitle, setNewItemTitle] = useState("");
+  const [newItemBody, setNewItemBody] = useState("");
+  const [newItemTag, setNewItemTag] = useState("");
+  const [newPlanTitle, setNewPlanTitle] = useState("");
+  const [newPlanSar, setNewPlanSar] = useState("900");
+  const [newMatrixCat, setNewMatrixCat] = useState("");
+  const [selectedMatrixCatId, setSelectedMatrixCatId] = useState("cat-store-catalog");
+  const [newMatrixRowText, setNewMatrixRowText] = useState("");
+  const [confirmAction, setConfirmAction] = useState<null | "reset" | "signout">(null);
+
+  const importFileRef = useRef<HTMLInputElement>(null);
+  const logoFileRef = useRef<HTMLInputElement>(null);
+  const secImgFileRef = useRef<HTMLInputElement>(null);
+  const secFeaturedImgFileRef = useRef<HTMLInputElement>(null);
+
+  // Map legacy tab names ("logo" -> "brand", "motion" -> "global") cleanly to our 5 tabs
+  const normalizedTab: "sections" | "global" | "brand" | "navbar" | "system" =
+    activeTab === "logo"
+      ? "brand"
+      : activeTab === "motion"
+        ? "global"
+        : (activeTab as "sections" | "global" | "brand" | "navbar" | "system");
+
+  const currentSec = config.sections[selectedSection];
+  const currentMeta = SECTION_META.find((m) => m.id === selectedSection) ?? SECTION_META[0];
+
+  function handleUploadDataUrl(
+    e: ChangeEvent<HTMLInputElement>,
+    onLoaded: (dataUrl: string) => void,
+  ) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const allowedMimes = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]);
+    if (!allowedMimes.has(file.type)) {
+      notify(
+        isAr
+          ? "صيغة غير مدعومة (PNG / JPG / WebP فقط)"
+          : "Unsupported file type (PNG, JPG, WebP, GIF only)",
+        "alert",
+      );
+      e.target.value = "";
+      return;
+    }
+    if (file.size > 3_500_000) {
+      notify(
+        isAr ? "حجم الصورة كبير جداً (الحد 3.5MB)" : "Image too large (max 3.5 MB)",
+        "alert",
+      );
+      e.target.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        onLoaded(reader.result);
+        notify(isAr ? "تم رفع الصورة بنجاح" : "Image uploaded & applied", "success");
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  }
+
+  function handleExportJson() {
+    try {
+      const blob = new Blob([JSON.stringify(config, null, 2)], {
+        type: "application/json",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `souq-point-customizer-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      notify(isAr ? "تم تصدير النسخة الاحتياطية بنجاح" : "JSON backup exported", "success");
+    } catch {
+      notify(isAr ? "تعذر التصدير" : "Export failed", "alert");
+    }
+  }
+
+  function handleImportJson(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || "{}"));
+        if (!parsed || typeof parsed !== "object") {
+          throw new Error("invalid");
+        }
+        importConfig(parsed);
+        notify(
+          isAr ? "تم استيراد الإعدادات بنجاح" : "Settings imported & applied",
+          "success",
+        );
+      } catch {
+        notify(
+          isAr
+            ? "ملف غير صالح — تأكد من صيغة JSON"
+            : "Invalid JSON backup file",
+          "alert",
+        );
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  }
+
+  const TABS: Array<{
+    id: CustomizerTab;
+    labelAr: string;
+    labelEn: string;
+    icon: typeof LayoutGrid;
+  }> = [
+    { id: "sections", labelAr: "الأقسام", labelEn: "Sections", icon: LayoutGrid },
+    { id: "global", labelAr: "عام", labelEn: "Global", icon: Sparkles },
+    { id: "brand", labelAr: "الألوان", labelEn: "Colors", icon: Palette },
+    { id: "navbar", labelAr: "الشريط", labelEn: "Nav & Bar", icon: Navigation },
+    { id: "system", labelAr: "النظام", labelEn: "System", icon: Settings },
+  ];
+
+  if (!adminMode) return null;
+
+  return (
+    <>
+      {/* Confirm Action Modal (Zero window.confirm) */}
+          <AnimatePresence>
+            {confirmAction ? (
+              <motion.div
+                key="customizer-confirm-modal"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 z-[125] flex items-center justify-center bg-[#081628]/60 p-4 backdrop-blur-sm"
+                role="dialog"
+                aria-modal="true"
+              >
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.94, y: 12 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl"
+                >
+                  <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FEF2F2] text-[#DC2626]">
+                    <AlertTriangle size={22} />
+                  </span>
+                  <h4 className="font-display mt-3.5 text-lg font-black text-[#112E4D]">
+                    {confirmAction === "reset"
+                      ? isAr
+                        ? "استعادة جميع الإعدادات الافتراضية؟"
+                        : "Reset All Customizer Settings?"
+                      : isAr
+                        ? "تسجيل خروج السوبر أدمن؟"
+                        : "Sign Out SuperAdmin?"}
+                  </h4>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#506B84]">
+                    {confirmAction === "reset"
+                      ? isAr
+                        ? "سيتم مسح الألوان والأقسام والتخصيصات المحفوظة وإعادتها للوضع الرسمي."
+                        : "All custom colors, layouts, navbar, and section overrides will revert to official defaults."
+                      : isAr
+                        ? "سيتم إخفاء لوحة تخصيص المتجر حتى تسجّل الدخول مجدداً من البوابة الآمنة."
+                        : "The Store Customizer will be hidden until you sign back in via the secure gate."}
+                  </p>
+                  <div className="mt-5 flex items-center justify-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setConfirmAction(null)}
+                      className="rounded-xl bg-[#F1F5F8] px-4 py-2.5 text-xs font-bold text-[#112E4D] transition hover:bg-[#E2ECF2]"
+                    >
+                      {isAr ? "إلغاء" : "Cancel"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const act = confirmAction;
+                        setConfirmAction(null);
+                        if (act === "reset") {
+                          resetAll();
+                          notify(
+                            isAr ? "تمت استعادة الإعدادات الرسمية" : "All settings restored to default",
+                            "success",
+                          );
+                        } else {
+                          await logoutSuperAdmin();
+                          notify(isAr ? "تم تسجيل الخروج بنجاح" : "Signed out cleanly", "info");
+                        }
+                      }}
+                      className="rounded-xl bg-[#DC2626] px-4 py-2.5 text-xs font-black text-white shadow-md transition hover:bg-[#B91C1C]"
+                    >
+                      {confirmAction === "reset"
+                        ? isAr
+                          ? "نعم، استعادة الكل"
+                          : "Yes, Reset All"
+                        : isAr
+                          ? "تسجيل الخروج"
+                          : "Sign Out"}
+                    </button>
+                  </div>
+                </motion.div>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+
+          {/* Main Slide-Over Pro Customizer Drawer */}
+          <AnimatePresence>
+            {drawerOpen ? (
+              <motion.aside
+                key="souq-customizer-drawer"
+                initial={{ x: isAr ? -440 : 440, opacity: 0.4 }}
+                animate={{ x: 0, opacity: 1 }}
+                exit={{ x: isAr ? -440 : 440, opacity: 0 }}
+                transition={springSmooth}
+                dir={isAr ? "rtl" : "ltr"}
+                aria-label={isAr ? "استوديو تخصيص المتجر" : "Store Customizer Studio"}
+                className="fixed inset-y-3 end-3 z-[105] flex w-[calc(100vw-24px)] max-w-[420px] flex-col overflow-hidden rounded-[26px] bg-[#F5F8FA] text-[#112E4D] shadow-[0_28px_80px_-16px_rgba(11,31,53,0.45)] ring-1 ring-[#112E4D]/10"
+              >
+                {/* HEADER */}
+                <div className="shrink-0 bg-white px-4 pt-3.5 pb-3 shadow-[0_4px_18px_-10px_rgba(17,46,77,0.14)]">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#112E4D] text-[#DFC388] shadow-sm">
+                        <Wand2 size={16} />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <h2 className="truncate text-[13.5px] font-black text-[#112E4D]">
+                            {isAr ? "تخصيص المتجر" : "Store Customizer"}
+                          </h2>
+                          <span className="inline-flex items-center gap-0.5 rounded-full bg-[#E8F8F0] px-1.5 py-0.5 text-[9px] font-black text-[#0E7A4B]">
+                            <ShieldCheck size={10} />
+                            SA
+                          </span>
+                        </div>
+                        <p className="truncate text-[10.5px] font-medium text-[#5A758D]">
+                          {adminEmail || "SuperAdmin Live Studio"}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = !customizerBtnVisible;
+                          setCustomizerBtnVisible(next);
+                          notify(
+                            next
+                              ? isAr
+                                ? "تم إظهار زر التخصيص العائم"
+                                : "Floating button shown"
+                              : isAr
+                                ? "تم إخفاء الزر العائم (يمكن فتحه من الشريط العلوي)"
+                                : "Floating button hidden (open from TopBar)",
+                            "info",
+                          );
+                        }}
+                        title={
+                          customizerBtnVisible
+                            ? isAr
+                              ? "إخفاء الزر العائم"
+                              : "Hide floating button"
+                            : isAr
+                              ? "إظهار الزر العائم"
+                              : "Show floating button"
+                        }
+                        className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F1F5F8] text-[#112E4D] transition hover:bg-[#E2ECF2]"
+                      >
+                        {customizerBtnVisible ? <EyeOff size={14} /> : <Eye size={14} />}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmAction("signout")}
+                        title={isAr ? "تسجيل الخروج" : "Sign out"}
+                        className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FEF2F2] text-[#DC2626] transition hover:bg-[#FEE2E2]"
+                      >
+                        <LogOut size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDrawerOpen(false)}
+                        aria-label={isAr ? "إغلاق" : "Close"}
+                        className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F1F5F8] text-[#112E4D] transition hover:bg-[#112E4D] hover:text-white"
+                      >
+                        <X size={15} />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Responsive Device Switcher + On-Page Badges */}
+                  <div className="mt-3 flex items-center gap-2">
+                    <div className="grid flex-1 grid-cols-3 rounded-xl bg-[#F1F5F8] p-1">
+                      {(
+                        [
+                          { id: "desktop", icon: Monitor, ar: "مكتبي", en: "Desk" },
+                          { id: "tablet", icon: Tablet, ar: "تابلت", en: "Tab" },
+                          { id: "mobile", icon: Smartphone, ar: "جوال", en: "Mob" },
+                        ] as const
+                      ).map((d) => {
+                        const Icon = d.icon;
+                        const active = device === d.id;
+                        return (
+                          <button
+                            key={d.id}
+                            type="button"
+                            onClick={() => setDevice(d.id as PreviewDevice)}
+                            className={`flex items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] font-bold transition ${
+                              active
+                                ? "bg-[#112E4D] text-white shadow-sm"
+                                : "text-[#4D6880] hover:text-[#112E4D]"
+                            }`}
+                          >
+                            <Icon size={12} />
+                            <span>{isAr ? d.ar : d.en}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setEditOverlay(!editOverlay)}
+                      title={isAr ? "أزرار التعديل على الصفحة" : "On-page section edit badges"}
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-2 text-[10.5px] font-extrabold transition ${
+                        editOverlay
+                          ? "bg-[#7CC8CE]/25 text-[#112E4D]"
+                          : "bg-[#F1F5F8] text-[#5A758D] hover:text-[#112E4D]"
+                      }`}
+                    >
+                      <SlidersHorizontal size={12} />
+                      <span>{editOverlay ? "ON" : "OFF"}</span>
+                    </button>
+                  </div>
+
+                  {/* 5 CLEAN SEPARATED TABS */}
+                  <div className="mt-3 grid grid-cols-5 gap-1 rounded-2xl bg-[#F1F5F8] p-1">
+                    {TABS.map((t) => {
+                      const Icon = t.icon;
+                      const active = normalizedTab === t.id;
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() => setActiveTab(t.id)}
+                          className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-[10px] font-extrabold transition ${
+                            active
+                              ? "bg-[#112E4D] text-white shadow-md"
+                              : "text-[#4A657D] hover:bg-white/70 hover:text-[#112E4D]"
+                          }`}
+                        >
+                          <Icon size={14} />
+                          <span className="truncate">{isAr ? t.labelAr : t.labelEn}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* SCROLLABLE TAB BODY */}
+                <div className="flex-1 space-y-3.5 overflow-y-auto px-3.5 py-3.5">
+                  {/* ========================================================
+                      TAB 1: PER-SECTION CONTROLS
+                     ======================================================== */}
+                  {normalizedTab === "sections" ? (
+                    <>
+                      {/* Section Selector & Visibility / Order / Style Clipboard */}
+                      <CardBlock
+                        title={isAr ? "اختيار القسم" : "Active Section"}
+                        badge={`${SECTION_META.findIndex((m) => m.id === selectedSection) + 1}/${SECTION_META.length}`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <select
+                            value={selectedSection}
+                            onChange={(e) => setSelectedSection(e.target.value as SectionId)}
+                            className="flex-1 rounded-xl bg-[#F4F8FA] px-3 py-2 text-xs font-extrabold text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10 focus:ring-[#7CC8CE]"
+                          >
+                            {SECTION_META.map((m) => (
+                              <option key={m.id} value={m.id}>
+                                {isAr ? m.nameAr : m.nameEn}
+                                {config.sections[m.id]?.visible ? "" : isAr ? " (مخفي)" : " (Hidden)"}
+                              </option>
+                            ))}
+                          </select>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextVis = !currentSec.visible;
+                              updateSection(selectedSection, { visible: nextVis });
+                              notify(
+                                nextVis
+                                  ? isAr
+                                    ? `تم إظهار قسم ${currentMeta.nameAr}`
+                                    : `${currentMeta.nameEn} shown`
+                                  : isAr
+                                    ? `تم إخفاء قسم ${currentMeta.nameAr}`
+                                    : `${currentMeta.nameEn} hidden`,
+                                "info",
+                              );
+                            }}
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${
+                              currentSec.visible
+                                ? "bg-[#E8F8F0] text-[#0E7A4B]"
+                                : "bg-[#FEE2E2] text-[#DC2626]"
+                            }`}
+                            title={currentSec.visible ? "Hide section" : "Show section"}
+                          >
+                            {currentSec.visible ? <Eye size={15} /> : <EyeOff size={15} />}
+                          </button>
+                        </div>
+
+                        {/* Arrange Up / Down / Duplicate / Copy & Paste Style */}
+                        <div className="grid grid-cols-5 gap-1.5">
+                          <button
+                            type="button"
+                            disabled={selectedSection === "footer"}
+                            onClick={() => {
+                              moveSectionUp(selectedSection);
+                              notify(isAr ? "تم رفع القسم للأعلى" : "Section moved up", "success");
+                            }}
+                            className="flex flex-col items-center gap-0.5 rounded-xl bg-[#F4F8FA] py-2 text-[9.5px] font-bold text-[#112E4D] transition hover:bg-[#E7F2F5] disabled:opacity-35"
+                          >
+                            <ArrowUp size={13} />
+                            <span>{isAr ? "أعلى" : "Up"}</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={selectedSection === "footer"}
+                            onClick={() => {
+                              moveSectionDown(selectedSection);
+                              notify(isAr ? "تم إنزال القسم للأسفل" : "Section moved down", "success");
+                            }}
+                            className="flex flex-col items-center gap-0.5 rounded-xl bg-[#F4F8FA] py-2 text-[9.5px] font-bold text-[#112E4D] transition hover:bg-[#E7F2F5] disabled:opacity-35"
+                          >
+                            <ArrowDown size={13} />
+                            <span>{isAr ? "أسفل" : "Down"}</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={selectedSection === "footer"}
+                            onClick={() => {
+                              duplicateSectionBlock(selectedSection);
+                              notify(isAr ? "تم تكرار القسم" : "Section duplicated", "success");
+                            }}
+                            className="flex flex-col items-center gap-0.5 rounded-xl bg-[#F4F8FA] py-2 text-[9.5px] font-bold text-[#112E4D] transition hover:bg-[#E7F2F5] disabled:opacity-35"
+                          >
+                            <Layers size={13} />
+                            <span>{isAr ? "تكرار" : "Dup"}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              copySectionStyle(selectedSection);
+                              notify(isAr ? "تم نسخ تنسيق القسم" : "Section style copied", "info");
+                            }}
+                            className="flex flex-col items-center gap-0.5 rounded-xl bg-[#F4F8FA] py-2 text-[9.5px] font-bold text-[#112E4D] transition hover:bg-[#E7F2F5]"
+                          >
+                            <Copy size={13} />
+                            <span>{isAr ? "نسخ" : "Copy"}</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={!copiedStyle}
+                            onClick={() => {
+                              pasteSectionStyle(selectedSection);
+                              notify(isAr ? "تم لصق التنسيق على القسم" : "Style pasted to section", "success");
+                            }}
+                            className="flex flex-col items-center gap-0.5 rounded-xl bg-[#F4F8FA] py-2 text-[9.5px] font-bold text-[#112E4D] transition hover:bg-[#E7F2F5] disabled:opacity-35"
+                          >
+                            <ClipboardPaste size={13} />
+                            <span>{isAr ? "لصق" : "Paste"}</span>
+                          </button>
+                        </div>
+                      </CardBlock>
+
+                      {/* Hero Slider Selector OR Layout Variant */}
+                      <CardBlock
+                        title={
+                          selectedSection === "hero"
+                            ? isAr
+                              ? "تصميم الهيرو سلايدر"
+                              : "Hero Slider Design"
+                            : isAr
+                              ? "تخطيط القسم"
+                              : "Section Layout"
+                        }
+                      >
+                        <div className="grid grid-cols-3 gap-2">
+                          {(
+                            [
+                              {
+                                id: "layout1",
+                                num: "01",
+                                labelAr: currentMeta.layouts.layout1.ar,
+                                labelEn: currentMeta.layouts.layout1.en,
+                              },
+                              {
+                                id: "layout2",
+                                num: "02",
+                                labelAr: currentMeta.layouts.layout2.ar,
+                                labelEn: currentMeta.layouts.layout2.en,
+                              },
+                              {
+                                id: "layout3",
+                                num: "03",
+                                labelAr: currentMeta.layouts.layout3.ar,
+                                labelEn: currentMeta.layouts.layout3.en,
+                              },
+                            ] as const
+                          ).map((opt) => {
+                            const active = currentSec.layout === opt.id;
+                            return (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                onClick={() => {
+                                  updateSection(selectedSection, { layout: opt.id as LayoutVariant });
+                                  notify(
+                                    isAr ? `تم تفعيل ${opt.labelAr}` : `Switched to ${opt.labelEn}`,
+                                    "success",
+                                  );
+                                }}
+                                className={`rounded-xl px-2.5 py-2.5 text-start transition ${
+                                  active
+                                    ? "bg-[#112E4D] text-white shadow-md"
+                                    : "bg-[#F4F8FA] text-[#112E4D] hover:bg-[#E7F2F5]"
+                                }`}
+                              >
+                                <span
+                                  className={`block font-mono text-[10px] font-black ${
+                                    active ? "text-[#DFC388]" : "text-[#C5A86E]"
+                                  }`}
+                                >
+                                  {opt.num}
+                                </span>
+                                <span className="mt-0.5 block truncate text-[11px] font-extrabold">
+                                  {isAr ? opt.labelAr : opt.labelEn}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {/* Pure Video Mode (Only on Hero Slider 01) */}
+                        {selectedSection === "hero" ? (
+                          <div className="space-y-2 pt-1">
+                            <ToggleSwitch
+                              checked={config.heroVideoEnabled}
+                              onChange={(val) => {
+                                updateGlobalStyle({ heroVideoEnabled: val });
+                                notify(
+                                  val
+                                    ? isAr
+                                      ? "تم تفعيل وضع الفيديو النقي للشريحة 01"
+                                      : "Pure Video mode active on Slide 01"
+                                    : isAr
+                                      ? "تم التبديل لوضع الصور الفوتوغرافية"
+                                      : "Switched to DSLR Photography mode",
+                                  "info",
+                                );
+                              }}
+                              label={isAr ? "استخدام فيديو خلفية في الشريحة 01" : "Use Pure Video on Slide 01"}
+                              hint={isAr ? "بدلاً من الصورة بدون تداخل" : "Replaces Slide 01 photo cleanly"}
+                            />
+                            {config.heroVideoEnabled ? (
+                              <div className="flex items-center gap-2 rounded-xl bg-[#F4F8FA] px-2.5 py-2">
+                                <Film size={14} className="shrink-0 text-[#5A758D]" />
+                                <input
+                                  type="text"
+                                  value={config.heroVideoUrl}
+                                  onChange={(e) =>
+                                    updateGlobalStyle({ heroVideoUrl: e.target.value })
+                                  }
+                                  placeholder="/videos/souq-hero-cinema.mp4"
+                                  className="w-full bg-transparent text-[11px] font-semibold text-[#112E4D] outline-none"
+                                  dir="ltr"
+                                />
+                              </div>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </CardBlock>
+
+                      {/* Section Alignment & Spacing */}
+                      <CardBlock title={isAr ? "المحاذاة والمسافات" : "Alignment & Spacing"}>
+                        <div className="space-y-2.5">
+                          <div>
+                            <span className="mb-1.5 block text-[10.5px] font-bold text-[#5A758D]">
+                              {isAr ? "محاذاة محتوى القسم" : "Section Alignment"}
+                            </span>
+                            <div className="grid grid-cols-4 gap-1.5">
+                              {(
+                                [
+                                  { id: "inherit", labelAr: "تلقائي", labelEn: "Auto" },
+                                  { id: "start", labelAr: "بداية", labelEn: "Start" },
+                                  { id: "center", labelAr: "وسط", labelEn: "Center" },
+                                  { id: "end", labelAr: "نهاية", labelEn: "End" },
+                                ] as const
+                              ).map((a) => (
+                                <button
+                                  key={a.id}
+                                  type="button"
+                                  onClick={() =>
+                                    updateSection(selectedSection, { align: a.id as ContentAlign })
+                                  }
+                                  className={`rounded-xl py-1.5 text-[11px] font-extrabold transition ${
+                                    currentSec.align === a.id
+                                      ? "bg-[#112E4D] text-white"
+                                      : "bg-[#F4F8FA] text-[#112E4D] hover:bg-[#E7F2F5]"
+                                  }`}
+                                >
+                                  {isAr ? a.labelAr : a.labelEn}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div>
+                            <span className="mb-1.5 block text-[10.5px] font-bold text-[#5A758D]">
+                              {isAr ? "تباعد القسم (Padding)" : "Section Spacing"}
+                            </span>
+                            <div className="grid grid-cols-3 gap-1.5">
+                              {(
+                                [
+                                  { id: "compact", labelAr: "مضغوط", labelEn: "Compact" },
+                                  { id: "normal", labelAr: "متوازن", labelEn: "Normal" },
+                                  { id: "spacious", labelAr: "واسع", labelEn: "Spacious" },
+                                ] as const
+                              ).map((sp) => (
+                                <button
+                                  key={sp.id}
+                                  type="button"
+                                  onClick={() =>
+                                    updateSection(selectedSection, {
+                                      spacing: sp.id as SectionSpacing,
+                                    })
+                                  }
+                                  className={`rounded-xl py-1.5 text-[11px] font-extrabold transition ${
+                                    currentSec.spacing === sp.id
+                                      ? "bg-[#112E4D] text-white"
+                                      : "bg-[#F4F8FA] text-[#112E4D] hover:bg-[#E7F2F5]"
+                                  }`}
+                                >
+                                  {isAr ? sp.labelAr : sp.labelEn}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </CardBlock>
+
+                      {/* Section Background: Solid + Gradient + Image (with Size / Position / Repeat!) */}
+                      <CardBlock
+                        title={isAr ? "خلفية القسم (لون / تدرج / صورة)" : "Section Background"}
+                        action={
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateSection(selectedSection, {
+                                bgColor: "",
+                                bgImage: "",
+                                textColor: "",
+                                accentColor: "",
+                              })
+                            }
+                            className="text-[10.5px] font-bold text-[#2E7F8C] hover:underline"
+                          >
+                            {isAr ? "مسح" : "Clear"}
+                          </button>
+                        }
+                      >
+                        {/* Solid Swatches + Native Picker */}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {QUICK_BG_SWATCHES.map((swatch, idx) => (
+                            <button
+                              key={`bg-sw-${idx}`}
+                              type="button"
+                              onClick={() => updateSection(selectedSection, { bgColor: swatch })}
+                              className={`h-7 w-7 rounded-full ring-1 ring-[#112E4D]/15 transition hover:scale-110 ${
+                                currentSec.bgColor === swatch ? "ring-2 ring-[#C5A86E] ring-offset-1" : ""
+                              }`}
+                              style={{
+                                background:
+                                  swatch ||
+                                  "linear-gradient(135deg, #FFFFFF 50%, #7CC8CE 50%)",
+                              }}
+                              title={swatch || (isAr ? "افتراضي" : "Default")}
+                            />
+                          ))}
+                          <label className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#F4F8FA] px-2.5 py-1 text-[10.5px] font-bold text-[#112E4D] hover:bg-[#E7F2F5]">
+                            <input
+                              type="color"
+                              value={
+                                currentSec.bgColor?.startsWith("#") ? currentSec.bgColor : "#112E4D"
+                              }
+                              onChange={(e) =>
+                                updateSection(selectedSection, { bgColor: e.target.value })
+                              }
+                              className="h-3.5 w-3.5 cursor-pointer border-0 bg-transparent p-0"
+                            />
+                            <span>{isAr ? "اختر" : "Pick"}</span>
+                          </label>
+                        </div>
+
+                        {/* Gradient Presets + Custom Dual Gradient */}
+                        <div className="rounded-xl bg-[#F4F8FA] p-2.5">
+                          <div className="mb-2 flex items-center justify-between">
+                            <span className="text-[10.5px] font-extrabold text-[#112E4D]">
+                              {isAr ? "تدرجات لونية جاهزة" : "Gradient Presets"}
+                            </span>
+                            <span className="font-mono text-[10px] font-bold text-[#5A758D]">
+                              {gradAngle}°
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-6 gap-1.5">
+                            {GRADIENT_PRESETS.map((g) => (
+                              <button
+                                key={g.id}
+                                type="button"
+                                onClick={() => updateSection(selectedSection, { bgColor: g.value })}
+                                className="h-6 rounded-full ring-1 ring-[#112E4D]/10 transition hover:scale-105"
+                                style={{ background: g.value }}
+                                title={isAr ? g.labelAr : g.labelEn}
+                              />
+                            ))}
+                          </div>
+                          <div className="mt-2.5 flex items-center gap-2">
+                            <input
+                              type="color"
+                              value={gradC1}
+                              onChange={(e) => {
+                                setGradC1(e.target.value);
+                                updateSection(selectedSection, {
+                                  bgColor: buildGradientCss(e.target.value, gradC2, gradAngle),
+                                });
+                              }}
+                              className="h-6 w-8 cursor-pointer rounded border-0 bg-transparent"
+                            />
+                            <input
+                              type="color"
+                              value={gradC2}
+                              onChange={(e) => {
+                                setGradC2(e.target.value);
+                                updateSection(selectedSection, {
+                                  bgColor: buildGradientCss(gradC1, e.target.value, gradAngle),
+                                });
+                              }}
+                              className="h-6 w-8 cursor-pointer rounded border-0 bg-transparent"
+                            />
+                            <input
+                              type="range"
+                              min={0}
+                              max={360}
+                              value={gradAngle}
+                              onChange={(e) => {
+                                const ang = Number(e.target.value);
+                                setGradAngle(ang);
+                                updateSection(selectedSection, {
+                                  bgColor: buildGradientCss(gradC1, gradC2, ang),
+                                });
+                              }}
+                              className="h-1.5 flex-1 accent-[#112E4D]"
+                            />
+                          </div>
+                        </div>
+
+                        {/* Section Background Image + Size (Cover/Contain/Auto) + Position + Repeat */}
+                        <div className="space-y-2 rounded-xl bg-[#F4F8FA] p-2.5">
+                          <div className="flex items-center justify-between">
+                            <span className="flex items-center gap-1.5 text-[10.5px] font-extrabold text-[#112E4D]">
+                              <ImageIcon size={12} />
+                              {isAr ? "صورة خلفية القسم" : "Background Image"}
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => secImgFileRef.current?.click()}
+                                className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 text-[10px] font-extrabold text-[#112E4D] shadow-xs hover:bg-[#112E4D] hover:text-white"
+                              >
+                                <Upload size={11} />
+                                {isAr ? "رفع" : "Upload"}
+                              </button>
+                              {currentSec.bgImage ? (
+                                <button
+                                  type="button"
+                                  onClick={() => updateSection(selectedSection, { bgImage: "" })}
+                                  className="text-[10px] font-bold text-[#DC2626]"
+                                >
+                                  {isAr ? "حذف" : "Clear"}
+                                </button>
+                              ) : null}
+                            </div>
+                          </div>
+
+                          <input
+                            ref={secImgFileRef}
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) =>
+                              handleUploadDataUrl(e, (url) =>
+                                updateSection(selectedSection, { bgImage: url }),
+                              )
+                            }
+                          />
+
+                          {/* Quick Curated Real Photos */}
+                          <div className="grid grid-cols-6 gap-1.5">
+                            {CURATED_IMAGES.map((img) => (
+                              <button
+                                key={img.id}
+                                type="button"
+                                onClick={() => {
+                                  updateSection(selectedSection, {
+                                    bgImage: img.src,
+                                  });
+                                  notify(
+                                    isAr ? `تم تطبيق خلفية: ${img.labelAr}` : `Background set: ${img.labelEn}`,
+                                    "success",
+                                  );
+                                }}
+                                title={isAr ? img.labelAr : img.labelEn}
+                                className={`relative aspect-square overflow-hidden rounded-lg ring-1 transition hover:scale-105 ${
+                                  currentSec.bgImage === img.src
+                                    ? "ring-2 ring-[#C5A86E]"
+                                    : "ring-[#112E4D]/15"
+                                }`}
+                              >
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                  src={img.src}
+                                  alt={img.labelEn}
+                                  className="h-full w-full object-cover"
+                                />
+                              </button>
+                            ))}
+                          </div>
+
+                          <input
+                            type="text"
+                            value={currentSec.bgImage}
+                            onChange={(e) =>
+                              updateSection(selectedSection, { bgImage: e.target.value })
+                            }
+                            placeholder={isAr ? "أو الصق رابط الصورة..." : "Or paste image URL..."}
+                            dir="ltr"
+                            className="w-full rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10"
+                          />
+
+                          {/* BG Size / Position / Repeat */}
+                          <div className="grid grid-cols-3 gap-1.5 pt-1">
+                            <div>
+                              <span className="mb-1 block text-[9.5px] font-bold text-[#5A758D]">
+                                {isAr ? "الحجم" : "BG Size"}
+                              </span>
+                              <select
+                                value={currentSec.bgImageSize}
+                                onChange={(e) =>
+                                  updateSection(selectedSection, {
+                                    bgImageSize: e.target.value as BgImageSize,
+                                  })
+                                }
+                                className="w-full rounded-lg bg-white px-2 py-1 text-[10.5px] font-bold text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10"
+                              >
+                                <option value="cover">Cover</option>
+                                <option value="contain">Contain</option>
+                                <option value="auto">Auto</option>
+                              </select>
+                            </div>
+                            <div>
+                              <span className="mb-1 block text-[9.5px] font-bold text-[#5A758D]">
+                                {isAr ? "الموضع" : "Position"}
+                              </span>
+                              <select
+                                value={currentSec.bgImagePosition}
+                                onChange={(e) =>
+                                  updateSection(selectedSection, {
+                                    bgImagePosition: e.target.value as BgImagePosition,
+                                  })
+                                }
+                                className="w-full rounded-lg bg-white px-2 py-1 text-[10.5px] font-bold text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10"
+                              >
+                                <option value="center">Center</option>
+                                <option value="top">Top</option>
+                                <option value="bottom">Bottom</option>
+                              </select>
+                            </div>
+                            <div>
+                              <span className="mb-1 block text-[9.5px] font-bold text-[#5A758D]">
+                                {isAr ? "التكرار" : "Repeat"}
+                              </span>
+                              <select
+                                value={currentSec.bgImageRepeat}
+                                onChange={(e) =>
+                                  updateSection(selectedSection, {
+                                    bgImageRepeat: e.target.value as BgImageRepeat,
+                                  })
+                                }
+                                className="w-full rounded-lg bg-white px-2 py-1 text-[10.5px] font-bold text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10"
+                              >
+                                <option value="no-repeat">No Repeat</option>
+                                <option value="repeat">Repeat</option>
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Text Color + Accent + Overlay + Shadow + Radius */}
+                        <div className="grid grid-cols-2 gap-2">
+                          <div className="flex items-center justify-between rounded-xl bg-[#F4F8FA] px-2.5 py-2 text-[11px] font-bold text-[#112E4D]">
+                            <label className="flex flex-1 cursor-pointer items-center justify-between gap-1">
+                              <span>{isAr ? "لون النص" : "Text Color"}</span>
+                              <input
+                                type="color"
+                                value={currentSec.textColor || "#0B1F35"}
+                                onChange={(e) =>
+                                  updateSection(selectedSection, { textColor: e.target.value })
+                                }
+                                className="h-5 w-6 cursor-pointer border-0 bg-transparent"
+                              />
+                            </label>
+                            {currentSec.textColor ? (
+                              <button
+                                type="button"
+                                onClick={() => updateSection(selectedSection, { textColor: "" })}
+                                className="ms-1 text-[9.5px] font-bold text-[#DC2626]"
+                                title={isAr ? "مسح" : "Clear"}
+                              >
+                                ×
+                              </button>
+                            ) : null}
+                          </div>
+                          <div className="flex items-center justify-between rounded-xl bg-[#F4F8FA] px-2.5 py-2 text-[11px] font-bold text-[#112E4D]">
+                            <label className="flex flex-1 cursor-pointer items-center justify-between gap-1">
+                              <span>{isAr ? "لون التمييز" : "Accent"}</span>
+                              <input
+                                type="color"
+                                value={currentSec.accentColor || "#7CC8CE"}
+                                onChange={(e) =>
+                                  updateSection(selectedSection, { accentColor: e.target.value })
+                                }
+                                className="h-5 w-6 cursor-pointer border-0 bg-transparent"
+                              />
+                            </label>
+                            {currentSec.accentColor ? (
+                              <button
+                                type="button"
+                                onClick={() => updateSection(selectedSection, { accentColor: "" })}
+                                className="ms-1 text-[9.5px] font-bold text-[#DC2626]"
+                                title={isAr ? "مسح" : "Clear"}
+                              >
+                                ×
+                              </button>
+                            ) : null}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {(["inherit", "off", "on"] as const).map((ov) => (
+                            <button
+                              key={`ov-${ov}`}
+                              type="button"
+                              onClick={() => updateSection(selectedSection, { overlayMode: ov })}
+                              className={`rounded-xl py-1.5 text-[10.5px] font-extrabold transition ${
+                                currentSec.overlayMode === ov
+                                  ? "bg-[#112E4D] text-white"
+                                  : "bg-[#F4F8FA] text-[#112E4D]"
+                              }`}
+                            >
+                              {ov === "inherit"
+                                ? isAr
+                                  ? "تعتيم تلقائي"
+                                  : "Scrim Auto"
+                                : ov === "off"
+                                  ? isAr
+                                    ? "بدون تعتيم"
+                                    : "Scrim Off"
+                                  : isAr
+                                    ? "تعتيم مفعل"
+                                    : "Scrim On"}
+                            </button>
+                          ))}
+                        </div>
+                      </CardBlock>
+
+                      {/* Section Copy Override + Custom Items + Pricing Editor */}
+                      <CardBlock
+                        title={isAr ? "تعديل نصوص وعناصر القسم" : "Section Content"}
+                        action={
+                          <button
+                            type="button"
+                            onClick={() => {
+                              resetSection(selectedSection);
+                              notify(isAr ? "تمت استعادة القسم" : "Section reset", "info");
+                            }}
+                            className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#DC2626] hover:underline"
+                          >
+                            <RotateCcw size={11} />
+                            {isAr ? "استعادة" : "Reset"}
+                          </button>
+                        }
+                      >
+                        <div className="space-y-2">
+                          <input
+                            type="text"
+                            value={currentSec.customTitle}
+                            onChange={(e) =>
+                              updateSection(selectedSection, { customTitle: e.target.value })
+                            }
+                            placeholder={isAr ? "عنوان مخصص للقسم (اختياري)" : "Custom section title (optional)"}
+                            className="w-full rounded-xl bg-[#F4F8FA] px-3 py-2 text-xs font-semibold text-[#112E4D] outline-none ring-1 ring-[#112E4D]/8 focus:ring-[#7CC8CE]"
+                          />
+                          <textarea
+                            rows={2}
+                            value={currentSec.customSubtitle}
+                            onChange={(e) =>
+                              updateSection(selectedSection, { customSubtitle: e.target.value })
+                            }
+                            placeholder={isAr ? "وصف مخصص للقسم (اختياري)" : "Custom section subtitle (optional)"}
+                            className="w-full resize-none rounded-xl bg-[#F4F8FA] px-3 py-2 text-xs font-medium text-[#112E4D] outline-none ring-1 ring-[#112E4D]/8 focus:ring-[#7CC8CE]"
+                          />
+
+                          {/* Section Featured Image (live instant update on every section) */}
+                          <div className="space-y-2 rounded-xl bg-[#F4F8FA] p-2.5">
+                            <div className="flex items-center justify-between">
+                              <span className="flex items-center gap-1.5 text-[10.5px] font-extrabold text-[#112E4D]">
+                                <ImageIcon size={12} />
+                                {isAr ? "صورة القسم الرئيسية" : "Section Featured Image"}
+                              </span>
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => secFeaturedImgFileRef.current?.click()}
+                                  className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 text-[10px] font-extrabold text-[#112E4D] shadow-xs hover:bg-[#112E4D] hover:text-white"
+                                >
+                                  <Upload size={11} />
+                                  {isAr ? "رفع" : "Upload"}
+                                </button>
+                                {currentSec.image ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => updateSection(selectedSection, { image: "" })}
+                                    className="text-[10px] font-bold text-[#DC2626]"
+                                  >
+                                    {isAr ? "مسح" : "Clear"}
+                                  </button>
+                                ) : null}
+                              </div>
+                            </div>
+                            <input
+                              ref={secFeaturedImgFileRef}
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) =>
+                                handleUploadDataUrl(e, (url) => {
+                                  updateSection(selectedSection, { image: url });
+                                  notify(
+                                    isAr ? "تم تحديث صورة القسم فوراً" : "Section image updated live",
+                                    "success",
+                                  );
+                                })
+                              }
+                            />
+                            <div className="grid grid-cols-6 gap-1.5">
+                              {CURATED_IMAGES.map((img) => (
+                                <button
+                                  key={`feat-${img.id}`}
+                                  type="button"
+                                  onClick={() => {
+                                    updateSection(selectedSection, { image: img.src });
+                                    notify(
+                                      isAr ? `تم تغيير الصورة: ${img.labelAr}` : `Image set: ${img.labelEn}`,
+                                      "success",
+                                    );
+                                  }}
+                                  title={isAr ? img.labelAr : img.labelEn}
+                                  className={`relative aspect-square overflow-hidden rounded-lg ring-1 transition hover:scale-105 ${
+                                    currentSec.image === img.src
+                                      ? "ring-2 ring-[#C5A86E]"
+                                      : "ring-[#112E4D]/15"
+                                  }`}
+                                >
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img
+                                    src={img.src}
+                                    alt={img.labelEn}
+                                    className="h-full w-full object-cover"
+                                  />
+                                </button>
+                              ))}
+                            </div>
+                            <input
+                              type="text"
+                              value={currentSec.image}
+                              onChange={(e) =>
+                                updateSection(selectedSection, { image: e.target.value })
+                              }
+                              placeholder={
+                                isAr ? "رابط صورة القسم (تطبيق فوري)..." : "Section image URL (instant live)..."
+                              }
+                              dir="ltr"
+                              className="w-full rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10"
+                            />
+                          </div>
+                        </div>
+
+                        {/* Add Custom Card / Item */}
+                        <div className="space-y-2 rounded-xl bg-[#F4F8FA] p-2.5">
+                          <span className="block text-[10.5px] font-extrabold text-[#112E4D]">
+                            {isAr ? "إضافة بطاقة مخصصة للقسم" : "Add Custom Item"}
+                          </span>
+                          <div className="grid grid-cols-2 gap-1.5">
+                            <input
+                              type="text"
+                              value={newItemTitle}
+                              onChange={(e) => setNewItemTitle(e.target.value)}
+                              placeholder={isAr ? "العنوان" : "Title"}
+                              className="rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-semibold outline-none ring-1 ring-[#112E4D]/10"
+                            />
+                            <input
+                              type="text"
+                              value={newItemTag}
+                              onChange={(e) => setNewItemTag(e.target.value)}
+                              placeholder={isAr ? "وسم (اختياري)" : "Tag (opt)"}
+                              className="rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-semibold outline-none ring-1 ring-[#112E4D]/10"
+                            />
+                          </div>
+                          <div className="flex gap-1.5">
+                            <input
+                              type="text"
+                              value={newItemBody}
+                              onChange={(e) => setNewItemBody(e.target.value)}
+                              placeholder={isAr ? "الوصف المختصر..." : "Short description..."}
+                              className="flex-1 rounded-lg bg-white px-2.5 py-1.5 text-[11px] outline-none ring-1 ring-[#112E4D]/10"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (!newItemTitle.trim()) {
+                                  notify(isAr ? "أدخل عنوان العنصر أولاً" : "Enter item title first", "alert");
+                                  return;
+                                }
+                                addSectionItem(selectedSection, {
+                                  title: newItemTitle.trim(),
+                                  body: newItemBody.trim(),
+                                  tag: newItemTag.trim() || undefined,
+                                });
+                                setNewItemTitle("");
+                                setNewItemBody("");
+                                setNewItemTag("");
+                                notify(isAr ? "تمت إضافة العنصر بنجاح" : "Item added to section", "success");
+                              }}
+                              className="inline-flex items-center gap-1 rounded-lg bg-[#112E4D] px-3 py-1.5 text-[11px] font-extrabold text-white"
+                            >
+                              <Plus size={12} />
+                              {isAr ? "إضافة" : "Add"}
+                            </button>
+                          </div>
+
+                          {currentSec.customItems.length > 0 ? (
+                            <div className="space-y-1 pt-1">
+                              {currentSec.customItems.map((it) => (
+                                <div
+                                  key={it.id}
+                                  className="flex items-center justify-between gap-2 rounded-lg bg-white px-2.5 py-1.5 text-[11px]"
+                                >
+                                  <span className="truncate font-bold text-[#112E4D]">
+                                    {it.title}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      removeSectionItem(selectedSection, it.id);
+                                      notify(isAr ? "تم حذف العنصر" : "Item removed", "info");
+                                    }}
+                                    className="text-[#DC2626] hover:opacity-75"
+                                  >
+                                    <Trash2 size={13} />
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                          ) : null}
+                        </div>
+
+                        {/* Live Pricing Plans & Comparison Matrix Editor when Pricing section is selected */}
+                        {selectedSection === "pricing" ? (
+                          <div className="space-y-3 rounded-xl bg-[#FBF7EE] p-3">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[11px] font-black text-[#112E4D]">
+                                {isAr
+                                  ? "إدارة الباقات والأسعار والمزايا (مباشر)"
+                                  : "Live Plans & Comparison Table"}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  resetPricingPlans();
+                                  notify(
+                                    isAr
+                                      ? "تمت استعادة الباقات (100 / 300 / 600 ر.س)"
+                                      : "Pricing restored (100 / 300 / 600 SAR)",
+                                    "info",
+                                  );
+                                }}
+                                className="text-[10px] font-bold text-[#9A7408] hover:underline"
+                              >
+                                {isAr ? "استعادة الافتراضي" : "Reset All"}
+                              </button>
+                            </div>
+
+                            {/* Unified Pricing Design & Colors (All 3 Plans Matching) */}
+                            <div className="space-y-2 rounded-lg bg-white p-2.5">
+                              <span className="block text-[10.5px] font-black text-[#112E4D]">
+                                {isAr
+                                  ? "ألوان وتصميم الباقات الموحد"
+                                  : "Unified Plan Colors & Style"}
+                              </span>
+                              <div className="flex flex-wrap gap-1">
+                                {PRICING_STYLE_PRESETS.map((preset) => (
+                                  <button
+                                    key={preset.id}
+                                    type="button"
+                                    onClick={() => {
+                                      updatePricingStyle(preset.style);
+                                      notify(
+                                        isAr
+                                          ? `تم تطبيق: ${preset.nameAr}`
+                                          : `Applied: ${preset.nameEn}`,
+                                        "success",
+                                      );
+                                    }}
+                                    className="inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[10px] font-bold text-[#0B1F35] hover:border-[#112E4D]"
+                                  >
+                                    <span
+                                      className="h-2.5 w-2.5 rounded-full border border-black/15"
+                                      style={{ backgroundColor: preset.style.headerBg }}
+                                    />
+                                    <span>{isAr ? preset.nameAr : preset.nameEn}</span>
+                                  </button>
+                                ))}
+                              </div>
+                              <div className="grid grid-cols-2 gap-1.5 pt-1">
+                                {(
+                                  [
+                                    { key: "headerBg", ar: "خلفية الرأس", en: "Header BG" },
+                                    { key: "headerText", ar: "نص الرأس", en: "Header Text" },
+                                    { key: "accentColor", ar: "لون التمييز", en: "Accent" },
+                                    { key: "priceBg", ar: "خلفية السعر", en: "Price BG" },
+                                    { key: "priceText", ar: "نص السعر", en: "Price Text" },
+                                    { key: "textColor", ar: "نص الجدول", en: "Table Text" },
+                                    { key: "buttonBg", ar: "خلفية الزر", en: "Button BG" },
+                                    { key: "buttonText", ar: "نص الزر", en: "Button Text" },
+                                  ] as const
+                                ).map((c) => (
+                                  <label
+                                    key={c.key}
+                                    className="flex items-center justify-between rounded-md bg-[#F4F8FA] px-2 py-1 text-[10px] font-bold text-[#0B1F35]"
+                                  >
+                                    <span>{isAr ? c.ar : c.en}</span>
+                                    <input
+                                      type="color"
+                                      value={config.pricingStyle[c.key]}
+                                      onChange={(e) =>
+                                        updatePricingStyle({ [c.key]: e.target.value })
+                                      }
+                                      className="h-5 w-6 cursor-pointer rounded border-0 bg-transparent p-0"
+                                    />
+                                  </label>
+                                ))}
+                              </div>
+                              <div className="flex items-center gap-2 pt-1">
+                                <span className="text-[10px] font-bold text-[#0B1F35]">
+                                  {isAr ? "استدارة الزوايا" : "Corner Radius"}
+                                </span>
+                                <input
+                                  type="range"
+                                  min={8}
+                                  max={28}
+                                  value={config.pricingStyle.cardRadius}
+                                  onChange={(e) =>
+                                    updatePricingStyle({ cardRadius: Number(e.target.value) })
+                                  }
+                                  className="h-1.5 flex-1 accent-[#112E4D]"
+                                />
+                                <span className="font-mono text-[10px] font-bold text-[#0B1F35]">
+                                  {config.pricingStyle.cardRadius}px
+                                </span>
+                              </div>
+                            </div>
+
+                            {/* Edit / Remove Existing Plans */}
+                            <div className="space-y-2">
+                              {config.pricingPlans.map((pl) => (
+                                <div
+                                  key={pl.id}
+                                  className="space-y-1.5 rounded-lg bg-white p-2 text-[11px] shadow-xs"
+                                >
+                                  <div className="flex items-center gap-1.5">
+                                    <input
+                                      type="text"
+                                      value={isAr ? pl.nameAr : pl.nameEn}
+                                      onChange={(e) =>
+                                        updatePricingPlan(
+                                          pl.id,
+                                          isAr
+                                            ? { nameAr: e.target.value }
+                                            : { nameEn: e.target.value },
+                                        )
+                                      }
+                                      className="min-w-0 flex-1 rounded-md bg-[#F4F8FA] px-2 py-1 font-bold text-[#112E4D] outline-none"
+                                    />
+                                    <input
+                                      type="number"
+                                      min={0}
+                                      value={pl.monthly}
+                                      onChange={(e) =>
+                                        updatePricingPlan(pl.id, {
+                                          monthly: Math.max(0, Number(e.target.value) || 0),
+                                        })
+                                      }
+                                      className="w-16 rounded-md bg-[#F4F8FA] px-1.5 py-1 text-center font-mono font-bold text-[#112E4D] outline-none"
+                                    />
+                                    <span className="text-[10px] font-bold text-[#5A758D]">SAR</span>
+                                    {config.pricingPlans.length > 1 ? (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          removePricingPlan(pl.id);
+                                          notify(
+                                            isAr ? "تم حذف الباقة" : "Plan removed",
+                                            "info",
+                                          );
+                                        }}
+                                        className="rounded p-1 text-[#DC2626] hover:bg-[#FEE2E2]"
+                                      >
+                                        <Trash2 size={12} />
+                                      </button>
+                                    ) : null}
+                                  </div>
+                                  <input
+                                    type="text"
+                                    value={isAr ? pl.descAr : pl.descEn}
+                                    onChange={(e) =>
+                                      updatePricingPlan(
+                                        pl.id,
+                                        isAr
+                                          ? { descAr: e.target.value }
+                                          : { descEn: e.target.value },
+                                      )
+                                    }
+                                    placeholder={isAr ? "وصف الباقة" : "Plan subtitle"}
+                                    className="w-full rounded-md bg-[#F7FAFC] px-2 py-1 text-[10.5px] font-semibold text-[#47647D] outline-none"
+                                  />
+                                </div>
+                              ))}
+                            </div>
+
+                            {/* Add New Plan */}
+                            <div className="flex items-center gap-1.5 pt-1">
+                              <input
+                                type="text"
+                                value={newPlanTitle}
+                                onChange={(e) => setNewPlanTitle(e.target.value)}
+                                placeholder={isAr ? "اسم باقة جديدة..." : "New plan name..."}
+                                className="min-w-0 flex-1 rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#112E4D] outline-none"
+                              />
+                              <input
+                                type="number"
+                                min={0}
+                                value={newPlanSar}
+                                onChange={(e) => setNewPlanSar(e.target.value)}
+                                className="w-16 rounded-lg bg-white px-1.5 py-1.5 text-center font-mono text-[11px] font-bold text-[#112E4D] outline-none"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const nm = newPlanTitle.trim();
+                                  if (!nm) return;
+                                  addPricingPlan({
+                                    nameAr: nm,
+                                    nameEn: nm,
+                                    descAr: "باقة مخصصة",
+                                    descEn: "Custom plan",
+                                    monthly: Math.max(0, Number(newPlanSar) || 0),
+                                    featured: false,
+                                    tone: "navy",
+                                    icon: "rocket",
+                                    featuresAr: ["تخصيص كامل"],
+                                    featuresEn: ["Full customization"],
+                                  });
+                                  setNewPlanTitle("");
+                                  notify(isAr ? "تمت إضافة الباقة" : "Plan added", "success");
+                                }}
+                                className="rounded-lg bg-[#112E4D] px-2.5 py-1.5 text-[10.5px] font-extrabold text-white"
+                              >
+                                <Plus size={12} />
+                              </button>
+                            </div>
+
+                            {/* Matrix Category & Rows Quick Manager */}
+                            <div className="space-y-2 border-t border-[#E6DAC0] pt-2.5">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[10.5px] font-black text-[#112E4D]">
+                                  {isAr ? "صفوف ومزايا جدول المقارنة" : "Comparison Matrix Rows"}
+                                </span>
+                              </div>
+
+                              {/* Add new category */}
+                              <div className="flex items-center gap-1.5">
+                                <input
+                                  type="text"
+                                  value={newMatrixCat}
+                                  onChange={(e) => setNewMatrixCat(e.target.value)}
+                                  placeholder={isAr ? "إضافة قسم مزايا جديد..." : "New category..."}
+                                  className="min-w-0 flex-1 rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#112E4D] outline-none"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const title = newMatrixCat.trim();
+                                    if (!title) return;
+                                    addPricingCategory({
+                                      titleAr: title,
+                                      titleEn: title,
+                                      icon: "store",
+                                    });
+                                    setNewMatrixCat("");
+                                    notify(
+                                      isAr ? "تمت إضافة قسم المزايا" : "Category added",
+                                      "success",
+                                    );
+                                  }}
+                                  className="rounded-lg bg-[#158A92] px-2.5 py-1.5 text-[10.5px] font-extrabold text-white"
+                                >
+                                  <Plus size={12} />
+                                </button>
+                              </div>
+
+                              {/* Select Category to edit rows */}
+                              <div className="flex items-center gap-1.5">
+                                <select
+                                  value={
+                                    config.pricingMatrix.some((c) => c.id === selectedMatrixCatId)
+                                      ? selectedMatrixCatId
+                                      : (config.pricingMatrix[0]?.id ?? "")
+                                  }
+                                  onChange={(e) => setSelectedMatrixCatId(e.target.value)}
+                                  className="min-w-0 flex-1 rounded-lg bg-white px-2 py-1.5 text-[11px] font-bold text-[#112E4D] outline-none"
+                                >
+                                  {config.pricingMatrix.map((c) => (
+                                    <option key={c.id} value={c.id}>
+                                      {isAr ? c.titleAr : c.titleEn} ({c.rows.length})
+                                    </option>
+                                  ))}
+                                </select>
+                                {config.pricingMatrix.length > 1 ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const activeId = config.pricingMatrix.some(
+                                        (c) => c.id === selectedMatrixCatId,
+                                      )
+                                        ? selectedMatrixCatId
+                                        : (config.pricingMatrix[0]?.id ?? "");
+                                      if (!activeId) return;
+                                      removePricingCategory(activeId);
+                                      notify(
+                                        isAr ? "تم حذف القسم" : "Category removed",
+                                        "info",
+                                      );
+                                    }}
+                                    className="rounded-lg bg-[#FEE2E2] p-1.5 text-[#DC2626]"
+                                    title={isAr ? "حذف القسم" : "Remove category"}
+                                  >
+                                    <Trash2 size={12} />
+                                  </button>
+                                ) : null}
+                              </div>
+
+                              {(() => {
+                                const activeCat =
+                                  config.pricingMatrix.find(
+                                    (c) => c.id === selectedMatrixCatId,
+                                  ) ?? config.pricingMatrix[0];
+                                if (!activeCat) return null;
+                                return (
+                                  <div className="space-y-1.5">
+                                    {/* Add row to active category */}
+                                    <div className="flex items-center gap-1.5">
+                                      <input
+                                        type="text"
+                                        value={newMatrixRowText}
+                                        onChange={(e) => setNewMatrixRowText(e.target.value)}
+                                        placeholder={
+                                          isAr ? "أضف ميزة جديدة للقسم..." : "Add new feature row..."
+                                        }
+                                        className="min-w-0 flex-1 rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#112E4D] outline-none"
+                                      />
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const lbl = newMatrixRowText.trim();
+                                          if (!lbl) return;
+                                          addPricingRow(activeCat.id, {
+                                            labelAr: lbl,
+                                            labelEn: lbl,
+                                          });
+                                          setNewMatrixRowText("");
+                                          notify(
+                                            isAr ? "تمت إضافة الميزة" : "Feature added",
+                                            "success",
+                                          );
+                                        }}
+                                        className="rounded-lg bg-[#16A34A] px-2.5 py-1.5 text-[10.5px] font-extrabold text-white"
+                                      >
+                                        <Plus size={12} />
+                                      </button>
+                                    </div>
+
+                                    {/* Rows in active category */}
+                                    <div className="max-h-56 space-y-1.5 overflow-y-auto pr-0.5">
+                                      {activeCat.rows.map((row) => (
+                                        <div
+                                          key={row.id}
+                                          className="space-y-1 rounded-lg bg-white p-2 text-[10.5px]"
+                                        >
+                                          <div className="flex items-center gap-1">
+                                            <input
+                                              type="text"
+                                              value={isAr ? row.labelAr : row.labelEn}
+                                              onChange={(e) =>
+                                                updatePricingRow(
+                                                  activeCat.id,
+                                                  row.id,
+                                                  isAr
+                                                    ? { labelAr: e.target.value }
+                                                    : { labelEn: e.target.value },
+                                                )
+                                              }
+                                              className="min-w-0 flex-1 rounded bg-[#F4F8FA] px-1.5 py-1 font-bold text-[#112E4D] outline-none"
+                                            />
+                                            <button
+                                              type="button"
+                                              onClick={() => {
+                                                removePricingRow(activeCat.id, row.id);
+                                                notify(
+                                                  isAr ? "تم حذف الميزة" : "Row removed",
+                                                  "info",
+                                                );
+                                              }}
+                                              className="rounded p-1 text-[#DC2626] hover:bg-[#FEE2E2]"
+                                            >
+                                              <Trash2 size={11} />
+                                            </button>
+                                          </div>
+                                          <div className="grid grid-cols-3 gap-1">
+                                            {config.pricingPlans.map((pl) => {
+                                              const val = row.values[pl.id];
+                                              return (
+                                                <input
+                                                  key={`${row.id}-${pl.id}`}
+                                                  type="text"
+                                                  value={val ? (isAr ? val.ar : val.en) : ""}
+                                                  onChange={(e) =>
+                                                    updatePricingCell(
+                                                      activeCat.id,
+                                                      row.id,
+                                                      pl.id,
+                                                      isAr
+                                                        ? { ar: e.target.value }
+                                                        : { en: e.target.value },
+                                                    )
+                                                  }
+                                                  placeholder={isAr ? pl.nameAr : pl.nameEn}
+                                                  className="rounded bg-[#F7FAFC] px-1.5 py-1 text-center text-[10px] font-semibold text-[#112E4D] outline-none"
+                                                />
+                                              );
+                                            })}
+                                          </div>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+                                );
+                              })()}
+                            </div>
+                          </div>
+                        ) : null}
+                      </CardBlock>
+                    </>
+                  ) : null}
+
+                  {/* ========================================================
+                      TAB 2: GLOBAL DESIGN, TYPOGRAPHY, BUTTONS, ANIMATION & CAROUSEL
+                     ======================================================== */}
+                  {normalizedTab === "global" ? (
+                    <>
+                      {/* Global Alignment */}
+                      <CardBlock title={isAr ? "المحاذاة العامة للموقع" : "Global Alignment"}>
+                        <div className="grid grid-cols-3 gap-2">
+                          {(
+                            [
+                              { id: "start", icon: AlignLeft, ar: "بداية", en: "Start" },
+                              { id: "center", icon: AlignCenter, ar: "توسيط", en: "Center" },
+                              { id: "end", icon: AlignRight, ar: "نهاية", en: "End" },
+                            ] as const
+                          ).map((al) => {
+                            const Icon = al.icon;
+                            const active = config.globalAlign === al.id;
+                            return (
+                              <button
+                                key={al.id}
+                                type="button"
+                                onClick={() => updateGlobalStyle({ globalAlign: al.id })}
+                                className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold transition ${
+                                  active
+                                    ? "bg-[#112E4D] text-white shadow-sm"
+                                    : "bg-[#F4F8FA] text-[#112E4D] hover:bg-[#E7F2F5]"
+                                }`}
+                              >
+                                <Icon size={14} />
+                                <span>{isAr ? al.ar : al.en}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </CardBlock>
+
+                      {/* Typography Font & Heading Size Sliders */}
+                      <CardBlock
+                        title={isAr ? "أحجام الخطوط والعناوين" : "Typography & Font Scale"}
+                        action={
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateGlobalStyle({ fontScale: 100, headingScale: 100 })
+                            }
+                            className="text-[10.5px] font-bold text-[#2E7F8C] hover:underline"
+                          >
+                            100%
+                          </button>
+                        }
+                      >
+                        <div className="space-y-3">
+                          <div>
+                            <div className="mb-1 flex items-center justify-between text-[11px] font-bold text-[#112E4D]">
+                              <span className="flex items-center gap-1.5">
+                                <Type size={13} />
+                                {isAr ? "حجم الخط العام" : "Base Font Size"}
+                              </span>
+                              <span className="font-mono text-[#2E7F8C]">{config.fontScale}%</span>
+                            </div>
+                            <input
+                              type="range"
+                              min={85}
+                              max={118}
+                              value={config.fontScale}
+                              onChange={(e) =>
+                                updateGlobalStyle({ fontScale: Number(e.target.value) })
+                              }
+                              className="h-1.5 w-full accent-[#112E4D]"
+                            />
+                          </div>
+
+                          <div>
+                            <div className="mb-1 flex items-center justify-between text-[11px] font-bold text-[#112E4D]">
+                              <span>{isAr ? "حجم العناوين" : "Heading Scale"}</span>
+                              <span className="font-mono text-[#2E7F8C]">{config.headingScale}%</span>
+                            </div>
+                            <input
+                              type="range"
+                              min={85}
+                              max={120}
+                              value={config.headingScale}
+                              onChange={(e) =>
+                                updateGlobalStyle({ headingScale: Number(e.target.value) })
+                              }
+                              className="h-1.5 w-full accent-[#112E4D]"
+                            />
+                          </div>
+                        </div>
+                      </CardBlock>
+
+                      {/* Advanced Button Designer (Shape + BG + Text + Hover BG!) */}
+                      <CardBlock
+                        title={isAr ? "تصميم الأزرار والتأثير عند التمرير" : "Buttons & Hover Style"}
+                        action={
+                          <button
+                            type="button"
+                            onClick={() => {
+                              updateGlobalStyle({
+                                buttonShape: "pill",
+                                buttonBgColor: "",
+                                buttonTextColor: "",
+                                buttonHoverBgColor: "",
+                              });
+                              notify(isAr ? "تمت استعادة تصميم الأزرار" : "Button style reset", "info");
+                            }}
+                            className="text-[10.5px] font-bold text-[#2E7F8C] hover:underline"
+                          >
+                            {isAr ? "افتراضي" : "Reset"}
+                          </button>
+                        }
+                      >
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {(
+                            [
+                              { id: "pill", ar: "دائري كامل", en: "Pill" },
+                              { id: "rounded", ar: "حواف ناعمة", en: "Rounded" },
+                              { id: "sharp", ar: "حاد", en: "Sharp" },
+                            ] as const
+                          ).map((sh) => (
+                            <button
+                              key={sh.id}
+                              type="button"
+                              onClick={() =>
+                                updateGlobalStyle({ buttonShape: sh.id as ButtonShape })
+                              }
+                              className={`rounded-xl py-2 text-[11px] font-extrabold transition ${
+                                config.buttonShape === sh.id
+                                  ? "bg-[#112E4D] text-white"
+                                  : "bg-[#F4F8FA] text-[#112E4D]"
+                              }`}
+                            >
+                              {isAr ? sh.ar : sh.en}
+                            </button>
+                          ))}
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-2">
+                          <label className="flex flex-col items-center gap-1 rounded-xl bg-[#F4F8FA] p-2 text-[10px] font-bold text-[#112E4D]">
+                            <span>{isAr ? "لون الزر" : "Btn BG"}</span>
+                            <input
+                              type="color"
+                              value={config.buttonBgColor || "#C5A86E"}
+                              onChange={(e) =>
+                                updateGlobalStyle({ buttonBgColor: e.target.value })
+                              }
+                              className="h-6 w-10 cursor-pointer border-0 bg-transparent"
+                            />
+                          </label>
+                          <label className="flex flex-col items-center gap-1 rounded-xl bg-[#F4F8FA] p-2 text-[10px] font-bold text-[#112E4D]">
+                            <span>{isAr ? "لون النص" : "Btn Text"}</span>
+                            <input
+                              type="color"
+                              value={config.buttonTextColor || "#FFFFFF"}
+                              onChange={(e) =>
+                                updateGlobalStyle({ buttonTextColor: e.target.value })
+                              }
+                              className="h-6 w-10 cursor-pointer border-0 bg-transparent"
+                            />
+                          </label>
+                          <label className="flex flex-col items-center gap-1 rounded-xl bg-[#F4F8FA] p-2 text-[10px] font-bold text-[#112E4D]">
+                            <span>{isAr ? "لون التمرير" : "Hover BG"}</span>
+                            <input
+                              type="color"
+                              value={config.buttonHoverBgColor || "#112E4D"}
+                              onChange={(e) =>
+                                updateGlobalStyle({ buttonHoverBgColor: e.target.value })
+                              }
+                              className="h-6 w-10 cursor-pointer border-0 bg-transparent"
+                            />
+                          </label>
+                        </div>
+                      </CardBlock>
+
+                      {/* Master Animations & Hero Carousel Speed */}
+                      <CardBlock title={isAr ? "الحركة والكروسيل (السلايدر)" : "Animations & Carousel"}>
+                        <ToggleSwitch
+                          checked={config.animationsEnabled}
+                          onChange={(val) => {
+                            updateGlobalStyle({ animationsEnabled: val });
+                            notify(
+                              val
+                                ? isAr
+                                  ? "تم تفعيل الحركات السلسة"
+                                  : "Animations enabled"
+                                : isAr
+                                  ? "تم إيقاف جميع الحركات"
+                                  : "All animations paused",
+                              "info",
+                            );
+                          }}
+                          label={isAr ? "تفعيل حركات الموقع" : "Master Animations"}
+                          hint={isAr ? "تشغيل أو إيقاف فوري للانتقالات" : "Instant global motion toggle"}
+                        />
+
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {(["smooth", "energetic", "minimal"] as MotionStyle[]).map((m) => (
+                            <button
+                              key={m}
+                              type="button"
+                              onClick={() => updateMotion(m)}
+                              className={`rounded-xl py-1.5 text-[11px] font-extrabold capitalize transition ${
+                                config.motionStyle === m
+                                  ? "bg-[#112E4D] text-white"
+                                  : "bg-[#F4F8FA] text-[#112E4D]"
+                              }`}
+                            >
+                              {m}
+                            </button>
+                          ))}
+                        </div>
+
+                        <ToggleSwitch
+                          checked={config.carouselAutoPlay}
+                          onChange={(val) => updateGlobalStyle({ carouselAutoPlay: val })}
+                          label={isAr ? "التشغيل التلقائي للسلايدر" : "Carousel AutoPlay"}
+                          hint={isAr ? "تبديل تلقائي لشرائح الهيرو" : "Auto-advance hero slides"}
+                        />
+
+                        <div>
+                          <div className="mb-1 flex items-center justify-between text-[11px] font-bold text-[#112E4D]">
+                            <span className="flex items-center gap-1.5">
+                              <Play size={12} />
+                              {isAr ? "سرعة تبديل السلايدر" : "Slide Interval"}
+                            </span>
+                            <span className="font-mono text-[#2E7F8C]">
+                              {config.carouselIntervalSec}s
+                            </span>
+                          </div>
+                          <input
+                            type="range"
+                            min={3}
+                            max={10}
+                            value={config.carouselIntervalSec}
+                            onChange={(e) =>
+                              updateGlobalStyle({ carouselIntervalSec: Number(e.target.value) })
+                            }
+                            className="h-1.5 w-full accent-[#112E4D]"
+                          />
+                        </div>
+                      </CardBlock>
+
+                      {/* Shadows, Rounded Corners & Image Dark Overlay */}
+                      <CardBlock title={isAr ? "الظلال والحواف وتعتيم الصور" : "Shadows, Corners & Scrim"}>
+                        <ToggleSwitch
+                          checked={config.shadowEnabled}
+                          onChange={(val) => updateGlobalStyle({ shadowEnabled: val })}
+                          label={isAr ? "الظلال الناعمة للبطاقات" : "Card Shadows"}
+                        />
+                        {config.shadowEnabled ? (
+                          <div className="grid grid-cols-3 gap-1.5">
+                            {(["soft", "medium", "strong"] as ShadowStrength[]).map((st) => (
+                              <button
+                                key={st}
+                                type="button"
+                                onClick={() => updateGlobalStyle({ shadowStrength: st })}
+                                className={`rounded-xl py-1.5 text-[10.5px] font-extrabold capitalize ${
+                                  config.shadowStrength === st
+                                    ? "bg-[#112E4D] text-white"
+                                    : "bg-[#F4F8FA] text-[#112E4D]"
+                                }`}
+                              >
+                                {st}
+                              </button>
+                            ))}
+                          </div>
+                        ) : null}
+
+                        <ToggleSwitch
+                          checked={config.roundedEnabled}
+                          onChange={(val) => updateGlobalStyle({ roundedEnabled: val })}
+                          label={isAr ? "استدارة الحواف" : "Rounded Corners"}
+                        />
+                        {config.roundedEnabled ? (
+                          <div>
+                            <div className="mb-1 flex justify-between text-[10.5px] font-bold text-[#5A758D]">
+                              <span>{isAr ? "درجة الاستدارة" : "Corner Radius"}</span>
+                              <span className="font-mono">{config.borderRadiusPx}px</span>
+                            </div>
+                            <input
+                              type="range"
+                              min={0}
+                              max={36}
+                              value={config.borderRadiusPx}
+                              onChange={(e) =>
+                                updateGlobalStyle({ borderRadiusPx: Number(e.target.value) })
+                              }
+                              className="h-1.5 w-full accent-[#112E4D]"
+                            />
+                          </div>
+                        ) : null}
+
+                        <ToggleSwitch
+                          checked={config.imageOverlayEnabled}
+                          onChange={(val) => updateGlobalStyle({ imageOverlayEnabled: val })}
+                          label={isAr ? "تعتيم خلفيات الصور" : "Image Dark Overlay"}
+                        />
+                        {config.imageOverlayEnabled ? (
+                          <div>
+                            <div className="mb-1 flex justify-between text-[10.5px] font-bold text-[#5A758D]">
+                              <span>{isAr ? "قوة التعتيم" : "Overlay Opacity"}</span>
+                              <span className="font-mono">{config.imageOverlayOpacity}%</span>
+                            </div>
+                            <input
+                              type="range"
+                              min={0}
+                              max={100}
+                              value={config.imageOverlayOpacity}
+                              onChange={(e) =>
+                                updateGlobalStyle({ imageOverlayOpacity: Number(e.target.value) })
+                              }
+                              className="h-1.5 w-full accent-[#112E4D]"
+                            />
+                          </div>
+                        ) : null}
+                      </CardBlock>
+                    </>
+                  ) : null}
+
+                  {/* ========================================================
+                      TAB 3: COLORS, PAGE BACKGROUND & LOGO STUDIO
+                     ======================================================== */}
+                  {normalizedTab === "brand" ? (
+                    <>
+                      {/* 5 One-Click Brand Theme Presets */}
+                      <CardBlock title={isAr ? "قوالب الألوان الجاهزة" : "Brand Theme Presets"}>
+                        <div className="space-y-1.5">
+                          {COLOR_PRESETS.map((preset) => {
+                            const active =
+                              config.palette.primary.toLowerCase() ===
+                                preset.palette.primary.toLowerCase() &&
+                              config.palette.gold.toLowerCase() ===
+                                preset.palette.gold.toLowerCase();
+                            return (
+                              <button
+                                key={preset.id}
+                                type="button"
+                                onClick={() => {
+                                  applyPreset(preset.palette);
+                                  notify(
+                                    isAr
+                                      ? `تم تطبيق ألوان ${preset.nameAr}`
+                                      : `Applied ${preset.nameEn}`,
+                                    "success",
+                                  );
+                                }}
+                                className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-extrabold transition ${
+                                  active
+                                    ? "bg-[#112E4D] text-white shadow-sm"
+                                    : "bg-[#F4F8FA] text-[#112E4D] hover:bg-[#E7F2F5]"
+                                }`}
+                              >
+                                <span className="flex items-center gap-2">
+                                  {active ? <Check size={13} className="text-[#DFC388]" /> : null}
+                                  <span>{isAr ? preset.nameAr : preset.nameEn}</span>
+                                </span>
+                                <span className="flex items-center gap-1">
+                                  {[
+                                    preset.palette.primary,
+                                    preset.palette.accent,
+                                    preset.palette.gold,
+                                    preset.palette.surface,
+                                  ].map((c, idx) => (
+                                    <span
+                                      key={idx}
+                                      className="h-4 w-4 rounded-full ring-1 ring-black/15"
+                                      style={{ backgroundColor: c }}
+                                    />
+                                  ))}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </CardBlock>
+
+                      {/* 4-Color Live Brand Pickers */}
+                      <CardBlock title={isAr ? "الألوان الأربعة الرسمية" : "4-Color Brand Palette"}>
+                        <div className="grid grid-cols-2 gap-2">
+                          {(
+                            [
+                              { key: "primary", ar: "الكحلي الأساسي", en: "Primary" },
+                              { key: "accent", ar: "الأكوا الناعم", en: "Accent" },
+                              { key: "gold", ar: "الذهبي الفاخر", en: "Gold" },
+                              { key: "surface", ar: "خلفية فاتحة", en: "Surface" },
+                            ] as const
+                          ).map((item) => (
+                            <label
+                              key={item.key}
+                              className="flex items-center justify-between rounded-xl bg-[#F4F8FA] px-2.5 py-2 text-[11px] font-bold text-[#112E4D]"
+                            >
+                              <span>{isAr ? item.ar : item.en}</span>
+                              <input
+                                type="color"
+                                value={config.palette[item.key]}
+                                onChange={(e) =>
+                                  updatePalette({ [item.key]: e.target.value })
+                                }
+                                className="h-6 w-7 cursor-pointer border-0 bg-transparent"
+                              />
+                            </label>
+                          ))}
+                        </div>
+                      </CardBlock>
+
+                      {/* Global Page Background + Size + Repeat */}
+                      <CardBlock
+                        title={isAr ? "خلفية الصفحة بالكامل" : "Global Page Background"}
+                        action={
+                          <button
+                            type="button"
+                            onClick={() => updatePageBg({ pageBgColor: "", pageBgImage: "" })}
+                            className="text-[10.5px] font-bold text-[#2E7F8C] hover:underline"
+                          >
+                            {isAr ? "مسح" : "Clear"}
+                          </button>
+                        }
+                      >
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {QUICK_ACCENT_SWATCHES.map((sw, idx) => (
+                            <button
+                              key={`pg-sw-${idx}`}
+                              type="button"
+                              onClick={() => updatePageBg({ pageBgColor: sw })}
+                              className="h-6 w-6 rounded-full ring-1 ring-[#112E4D]/15"
+                              style={{
+                                background:
+                                  sw || "linear-gradient(135deg, #FFFFFF 50%, #F5F9FA 50%)",
+                              }}
+                            />
+                          ))}
+                          <input
+                            type="color"
+                            value={config.pageBgColor?.startsWith("#") ? config.pageBgColor : "#FFFFFF"}
+                            onChange={(e) => updatePageBg({ pageBgColor: e.target.value })}
+                            className="h-6 w-8 cursor-pointer border-0 bg-transparent"
+                          />
+                        </div>
+
+                        <input
+                          type="text"
+                          value={config.pageBgImage}
+                          onChange={(e) => updatePageBg({ pageBgImage: e.target.value })}
+                          placeholder={isAr ? "رابط صورة خلفية الصفحة..." : "Page background image URL..."}
+                          dir="ltr"
+                          className="w-full rounded-xl bg-[#F4F8FA] px-3 py-2 text-[11px] font-medium outline-none ring-1 ring-[#112E4D]/10"
+                        />
+
+                        <div className="grid grid-cols-2 gap-2">
+                          <select
+                            value={config.pageBgSize}
+                            onChange={(e) =>
+                              updatePageBg({ pageBgSize: e.target.value as BgImageSize })
+                            }
+                            className="rounded-xl bg-[#F4F8FA] px-2.5 py-2 text-[11px] font-bold text-[#112E4D] outline-none"
+                          >
+                            <option value="cover">Size: Cover</option>
+                            <option value="contain">Size: Contain</option>
+                            <option value="auto">Size: Auto</option>
+                          </select>
+                          <select
+                            value={config.pageBgRepeat}
+                            onChange={(e) =>
+                              updatePageBg({ pageBgRepeat: e.target.value as BgImageRepeat })
+                            }
+                            className="rounded-xl bg-[#F4F8FA] px-2.5 py-2 text-[11px] font-bold text-[#112E4D] outline-none"
+                          >
+                            <option value="no-repeat">No Repeat</option>
+                            <option value="repeat">Repeat</option>
+                          </select>
+                        </div>
+                      </CardBlock>
+
+                      {/* Logo Studio */}
+                      <CardBlock title={isAr ? "الشعار والهوية" : "Logo & Identity"}>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {(
+                            [
+                              { id: "official", ar: "الرسمي", en: "Official" },
+                              { id: "monogram", ar: "رمز هندسي", en: "Monogram" },
+                              { id: "custom", ar: "شعار مخصص", en: "Custom" },
+                            ] as const
+                          ).map((lm) => (
+                            <button
+                              key={lm.id}
+                              type="button"
+                              onClick={() => updateLogo({ mode: lm.id })}
+                              className={`rounded-xl py-2 text-[11px] font-extrabold transition ${
+                                config.logo.mode === lm.id
+                                  ? "bg-[#112E4D] text-white"
+                                  : "bg-[#F4F8FA] text-[#112E4D]"
+                              }`}
+                            >
+                              {isAr ? lm.ar : lm.en}
+                            </button>
+                          ))}
+                        </div>
+
+                        {config.logo.mode === "custom" ? (
+                          <div className="flex items-center gap-2">
+                            <input
+                              ref={logoFileRef}
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) =>
+                                handleUploadDataUrl(e, (url) =>
+                                  updateLogo({ customUrl: url, mode: "custom" }),
+                                )
+                              }
+                            />
+                            <button
+                              type="button"
+                              onClick={() => logoFileRef.current?.click()}
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-[#112E4D] px-3 py-2 text-[11px] font-extrabold text-white"
+                            >
+                              <Upload size={12} />
+                              {isAr ? "رفع شعار" : "Upload Logo"}
+                            </button>
+                            <input
+                              type="text"
+                              value={config.logo.customUrl}
+                              onChange={(e) => updateLogo({ customUrl: e.target.value })}
+                              placeholder="https://..."
+                              dir="ltr"
+                              className="flex-1 rounded-xl bg-[#F4F8FA] px-2.5 py-2 text-[11px] outline-none"
+                            />
+                          </div>
+                        ) : null}
+
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            type="text"
+                            value={config.logo.brandNameAr}
+                            onChange={(e) => updateLogo({ brandNameAr: e.target.value })}
+                            placeholder="الاسم بالعربية"
+                            className="rounded-xl bg-[#F4F8FA] px-2.5 py-2 text-[11px] font-bold outline-none"
+                          />
+                          <input
+                            type="text"
+                            value={config.logo.brandNameEn}
+                            onChange={(e) => updateLogo({ brandNameEn: e.target.value })}
+                            placeholder="English Name"
+                            dir="ltr"
+                            className="rounded-xl bg-[#F4F8FA] px-2.5 py-2 text-[11px] font-bold outline-none"
+                          />
+                        </div>
+
+                        <div>
+                          <div className="mb-1 flex justify-between text-[10.5px] font-bold text-[#5A758D]">
+                            <span>{isAr ? "ارتفاع الشعار" : "Logo Height"}</span>
+                            <span className="font-mono">{config.logo.height}px</span>
+                          </div>
+                          <input
+                            type="range"
+                            min={24}
+                            max={64}
+                            value={config.logo.height}
+                            onChange={(e) => updateLogo({ height: Number(e.target.value) })}
+                            className="h-1.5 w-full accent-[#112E4D]"
+                          />
+                        </div>
+                      </CardBlock>
+                    </>
+                  ) : null}
+
+                  {/* ========================================================
+                      TAB 4: NAVBAR & TOPBAR SETTINGS
+                     ======================================================== */}
+                  {normalizedTab === "navbar" ? (
+                    <>
+                      {/* TopBar Controls */}
+                      <CardBlock
+                        title={isAr ? "الشريط العلوي (TopBar)" : "TopBar Announcement"}
+                        action={
+                          <button
+                            type="button"
+                            onClick={() => updateTopbar({ bgColor: "", textColor: "" })}
+                            className="text-[10.5px] font-bold text-[#2E7F8C] hover:underline"
+                          >
+                            {isAr ? "مسح الألوان" : "Reset Colors"}
+                          </button>
+                        }
+                      >
+                        <ToggleSwitch
+                          checked={config.topbar.visible}
+                          onChange={(val) => {
+                            updateTopbar({ visible: val });
+                            notify(
+                              val
+                                ? isAr
+                                  ? "تم إظهار الشريط العلوي"
+                                  : "TopBar shown"
+                                : isAr
+                                  ? "تم إخفاء الشريط العلوي"
+                                  : "TopBar hidden",
+                              "info",
+                            );
+                          }}
+                          label={isAr ? "إظهار الشريط العلوي" : "Show TopBar"}
+                        />
+
+                        <input
+                          type="text"
+                          value={config.topbar.promoTextAr}
+                          onChange={(e) => updateTopbar({ promoTextAr: e.target.value })}
+                          placeholder="النص الترويجي بالعربية"
+                          className="w-full rounded-xl bg-[#F4F8FA] px-3 py-2 text-xs font-semibold outline-none"
+                        />
+                        <input
+                          type="text"
+                          value={config.topbar.promoTextEn}
+                          onChange={(e) => updateTopbar({ promoTextEn: e.target.value })}
+                          placeholder="Promo text in English"
+                          dir="ltr"
+                          className="w-full rounded-xl bg-[#F4F8FA] px-3 py-2 text-xs font-semibold outline-none"
+                        />
+
+                        <div className="grid grid-cols-2 gap-2">
+                          <label className="flex items-center justify-between rounded-xl bg-[#F4F8FA] px-2.5 py-2 text-[11px] font-bold">
+                            <span>{isAr ? "خلفية الشريط" : "TopBar BG"}</span>
+                            <input
+                              type="color"
+                              value={config.topbar.bgColor || "#0B1F35"}
+                              onChange={(e) => updateTopbar({ bgColor: e.target.value })}
+                              className="h-5 w-7 cursor-pointer border-0 bg-transparent"
+                            />
+                          </label>
+                          <label className="flex items-center justify-between rounded-xl bg-[#F4F8FA] px-2.5 py-2 text-[11px] font-bold">
+                            <span>{isAr ? "لون النص" : "Text Color"}</span>
+                            <input
+                              type="color"
+                              value={config.topbar.textColor || "#FFFFFF"}
+                              onChange={(e) => updateTopbar({ textColor: e.target.value })}
+                              className="h-5 w-7 cursor-pointer border-0 bg-transparent"
+                            />
+                          </label>
+                        </div>
+                      </CardBlock>
+
+                      {/* Main Navbar Controls */}
+                      <CardBlock
+                        title={isAr ? "القائمة الرئيسية (Navbar)" : "Main Navbar"}
+                        action={
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateNavbar({ bgColor: "", textColor: "", hoverColor: "" })
+                            }
+                            className="text-[10.5px] font-bold text-[#2E7F8C] hover:underline"
+                          >
+                            {isAr ? "مسح الألوان" : "Reset Colors"}
+                          </button>
+                        }
+                      >
+                        <ToggleSwitch
+                          checked={config.navbar.sticky}
+                          onChange={(val) => updateNavbar({ sticky: val })}
+                          label={isAr ? "تثبيت القائمة عند التمرير (Sticky)" : "Sticky Navbar"}
+                        />
+
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {(
+                            [
+                              { id: "glass", ar: "زجاجي", en: "Glass" },
+                              { id: "solid", ar: "أبيض صافي", en: "Solid" },
+                              { id: "navy", ar: "كحلي فاخر", en: "Navy" },
+                            ] as const
+                          ).map((surf) => (
+                            <button
+                              key={surf.id}
+                              type="button"
+                              onClick={() => updateNavbar({ surface: surf.id })}
+                              className={`rounded-xl py-2 text-[11px] font-extrabold transition ${
+                                config.navbar.surface === surf.id
+                                  ? "bg-[#112E4D] text-white"
+                                  : "bg-[#F4F8FA] text-[#112E4D]"
+                              }`}
+                            >
+                              {isAr ? surf.ar : surf.en}
+                            </button>
+                          ))}
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-2">
+                          <label className="flex flex-col items-center gap-1 rounded-xl bg-[#F4F8FA] p-2 text-[10px] font-bold">
+                            <span>{isAr ? "خلفية" : "BG"}</span>
+                            <input
+                              type="color"
+                              value={config.navbar.bgColor || "#FFFFFF"}
+                              onChange={(e) => updateNavbar({ bgColor: e.target.value })}
+                              className="h-5 w-8 cursor-pointer border-0 bg-transparent"
+                            />
+                          </label>
+                          <label className="flex flex-col items-center gap-1 rounded-xl bg-[#F4F8FA] p-2 text-[10px] font-bold">
+                            <span>{isAr ? "النص" : "Text"}</span>
+                            <input
+                              type="color"
+                              value={config.navbar.textColor || "#112E4D"}
+                              onChange={(e) => updateNavbar({ textColor: e.target.value })}
+                              className="h-5 w-8 cursor-pointer border-0 bg-transparent"
+                            />
+                          </label>
+                          <label className="flex flex-col items-center gap-1 rounded-xl bg-[#F4F8FA] p-2 text-[10px] font-bold">
+                            <span>{isAr ? "التمرير" : "Hover"}</span>
+                            <input
+                              type="color"
+                              value={config.navbar.hoverColor || "#7CC8CE"}
+                              onChange={(e) => updateNavbar({ hoverColor: e.target.value })}
+                              className="h-5 w-8 cursor-pointer border-0 bg-transparent"
+                            />
+                          </label>
+                        </div>
+
+                        <ToggleSwitch
+                          checked={config.navbar.showContactBtn}
+                          onChange={(val) => updateNavbar({ showContactBtn: val })}
+                          label={isAr ? "إظهار زر تواصل معنا" : "Show Contact Button"}
+                        />
+
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            type="text"
+                            value={config.navbar.ctaLabelAr}
+                            onChange={(e) => updateNavbar({ ctaLabelAr: e.target.value })}
+                            placeholder="نص الزر (عربي)"
+                            className="rounded-xl bg-[#F4F8FA] px-2.5 py-2 text-[11px] font-bold outline-none"
+                          />
+                          <input
+                            type="text"
+                            value={config.navbar.ctaLabelEn}
+                            onChange={(e) => updateNavbar({ ctaLabelEn: e.target.value })}
+                            placeholder="CTA Label (EN)"
+                            dir="ltr"
+                            className="rounded-xl bg-[#F4F8FA] px-2.5 py-2 text-[11px] font-bold outline-none"
+                          />
+                        </div>
+                      </CardBlock>
+                    </>
+                  ) : null}
+
+                  {/* ========================================================
+                      TAB 5: SYSTEM SETTINGS (WHATSAPP, FOOTER, POPUP, BACKUP)
+                     ======================================================== */}
+                  {normalizedTab === "system" ? (
+                    <>
+                      {/* WhatsApp & Contact Phone */}
+                      <CardBlock title={isAr ? "واتساب ورقم التواصل المباشر" : "WhatsApp & Phone"}>
+                        <div className="space-y-2">
+                          <label className="block">
+                            <span className="mb-1 flex items-center gap-1.5 text-[10.5px] font-bold text-[#5A758D]">
+                              <MessageCircle size={12} className="text-[#25D366]" />
+                              {isAr ? "رقم الواتساب (مع مفتاح الدولة)" : "WhatsApp Number (with country code)"}
+                            </span>
+                            <input
+                              type="text"
+                              value={config.system.whatsappNumber}
+                              onChange={(e) =>
+                                updateSystem({ whatsappNumber: e.target.value })
+                              }
+                              placeholder="+966500000000"
+                              dir="ltr"
+                              className="w-full rounded-xl bg-[#F4F8FA] px-3 py-2 font-mono text-xs font-bold text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10"
+                            />
+                          </label>
+
+                          <ToggleSwitch
+                            checked={config.system.whatsappFloatVisible}
+                            onChange={(val) => {
+                              updateSystem({ whatsappFloatVisible: val });
+                              notify(
+                                val
+                                  ? isAr
+                                    ? "تم تفعيل زر الواتساب العائم"
+                                    : "Floating WhatsApp enabled"
+                                  : isAr
+                                    ? "تم إخفاء زر الواتساب العائم"
+                                    : "Floating WhatsApp hidden",
+                                "info",
+                              );
+                            }}
+                            label={isAr ? "إظهار زر واتساب العائم" : "Floating WhatsApp Button"}
+                          />
+
+                          <label className="block">
+                            <span className="mb-1 flex items-center gap-1.5 text-[10.5px] font-bold text-[#5A758D]">
+                              <Phone size={12} />
+                              {isAr ? "رقم الهاتف في الشريط العلوي" : "TopBar Phone Number"}
+                            </span>
+                            <input
+                              type="text"
+                              value={config.system.phoneNumber}
+                              onChange={(e) => updateSystem({ phoneNumber: e.target.value })}
+                              placeholder="+966 50 000 0000"
+                              dir="ltr"
+                              className="w-full rounded-xl bg-[#F4F8FA] px-3 py-2 font-mono text-xs font-bold text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10"
+                            />
+                          </label>
+                        </div>
+                      </CardBlock>
+
+                      {/* Footer Settings */}
+                      <CardBlock title={isAr ? "إعدادات التذييل (Footer)" : "Footer Settings"}>
+                        <ToggleSwitch
+                          checked={config.sections.footer.visible}
+                          onChange={(val) => updateSection("footer", { visible: val })}
+                          label={isAr ? "إظهار التذييل (Footer)" : "Show Footer"}
+                        />
+
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {(
+                            [
+                              { id: "layout1", ar: "كحلي ٤ أعمدة", en: "Navy 4-Col" },
+                              { id: "layout2", ar: "توسيط أنيق", en: "Centered" },
+                              { id: "layout3", ar: "فاتح نظيف", en: "Crisp Light" },
+                            ] as const
+                          ).map((fl) => (
+                            <button
+                              key={fl.id}
+                              type="button"
+                              onClick={() =>
+                                updateSection("footer", { layout: fl.id as LayoutVariant })
+                              }
+                              className={`rounded-xl py-2 text-[10.5px] font-extrabold transition ${
+                                config.sections.footer.layout === fl.id
+                                  ? "bg-[#112E4D] text-white"
+                                  : "bg-[#F4F8FA] text-[#112E4D]"
+                              }`}
+                            >
+                              {isAr ? fl.ar : fl.en}
+                            </button>
+                          ))}
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2">
+                          <ToggleSwitch
+                            checked={config.system.footerShowSocial}
+                            onChange={(val) => updateSystem({ footerShowSocial: val })}
+                            label={isAr ? "روابط التواصل" : "Social Links"}
+                          />
+                          <ToggleSwitch
+                            checked={config.system.footerShowStores}
+                            onChange={(val) => updateSystem({ footerShowStores: val })}
+                            label={isAr ? "المتاجر الحية" : "Live Stores"}
+                          />
+                        </div>
+
+                        <input
+                          type="text"
+                          value={config.system.footerCopyrightAr}
+                          onChange={(e) => updateSystem({ footerCopyrightAr: e.target.value })}
+                          placeholder={isAr ? "حقوق الملكية بالعربية (اختياري)" : "Custom Arabic copyright"}
+                          className="w-full rounded-xl bg-[#F4F8FA] px-3 py-2 text-xs font-medium outline-none"
+                        />
+                        <input
+                          type="text"
+                          value={config.system.footerCopyrightEn}
+                          onChange={(e) => updateSystem({ footerCopyrightEn: e.target.value })}
+                          placeholder="Custom English copyright (optional)"
+                          dir="ltr"
+                          className="w-full rounded-xl bg-[#F4F8FA] px-3 py-2 text-xs font-medium outline-none"
+                        />
+                      </CardBlock>
+
+                      {/* Managed Pages, Policies, FAQ, Install Guide & Blogspot Hub */}
+                      <CardBlock
+                        title={
+                          isAr
+                            ? "إدارة الصفحات والمدونة والسياسات (7 صفحات)"
+                            : "Pages, Blog & Policies (7 Pages)"
+                        }
+                      >
+                        <p className="text-[11px] leading-relaxed text-[#5A758D]">
+                          {isAr
+                            ? "افتح أي صفحة لتعديل الهيرو والمحتوى أو غيّر تصميمها (3 تصاميم) مباشرة:"
+                            : "Open any page to edit its hero & content live, or switch between 3 designs:"}
+                        </p>
+                        <div className="space-y-1.5">
+                          {MANAGED_PAGE_META.map((pg) => {
+                            const pgCfg = config.managedPages?.[pg.id];
+                            return (
+                              <div
+                                key={pg.id}
+                                className="flex items-center justify-between gap-2 rounded-xl bg-[#F4F8FA] px-2.5 py-2"
+                              >
+                                <Link
+                                  href={`/${locale}/${pg.routeSlug}`}
+                                  onClick={() => setDrawerOpen(false)}
+                                  className="min-w-0 flex-1 truncate text-[11px] font-extrabold text-[#112E4D] hover:text-[#2E7F8C] hover:underline"
+                                >
+                                  {isAr ? pg.labelAr : pg.labelEn}
+                                </Link>
+                                <div className="flex shrink-0 items-center gap-1">
+                                  {(["layout1", "layout2", "layout3"] as PageLayoutVariant[]).map(
+                                    (lv, idx) => (
+                                      <button
+                                        key={`${pg.id}-${lv}`}
+                                        type="button"
+                                        onClick={() => {
+                                          updateManagedPage(pg.id, { layout: lv });
+                                          notify(
+                                            isAr
+                                              ? `تم تحديث تصميم ${pg.labelAr} → 0${idx + 1}`
+                                              : `${pg.labelEn} layout → 0${idx + 1}`,
+                                            "success",
+                                          );
+                                        }}
+                                        className={`h-6 w-6 rounded-md text-[10px] font-black transition ${
+                                          (pgCfg?.layout ?? "layout1") === lv
+                                            ? "bg-[#112E4D] text-white"
+                                            : "bg-white text-[#112E4D] hover:bg-[#E7F2F5]"
+                                        }`}
+                                      >
+                                        0{idx + 1}
+                                      </button>
+                                    ),
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+
+                          <div className="flex items-center justify-between gap-2 rounded-xl bg-[#EAF4F6] px-2.5 py-2 border border-[#112E4D]/10">
+                            <Link
+                              href={`/${locale}/contact`}
+                              onClick={() => setDrawerOpen(false)}
+                              className="min-w-0 flex-1 truncate text-[11px] font-black text-[#112E4D] hover:text-[#2E7F8C] hover:underline"
+                            >
+                              {isAr ? "تواصل معنا (واتساب · اتصال · بريد · AI)" : "Contact Us (WA · Phone · Email · AI)"}
+                            </Link>
+                            <div className="flex shrink-0 items-center gap-1">
+                              {(["layout1", "layout2", "layout3"] as PageLayoutVariant[]).map(
+                                (lv, idx) => (
+                                  <button
+                                    key={`contact-${lv}`}
+                                    type="button"
+                                    onClick={() => {
+                                      updateContactConfig({ layout: lv });
+                                      notify(
+                                        isAr
+                                          ? `تم تحديث تصميم صفحة التواصل → 0${idx + 1}`
+                                          : `Contact Us layout → 0${idx + 1}`,
+                                        "success",
+                                      );
+                                    }}
+                                    className={`h-6 w-6 rounded-md text-[10px] font-black transition ${
+                                      (config.contactConfig?.layout ?? "layout1") === lv
+                                        ? "bg-[#112E4D] text-white"
+                                        : "bg-white text-[#112E4D] hover:bg-[#E7F2F5]"
+                                    }`}
+                                  >
+                                    0{idx + 1}
+                                  </button>
+                                ),
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="pt-2">
+                            <p className="mb-1.5 text-[10px] font-black uppercase tracking-wider text-[#1D7893]">
+                              {isAr
+                                ? "الصفحات الأساسية (تعديل النص والصور مباشرة):"
+                                : "Core Inner Pages (Live Text & Image Editing):"}
+                            </p>
+                            <div className="grid grid-cols-2 gap-1.5">
+                              {INNER_PAGE_META.map((ip) => (
+                                <Link
+                                  key={ip.id}
+                                  href={`/${locale}/${ip.routeSlug}`}
+                                  onClick={() => setDrawerOpen(false)}
+                                  className="rounded-xl bg-[#F4F8FA] px-2.5 py-2 text-[11px] font-extrabold text-[#112E4D] transition hover:bg-[#E7F2F5] hover:text-[#1D7893]"
+                                >
+                                  {isAr ? ip.labelAr : ip.labelEn}
+                                </Link>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-1.5 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setDrawerOpen(false);
+                                openSupportChat("inbox");
+                              }}
+                              className="rounded-xl bg-[#112E4D] px-2.5 py-2 text-[11px] font-extrabold text-white hover:bg-[#193d63] transition cursor-pointer"
+                            >
+                              {isAr ? "صندوق تذاكر SuperAdmin" : "SuperAdmin Tokens Inbox"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setDrawerOpen(false);
+                                openSupportChat("faqs");
+                              }}
+                              className="rounded-xl bg-[#F4F8FA] border border-[#112E4D]/15 px-2.5 py-2 text-[11px] font-extrabold text-[#112E4D] hover:bg-[#E7F2F5] transition cursor-pointer"
+                            >
+                              {isAr ? "إدارة أسئلة FAQ الحية" : "Manage Live Chat FAQs"}
+                            </button>
+                          </div>
+                        </div>
+                      </CardBlock>
+
+                      {/* Live Announcement Popup Builder */}
+                      <CardBlock
+                        title={isAr ? "النافذة المنبثقة للعروض (Popup)" : "Site Offer Popup"}
+                        action={
+                          <button
+                            type="button"
+                            onClick={() => setPopupPreviewOpen(true)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#112E4D] px-2.5 py-1 text-[10px] font-extrabold text-white"
+                          >
+                            <Eye size={11} />
+                            {isAr ? "معاينة" : "Preview"}
+                          </button>
+                        }
+                      >
+                        <ToggleSwitch
+                          checked={config.system.popupEnabled}
+                          onChange={(val) => {
+                            updateSystem({ popupEnabled: val });
+                            notify(
+                              val
+                                ? isAr
+                                  ? "تم تفعيل نافذة العرض للزوار"
+                                  : "Site offer popup enabled"
+                                : isAr
+                                  ? "تم إيقاف نافذة العرض"
+                                  : "Site offer popup disabled",
+                              "info",
+                            );
+                          }}
+                          label={isAr ? "تفعيل النافذة المنبثقة للزوار" : "Enable Visitor Popup"}
+                        />
+
+                        <div className="space-y-2">
+                          <input
+                            type="text"
+                            value={config.system.popupTitleAr}
+                            onChange={(e) => updateSystem({ popupTitleAr: e.target.value })}
+                            placeholder="عنوان العرض (عربي)"
+                            className="w-full rounded-xl bg-[#F4F8FA] px-3 py-2 text-xs font-bold outline-none"
+                          />
+                          <input
+                            type="text"
+                            value={config.system.popupTitleEn}
+                            onChange={(e) => updateSystem({ popupTitleEn: e.target.value })}
+                            placeholder="Popup Title (EN)"
+                            dir="ltr"
+                            className="w-full rounded-xl bg-[#F4F8FA] px-3 py-2 text-xs font-bold outline-none"
+                          />
+                          <textarea
+                            rows={2}
+                            value={isAr ? config.system.popupBodyAr : config.system.popupBodyEn}
+                            onChange={(e) =>
+                              updateSystem(
+                                isAr
+                                  ? { popupBodyAr: e.target.value }
+                                  : { popupBodyEn: e.target.value },
+                              )
+                            }
+                            placeholder={isAr ? "نص العرض..." : "Offer body text..."}
+                            className="w-full resize-none rounded-xl bg-[#F4F8FA] px-3 py-2 text-xs outline-none"
+                          />
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="text"
+                              value={isAr ? config.system.popupCtaAr : config.system.popupCtaEn}
+                              onChange={(e) =>
+                                updateSystem(
+                                  isAr
+                                    ? { popupCtaAr: e.target.value }
+                                    : { popupCtaEn: e.target.value },
+                                )
+                              }
+                              placeholder={isAr ? "نص الزر" : "CTA Label"}
+                              className="flex-1 rounded-xl bg-[#F4F8FA] px-3 py-2 text-xs font-bold outline-none"
+                            />
+                            <label className="flex items-center gap-1.5 rounded-xl bg-[#F4F8FA] px-2.5 py-1.5 text-[10.5px] font-bold">
+                              <span>{isAr ? "اللون" : "BG"}</span>
+                              <input
+                                type="color"
+                                value={config.system.popupBgColor || "#112E4D"}
+                                onChange={(e) => updateSystem({ popupBgColor: e.target.value })}
+                                className="h-5 w-6 cursor-pointer border-0 bg-transparent"
+                              />
+                            </label>
+                          </div>
+                        </div>
+                      </CardBlock>
+
+                      {/* Backup Export / Import / Reset All */}
+                      <CardBlock title={isAr ? "النسخ الاحتياطي والاستعادة" : "Backup & Reset"}>
+                        <input
+                          ref={importFileRef}
+                          type="file"
+                          accept="application/json"
+                          className="hidden"
+                          onChange={handleImportJson}
+                        />
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            onClick={handleExportJson}
+                            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#F4F8FA] py-2.5 text-xs font-extrabold text-[#112E4D] transition hover:bg-[#E7F2F5]"
+                          >
+                            <Download size={14} />
+                            <span>{isAr ? "تصدير JSON" : "Export JSON"}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => importFileRef.current?.click()}
+                            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#F4F8FA] py-2.5 text-xs font-extrabold text-[#112E4D] transition hover:bg-[#E7F2F5]"
+                          >
+                            <Upload size={14} />
+                            <span>{isAr ? "استيراد JSON" : "Import JSON"}</span>
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => setConfirmAction("reset")}
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#FEF2F2] py-2.5 text-xs font-black text-[#DC2626] transition hover:bg-[#FEE2E2]"
+                        >
+                          <RotateCcw size={14} />
+                          <span>{isAr ? "استعادة جميع الإعدادات الافتراضية" : "Reset All to Default"}</span>
+                        </button>
+                      </CardBlock>
+                    </>
+                  ) : null}
+                </div>
+
+                {/* STICKY FOOTER BAR */}
+                <div className="flex shrink-0 items-center justify-between gap-2 bg-white px-4 py-2.5 shadow-[0_-4px_18px_-10px_rgba(17,46,77,0.14)]">
+                  <span className="flex items-center gap-1.5 text-[11px] font-bold text-[#0E7A4B]">
+                    <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+                    {isAr ? "محفوظ تلقائياً" : "Auto-saved live"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      notify(isAr ? "تم حفظ جميع التعديلات بنجاح" : "All customizations saved", "success");
+                      setDrawerOpen(false);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#112E4D] px-4 py-2 text-xs font-black text-white shadow-sm transition hover:bg-[#193F68]"
+                  >
+                    <Check size={14} />
+                    <span>{isAr ? "حفظ وإغلاق" : "Done"}</span>
+                  </button>
+                </div>
+              </motion.aside>
+            ) : null}
+          </AnimatePresence>
+    </>
+  );
+}
