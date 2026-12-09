@@ -570,22 +570,18 @@ export function AiChatBot({ locale }: { locale: Locale }) {
         type="button"
         onClick={() => setSupportChatOpen(!supportChatOpen)}
         aria-label={isAr ? "دعم سوق بوينت المباشر" : "Souq Point Live Support"}
-        className={`fixed bottom-24 z-50 flex items-center gap-2.5 rounded-full bg-[var(--souq-primary)] px-4 py-3 text-white shadow-2xl border border-white/20 hover:bg-[#193d63] transition cursor-pointer ${
-          isAr ? "left-6" : "right-6"
+        title={isAr ? "الدعم المباشر & AI" : "Live AI & Support"}
+        className={`fixed bottom-5 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--souq-primary)] text-white shadow-2xl border border-white/25 hover:scale-105 hover:bg-[#193d63] transition cursor-pointer ${
+          isAr ? "left-5" : "right-5"
         }`}
       >
         {supportChatOpen ? (
           <X size={20} />
         ) : (
-          <>
-            <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-[var(--souq-gold)] text-[var(--souq-primary)]">
-              <Headphones size={17} />
-              <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[var(--souq-primary)]" />
-            </span>
-            <span className="hidden sm:inline text-xs font-extrabold whitespace-nowrap">
-              {isAr ? "الدعم المباشر & AI" : "Live AI & Support"}
-            </span>
-          </>
+          <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[var(--souq-gold)] text-[var(--souq-primary)]">
+            <Headphones size={18} />
+            <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[var(--souq-primary)]" />
+          </span>
         )}
       </button>
 
@@ -596,8 +592,8 @@ export function AiChatBot({ locale }: { locale: Locale }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 18, scale: 0.96 }}
             transition={{ duration: 0.22 }}
-            className={`fixed bottom-40 z-50 w-[min(94vw,420px)] rounded-3xl bg-white text-[#0B1F35] border border-[#0B1F35]/12 shadow-2xl overflow-hidden flex flex-col max-h-[min(78vh,640px)] ${
-              isAr ? "left-4 sm:left-6" : "right-4 sm:right-6"
+            className={`fixed bottom-20 z-50 w-[min(94vw,420px)] rounded-3xl bg-white text-[#0B1F35] border border-[#0B1F35]/12 shadow-2xl overflow-hidden flex flex-col max-h-[min(78vh,640px)] ${
+              isAr ? "left-4 sm:left-5" : "right-4 sm:right-5"
             }`}
           >
             {/* Header */}

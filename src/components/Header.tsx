@@ -53,7 +53,7 @@ export function Header({ locale }: { locale: Locale }) {
     return "";
   };
 
-  const isDarkNav = nav.surface === "navy";
+  const isDarkNav = nav.surface === "navy" || config.sections.hero?.layout === "layout2";
   const ctaText = isAr
     ? nav.ctaLabelAr?.trim() || "تثبيت المتجر"
     : nav.ctaLabelEn?.trim() || "Install Store";
@@ -128,15 +128,18 @@ export function Header({ locale }: { locale: Locale }) {
           </a>
         </div>
 
-        <button
-          type="button"
-          className="header-menu-btn"
-          aria-label={open ? (isAr ? "إغلاق" : "Close") : isAr ? "القائمة" : "Menu"}
-          onClick={() => setOpen((v) => !v)}
-          style={linkStyle}
-        >
-          {open ? <X size={18} /> : <Menu size={18} />}
-        </button>
+        <div className="flex items-center gap-2 lg:hidden">
+          <LanguageSwitcher locale={locale} variant={isDarkNav ? "topbar" : "header"} />
+          <button
+            type="button"
+            className="header-menu-btn"
+            aria-label={open ? (isAr ? "إغلاق" : "Close") : isAr ? "القائمة" : "Menu"}
+            onClick={() => setOpen((v) => !v)}
+            style={linkStyle}
+          >
+            {open ? <X size={18} /> : <Menu size={18} />}
+          </button>
+        </div>
       </div>
 
       {open && (
