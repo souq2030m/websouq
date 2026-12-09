@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type CSSProperties,
   type ReactNode,
@@ -422,6 +423,80 @@ export type SystemConfig = {
   popupBgColor: string;
 };
 
+export type HeroSlidesConfig = {
+  slider1: string[]; // 4-Chapter Parallax (4 slides)
+  slider2: string[]; // Minimal Typography (3 slides)
+  slider3: string[]; // Charts & Graphs (3 slides, optional background photos)
+};
+
+export const DEFAULT_HERO_SLIDES: HeroSlidesConfig = {
+  slider1: [
+    "/images/souq-parallax-launch.jpg",
+    "/images/souq-parallax-aistudio.jpg",
+    "/images/souq-parallax-growth.jpg",
+    "/images/souq-parallax-scale.jpg",
+  ],
+  slider2: [
+    "/images/souq-parallax-launch.jpg",
+    "/images/souq-parallax-aistudio.jpg",
+    "/images/souq-parallax-growth.jpg",
+  ],
+  slider3: ["", "", ""],
+};
+
+export type SectionImageSlotMeta = {
+  index: number;
+  labelAr: string;
+  labelEn: string;
+  defaultSrc: string;
+};
+
+export const SECTION_GALLERY_SLOTS: Partial<Record<SectionId, SectionImageSlotMeta[]>> = {
+  agencyShowcase: [
+    { index: 0, labelAr: "صورة القدرة 01 (الإطلاق)", labelEn: "Capability 01 (Launch)", defaultSrc: "/images/souq-parallax-launch.jpg" },
+    { index: 1, labelAr: "صورة القدرة 02 (الذكاء)", labelEn: "Capability 02 (AI Studio)", defaultSrc: "/images/souq-parallax-aistudio.jpg" },
+    { index: 2, labelAr: "صورة القدرة 03 (النمو)", labelEn: "Capability 03 (Growth)", defaultSrc: "/images/souq-parallax-growth.jpg" },
+    { index: 3, labelAr: "صورة القدرة 04 (التوسع)", labelEn: "Capability 04 (Scale)", defaultSrc: "/images/souq-parallax-scale.jpg" },
+  ],
+  advancedFeatures: [
+    { index: 0, labelAr: "بطاقة الميزة 01", labelEn: "Feature Card 01", defaultSrc: "/images/souq-ai-studio.jpg" },
+    { index: 1, labelAr: "بطاقة الميزة 02", labelEn: "Feature Card 02", defaultSrc: "/images/souq-onboarding.jpg" },
+    { index: 2, labelAr: "بطاقة الميزة 03", labelEn: "Feature Card 03", defaultSrc: "/images/souq-gifts.jpg" },
+  ],
+  dualBenefits: [
+    { index: 0, labelAr: "صورة التاجر", labelEn: "Merchant Panel Photo", defaultSrc: "/images/souq-onboarding.jpg" },
+    { index: 1, labelAr: "صورة المتسوق", labelEn: "Shopper Panel Photo", defaultSrc: "/images/souq-coffee.jpg" },
+  ],
+  dashboardFeatures: [
+    { index: 0, labelAr: "صورة العمليات (Ops)", labelEn: "Operations Tab Photo", defaultSrc: "/images/souq-onboarding.jpg" },
+    { index: 1, labelAr: "صورة النمو (Growth)", labelEn: "Growth Tab Photo", defaultSrc: "/images/souq-gifts.jpg" },
+    { index: 2, labelAr: "صورة التصميم (Design)", labelEn: "Design Tab Photo", defaultSrc: "/images/souq-ai-studio.jpg" },
+  ],
+  cursorTour: [
+    { index: 0, labelAr: "جولة 01", labelEn: "Tour Slide 01", defaultSrc: "/images/souq-onboarding.jpg" },
+    { index: 1, labelAr: "جولة 02", labelEn: "Tour Slide 02", defaultSrc: "/images/souq-ai-studio.jpg" },
+    { index: 2, labelAr: "جولة 03", labelEn: "Tour Slide 03", defaultSrc: "/images/souq-gifts.jpg" },
+    { index: 3, labelAr: "جولة 04", labelEn: "Tour Slide 04", defaultSrc: "/images/souq-coffee.jpg" },
+  ],
+  beforeAfter: [
+    { index: 0, labelAr: "صورة قبل (Before)", labelEn: "Before Photo", defaultSrc: "/images/souq-auto.jpg" },
+    { index: 1, labelAr: "صورة بعد (After)", labelEn: "After Photo", defaultSrc: "/images/souq-gifts.jpg" },
+  ],
+  services: [
+    { index: 0, labelAr: "خدمة 01", labelEn: "Service 01", defaultSrc: "/images/souq-hero-flagship.jpg" },
+    { index: 1, labelAr: "خدمة 02", labelEn: "Service 02", defaultSrc: "/images/souq-ai-studio.jpg" },
+    { index: 2, labelAr: "خدمة 03", labelEn: "Service 03", defaultSrc: "/images/souq-gifts.jpg" },
+    { index: 3, labelAr: "خدمة 04", labelEn: "Service 04", defaultSrc: "/images/souq-onboarding.jpg" },
+    { index: 4, labelAr: "خدمة 05", labelEn: "Service 05", defaultSrc: "/images/souq-coffee.jpg" },
+    { index: 5, labelAr: "خدمة 06", labelEn: "Service 06", defaultSrc: "/images/souq-auto.jpg" },
+  ],
+  portfolio: [
+    { index: 0, labelAr: "متجر 01 (هدايا)", labelEn: "Store 01 (Gifts)", defaultSrc: "/images/souq-gifts.jpg" },
+    { index: 1, labelAr: "متجر 02 (قهوة)", labelEn: "Store 02 (Coffee)", defaultSrc: "/images/souq-coffee.jpg" },
+    { index: 2, labelAr: "متجر 03 (سيارات)", labelEn: "Store 03 (Auto)", defaultSrc: "/images/souq-auto.jpg" },
+  ],
+};
+
 export type SectionConfig = {
   visible: boolean;
   layout: LayoutVariant;
@@ -440,6 +515,7 @@ export type SectionConfig = {
   borderRadiusPx: number;
   overlayMode: "inherit" | "off" | "on";
   image: string;
+  galleryImages?: string[];
   icon: IconKey;
   customTitle: string;
   customSubtitle: string;
@@ -482,6 +558,8 @@ export type StoreCustomizerConfig = {
   imageOverlayOpacity: number;
   heroVideoEnabled: boolean;
   heroVideoUrl: string;
+  heroSlides: HeroSlidesConfig;
+  inlineTextOverrides: Record<string, string>;
   topbar: TopbarConfig;
   navbar: NavbarConfig;
   system: SystemConfig;
@@ -841,6 +919,8 @@ export const DEFAULT_CUSTOMIZER_CONFIG: StoreCustomizerConfig = {
   imageOverlayOpacity: 92,
   heroVideoEnabled: false,
   heroVideoUrl: DEFAULT_HERO_VIDEO_URL,
+  heroSlides: DEFAULT_HERO_SLIDES,
+  inlineTextOverrides: {},
   topbar: {
     visible: true,
     bgColor: "",
@@ -991,6 +1071,18 @@ type CustomizerContextValue = {
   setDevice: (device: PreviewDevice) => void;
   editOverlay: boolean;
   setEditOverlay: (v: boolean) => void;
+  inlineEditEnabled: boolean;
+  setInlineEditEnabled: (v: boolean) => void;
+  updateHeroSlideImage: (
+    sliderKey: keyof HeroSlidesConfig,
+    index: number,
+    url: string,
+  ) => void;
+  resetHeroSlides: () => void;
+  updateSectionGalleryImage: (id: SectionId, index: number, url: string) => void;
+  setInlineTextOverride: (key: string, text: string) => void;
+  removeInlineTextOverride: (key: string) => void;
+  resetAllInlineTextOverrides: () => void;
   copiedStyle: CopiedSectionStyle | null;
   copySectionStyle: (id: SectionId) => void;
   pasteSectionStyle: (id: SectionId) => void;
@@ -1130,7 +1222,7 @@ export function sanitizeMediaUrl(raw: unknown): string {
     return trimmed;
   }
 
-  if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) {
+  if (/^data:image\/(png|jpeg|jpg|webp|gif|avif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) {
     return trimmed;
   }
 
@@ -1164,6 +1256,9 @@ function mergeStoredConfig(raw: unknown): StoreCustomizerConfig {
             incoming.image !== undefined
               ? sanitizeMediaUrl(incoming.image)
               : mergedSections[key].image,
+          galleryImages: Array.isArray(incoming.galleryImages)
+            ? incoming.galleryImages.map((u) => (typeof u === "string" ? sanitizeMediaUrl(u) : ""))
+            : mergedSections[key].galleryImages,
           bgImageSize: incoming.bgImageSize ?? "cover",
           bgImagePosition: incoming.bgImagePosition ?? "center",
           bgImageRepeat: incoming.bgImageRepeat ?? "no-repeat",
@@ -1244,6 +1339,28 @@ function mergeStoredConfig(raw: unknown): StoreCustomizerConfig {
       parsed.heroVideoUrl !== undefined
         ? sanitizeMediaUrl(parsed.heroVideoUrl) || DEFAULT_CUSTOMIZER_CONFIG.heroVideoUrl
         : DEFAULT_CUSTOMIZER_CONFIG.heroVideoUrl,
+    heroSlides: {
+      slider1: DEFAULT_HERO_SLIDES.slider1.map((def, i) => {
+        const val = parsed.heroSlides?.slider1?.[i];
+        return typeof val === "string" && sanitizeMediaUrl(val) ? sanitizeMediaUrl(val) : def;
+      }),
+      slider2: DEFAULT_HERO_SLIDES.slider2.map((def, i) => {
+        const val = parsed.heroSlides?.slider2?.[i];
+        return typeof val === "string" && sanitizeMediaUrl(val) ? sanitizeMediaUrl(val) : def;
+      }),
+      slider3: DEFAULT_HERO_SLIDES.slider3.map((def, i) => {
+        const val = parsed.heroSlides?.slider3?.[i];
+        return typeof val === "string" ? sanitizeMediaUrl(val) : def;
+      }),
+    },
+    inlineTextOverrides:
+      parsed.inlineTextOverrides && typeof parsed.inlineTextOverrides === "object"
+        ? Object.fromEntries(
+            Object.entries(parsed.inlineTextOverrides).filter(
+              ([k, v]) => typeof k === "string" && typeof v === "string",
+            ),
+          )
+        : {},
     topbar: { ...DEFAULT_CUSTOMIZER_CONFIG.topbar, ...(parsed.topbar ?? {}) },
     navbar: { ...DEFAULT_CUSTOMIZER_CONFIG.navbar, ...(parsed.navbar ?? {}) },
     system: (() => {
@@ -1423,9 +1540,12 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
   const [selectedSection, setSelectedSection] = useState<SectionId>("hero");
   const [device, setDevice] = useState<PreviewDevice>("desktop");
   const [editOverlay, setEditOverlay] = useState(false);
+  const [inlineEditEnabled, setInlineEditEnabled] = useState(true);
   const [copiedStyle, setCopiedStyle] = useState<CopiedSectionStyle | null>(null);
   const [supportChatOpen, setSupportChatOpen] = useState(false);
   const [supportChatTab, setSupportChatTab] = useState<"chat" | "inbox" | "faqs">("chat");
+  const skipNextServerSaveRef = useRef(true);
+  const serverSaveTimerRef = useRef<number | null>(null);
 
   const openSupportChat = useCallback((tab: "chat" | "inbox" | "faqs" = "chat") => {
     setSupportChatTab(tab);
@@ -1478,10 +1598,12 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
 
+    // Load local cache first for zero-flicker, then hydrate authoritative live config from server (/api/site-config)
     const timer = window.setTimeout(() => {
       try {
         const saved = window.localStorage.getItem(STORAGE_KEY);
         if (saved) {
+          skipNextServerSaveRef.current = true;
           setConfig(mergeStoredConfig(JSON.parse(saved)));
         }
         const savedBtnVis = window.localStorage.getItem(ADMIN_STORAGE_KEY);
@@ -1493,6 +1615,19 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       }
       if (active) setHydrated(true);
     }, 0);
+
+    fetch("/api/site-config", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { ok?: boolean; config?: unknown } | null) => {
+        if (!active) return;
+        if (data?.ok && data.config && typeof data.config === "object") {
+          skipNextServerSaveRef.current = true;
+          setConfig(mergeStoredConfig(data.config));
+        }
+      })
+      .catch(() => {
+        // Fallback silently to localStorage/defaults
+      });
 
     // Strictly verify signed HttpOnly SuperAdmin session cookie — Customize button stays 100% hidden for normal visitors!
     fetch("/api/admin-auth", { credentials: "include", cache: "no-store" })
@@ -1627,8 +1762,31 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       } catch {
         // ignore quota errors
       }
+
+      if (adminMode) {
+        if (skipNextServerSaveRef.current) {
+          skipNextServerSaveRef.current = false;
+        } else {
+          if (serverSaveTimerRef.current !== null) {
+            window.clearTimeout(serverSaveTimerRef.current);
+          }
+          serverSaveTimerRef.current = window.setTimeout(() => {
+            fetch("/api/site-config", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-Requested-With": "XMLHttpRequest",
+              },
+              credentials: "include",
+              body: JSON.stringify({ config }),
+            }).catch(() => {
+              // ignore network errors; localStorage still holds the draft
+            });
+          }, 450);
+        }
+      }
     }
-  }, [config, hydrated]);
+  }, [config, hydrated, adminMode]);
 
   const openSectionEditor = useCallback((id: SectionId, scrollToSection = false) => {
     setSelectedSection(id);
@@ -2419,6 +2577,90 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  const updateHeroSlideImage = useCallback(
+    (sliderKey: keyof HeroSlidesConfig, index: number, url: string) => {
+      const cleaned = url.trim() ? sanitizeMediaUrl(url) : "";
+      setConfig((prev) => {
+        const currentArr = [
+          ...(prev.heroSlides?.[sliderKey] ?? DEFAULT_HERO_SLIDES[sliderKey]),
+        ];
+        if (index < 0 || index >= currentArr.length) return prev;
+        currentArr[index] =
+          cleaned || (sliderKey === "slider3" ? "" : DEFAULT_HERO_SLIDES[sliderKey][index] ?? "");
+        return {
+          ...prev,
+          heroSlides: {
+            ...(prev.heroSlides ?? DEFAULT_HERO_SLIDES),
+            [sliderKey]: currentArr,
+          },
+        };
+      });
+    },
+    [],
+  );
+
+  const resetHeroSlides = useCallback(() => {
+    setConfig((prev) => ({
+      ...prev,
+      heroSlides: {
+        slider1: [...DEFAULT_HERO_SLIDES.slider1],
+        slider2: [...DEFAULT_HERO_SLIDES.slider2],
+        slider3: [...DEFAULT_HERO_SLIDES.slider3],
+      },
+    }));
+  }, []);
+
+  const updateSectionGalleryImage = useCallback(
+    (id: SectionId, index: number, url: string) => {
+      const cleaned = url.trim() ? sanitizeMediaUrl(url) : "";
+      setConfig((prev) => {
+        const curSec = prev.sections[id];
+        const nextGallery = [...(curSec.galleryImages ?? [])];
+        nextGallery[index] = cleaned;
+        return {
+          ...prev,
+          sections: {
+            ...prev.sections,
+            [id]: {
+              ...curSec,
+              galleryImages: nextGallery,
+            },
+          },
+        };
+      });
+    },
+    [],
+  );
+
+  const setInlineTextOverride = useCallback((key: string, text: string) => {
+    if (!key) return;
+    setConfig((prev) => ({
+      ...prev,
+      inlineTextOverrides: {
+        ...(prev.inlineTextOverrides ?? {}),
+        [key]: text,
+      },
+    }));
+  }, []);
+
+  const removeInlineTextOverride = useCallback((key: string) => {
+    setConfig((prev) => {
+      const next = { ...(prev.inlineTextOverrides ?? {}) };
+      delete next[key];
+      return {
+        ...prev,
+        inlineTextOverrides: next,
+      };
+    });
+  }, []);
+
+  const resetAllInlineTextOverrides = useCallback(() => {
+    setConfig((prev) => ({
+      ...prev,
+      inlineTextOverrides: {},
+    }));
+  }, []);
+
   const resetSection = useCallback((id: SectionId) => {
     setConfig((prev) => ({
       ...prev,
@@ -2437,6 +2679,13 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
     } catch {
       // ignore
     }
+    fetch("/api/site-config", {
+      method: "DELETE",
+      headers: { "X-Requested-With": "XMLHttpRequest" },
+      credentials: "include",
+    }).catch(() => {
+      // ignore
+    });
   }, []);
 
   const importConfig = useCallback((raw: Partial<StoreCustomizerConfig>) => {
@@ -2468,6 +2717,14 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       setDevice,
       editOverlay,
       setEditOverlay,
+      inlineEditEnabled,
+      setInlineEditEnabled,
+      updateHeroSlideImage,
+      resetHeroSlides,
+      updateSectionGalleryImage,
+      setInlineTextOverride,
+      removeInlineTextOverride,
+      resetAllInlineTextOverrides,
       copiedStyle,
       copySectionStyle,
       pasteSectionStyle,
@@ -2548,6 +2805,13 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       openSectionEditor,
       device,
       editOverlay,
+      inlineEditEnabled,
+      updateHeroSlideImage,
+      resetHeroSlides,
+      updateSectionGalleryImage,
+      setInlineTextOverride,
+      removeInlineTextOverride,
+      resetAllInlineTextOverrides,
       copiedStyle,
       copySectionStyle,
       pasteSectionStyle,

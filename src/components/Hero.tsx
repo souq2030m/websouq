@@ -562,6 +562,24 @@ function ChartsGraphsHero({
     >
       {/* 50 / 50 SPLIT COLOR-MORPHING BACKDROP (Smooth animated color shift across all 3 slides!) */}
       <div aria-hidden className="pointer-events-none absolute inset-0 z-0 flex flex-col lg:flex-row">
+        {/* Optional per-slide custom background photo for Slider 03 */}
+        {customizerConfig.heroSlides?.slider3?.[activeIdx] ? (
+          <div className="absolute inset-0 z-[1] overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={customizerConfig.heroSlides.slider3[activeIdx]}
+              alt=""
+              className="h-full w-full object-cover opacity-35 mix-blend-luminosity transition-all duration-700"
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background: `linear-gradient(110deg, ${slide.leftBg}CC 0%, ${slide.rightBg}A8 100%)`,
+              }}
+            />
+          </div>
+        ) : null}
+
         {/* DARK ATMOSPHERIC HALF */}
         <motion.div
           animate={{ backgroundColor: slide.leftBg }}
@@ -1388,10 +1406,12 @@ function MinimalTypographyHero({
         ? slide.bodyAr
         : slide.bodyEn;
 
+  const customSlide2Img = customizerConfig.heroSlides?.slider2?.[idx];
   const imgSrc =
-    idx === 0 && overrideImage && overrideImage !== "/images/souq-hero-flagship.jpg"
+    customSlide2Img ||
+    (idx === 0 && overrideImage && overrideImage !== "/images/souq-hero-flagship.jpg"
       ? overrideImage
-      : slide.image;
+      : slide.image);
 
   return (
     <section
@@ -2056,11 +2076,12 @@ export function Hero({ locale }: { locale: Locale }) {
               locale={locale}
               installHref={installHref}
               overrideImage={
-                idx === 0 &&
+                config.heroSlides?.slider1?.[idx] ||
+                (idx === 0 &&
                 section.image &&
                 section.image !== "/images/souq-hero-flagship.jpg"
                   ? section.image
-                  : undefined
+                  : undefined)
               }
               overrideTitle={idx === 0 && section.customTitle ? section.customTitle : undefined}
               overrideSubtitle={

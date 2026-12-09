@@ -45,7 +45,7 @@ export function CursorTour({ locale }: { locale: Locale }) {
         short: t.tourPanelOrders,
         body: t.featOrdersBody,
         metric: isAr ? "معالجة فورية للطلبات" : "Instant order routing",
-        img: section.image || STEP_IMAGES[0],
+        img: section.galleryImages?.[0] || section.image || STEP_IMAGES[0],
         icon: STEP_ICONS[0],
       },
       {
@@ -53,7 +53,7 @@ export function CursorTour({ locale }: { locale: Locale }) {
         short: t.tourPanelCatalog,
         body: t.featProductsBody,
         metric: isAr ? "مخزون وخيارات غير محدودة" : "Unlimited SKU variants",
-        img: STEP_IMAGES[1],
+        img: section.galleryImages?.[1] || STEP_IMAGES[1],
         icon: STEP_ICONS[1],
       },
       {
@@ -61,7 +61,7 @@ export function CursorTour({ locale }: { locale: Locale }) {
         short: t.tourPanelPayments,
         body: t.featPaymentsBody,
         metric: isAr ? "مدى · أبل باي · تمارا · تابي" : "Mada · Apple Pay · Tamara · Tabby",
-        img: STEP_IMAGES[2],
+        img: section.galleryImages?.[2] || STEP_IMAGES[2],
         icon: STEP_ICONS[2],
       },
       {
@@ -69,7 +69,7 @@ export function CursorTour({ locale }: { locale: Locale }) {
         short: t.tourPanelShipping,
         body: t.featShippingBody,
         metric: isAr ? "بوالص شحن تلقائية داخل المملكة" : "Automated Saudi courier waybills",
-        img: STEP_IMAGES[3],
+        img: section.galleryImages?.[3] || STEP_IMAGES[3],
         icon: STEP_ICONS[3],
       },
     ],
@@ -88,6 +88,7 @@ export function CursorTour({ locale }: { locale: Locale }) {
       t.featPaymentsBody,
       t.featShippingBody,
       section.image,
+      section.galleryImages,
     ],
   );
 

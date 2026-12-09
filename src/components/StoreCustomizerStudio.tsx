@@ -17,6 +17,7 @@ import type { Locale } from "@/i18n/config";
 import { onboardingUrl } from "@/lib/env";
 import { easeOutExpo } from "@/lib/motion";
 import { useStoreCustomizer } from "@/lib/storeCustomizer";
+import { LiveInlineTextEditor } from "./LiveInlineTextEditor";
 
 // Heavy 5-tab SuperAdmin drawer is lazy-loaded ONLY when SuperAdmin opens it (0 KB for public visitors!)
 const StoreCustomizerDrawer = dynamic(
@@ -181,8 +182,19 @@ export function StoreCustomizerStudio({ locale }: { locale: Locale }) {
       </AnimatePresence>
 
       {/* 4. SUPERADMIN-ONLY FLOATING TRIGGER + LAZY-LOADED PRO DRAWER */}
+      <LiveInlineTextEditor locale={locale} />
       {adminMode && customizerBtnVisible && !drawerOpen ? (
-        <div className="customizer-fab-dock">
+        <div className="customizer-fab-dock flex items-center gap-2">
+          <span
+            data-inline-editor-ui="true"
+            className="hidden items-center gap-1.5 rounded-full bg-[#0B1F35]/90 px-3 py-2 text-[10.5px] font-extrabold text-[#DFC388] shadow-lg ring-1 ring-[#DFC388]/40 backdrop-blur-md sm:inline-flex"
+          >
+            <span>
+              {isAr
+                ? "انقر مرتين على أي نص لتعديله فوراً"
+                : "Double-click any text to edit live"}
+            </span>
+          </span>
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}

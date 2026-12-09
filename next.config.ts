@@ -83,7 +83,7 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  output: "standalone",
+  ...(process.env.NEXT_OUTPUT_STANDALONE === "true" ? { output: "standalone" as const } : {}),
   transpilePackages: ["motion"],
   webpack: (config, { dev }) => {
     // HMR is disabled in AI Studio via DISABLE_HMR env var.

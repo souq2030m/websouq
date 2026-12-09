@@ -46,10 +46,12 @@ import { springSmooth } from "@/lib/motion";
 import {
   COLOR_PRESETS,
   CURATED_IMAGES,
+  DEFAULT_HERO_SLIDES,
   GRADIENT_PRESETS,
   INNER_PAGE_META,
   MANAGED_PAGE_META,
   PRICING_STYLE_PRESETS,
+  SECTION_GALLERY_SLOTS,
   SECTION_META,
   useStoreCustomizer,
   type BgImagePosition,
@@ -58,6 +60,7 @@ import {
   type ButtonShape,
   type ContentAlign,
   type CustomizerTab,
+  type HeroSlidesConfig,
   type LayoutVariant,
   type MotionStyle,
   type PageLayoutVariant,
@@ -182,6 +185,12 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
     setDevice,
     editOverlay,
     setEditOverlay,
+    inlineEditEnabled,
+    setInlineEditEnabled,
+    updateHeroSlideImage,
+    resetHeroSlides,
+    updateSectionGalleryImage,
+    resetAllInlineTextOverrides,
     copiedStyle,
     copySectionStyle,
     pasteSectionStyle,
@@ -231,11 +240,16 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
   const [selectedMatrixCatId, setSelectedMatrixCatId] = useState("cat-store-catalog");
   const [newMatrixRowText, setNewMatrixRowText] = useState("");
   const [confirmAction, setConfirmAction] = useState<null | "reset" | "signout">(null);
+  const [heroSlideTab, setHeroSlideTab] = useState<keyof HeroSlidesConfig>("slider1");
 
   const importFileRef = useRef<HTMLInputElement>(null);
   const logoFileRef = useRef<HTMLInputElement>(null);
   const secImgFileRef = useRef<HTMLInputElement>(null);
   const secFeaturedImgFileRef = useRef<HTMLInputElement>(null);
+  const heroSlideUploadTargetRef = useRef<{ sliderKey: keyof HeroSlidesConfig; index: number } | null>(null);
+  const heroSlideFileRef = useRef<HTMLInputElement>(null);
+  const galleryUploadIndexRef = useRef<number>(0);
+  const galleryFileRef = useRef<HTMLInputElement>(null);
 
   // Map legacy tab names ("logo" -> "brand", "motion" -> "global") cleanly to our 5 tabs
   const normalizedTab: "sections" | "global" | "brand" | "navbar" | "system" =
@@ -248,31 +262,62 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
   const currentSec = config.sections[selectedSection];
   const currentMeta = SECTION_META.find((m) => m.id === selectedSection) ?? SECTION_META[0];
 
-  function handleUploadDataUrl(
+  async function handleUploadDataUrl(
     e: ChangeEvent<HTMLInputElement>,
-    onLoaded: (dataUrl: string) => void,
+    onLoaded: (url: string) => void,
   ) {
     const file = e.target.files?.[0];
     if (!file) return;
-    const allowedMimes = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]);
+    const allowedMimes = new Set([
+      "image/png",
+      "image/jpeg",
+      "image/webp",
+      "image/gif",
+      "image/avif",
+    ]);
     if (!allowedMimes.has(file.type)) {
       notify(
         isAr
-          ? "صيغة غير مدعومة (PNG / JPG / WebP فقط)"
-          : "Unsupported file type (PNG, JPG, WebP, GIF only)",
+          ? "صيغة غير مدعومة (PNG / JPG / WebP / AVIF فقط)"
+          : "Unsupported file type (PNG, JPG, WebP, GIF, AVIF only)",
         "alert",
       );
       e.target.value = "";
       return;
     }
-    if (file.size > 3_500_000) {
+    if (file.size > 5_000_000) {
       notify(
-        isAr ? "حجم الصورة كبير جداً (الحد 3.5MB)" : "Image too large (max 3.5 MB)",
+        isAr ? "حجم الصورة كبير جداً (الحد 5MB)" : "Image too large (max 5 MB)",
         "alert",
       );
       e.target.value = "";
       return;
     }
+
+    e.target.value = "";
+
+    // Try uploading to server (/api/upload-image) so all visitors see the uploaded image permanently
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/upload-image", {
+        method: "POST",
+        headers: { "X-Requested-With": "XMLHttpRequest" },
+        credentials: "include",
+        body: formData,
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { ok?: boolean; url?: string };
+        if (data?.ok && data.url) {
+          onLoaded(data.url);
+          notify(isAr ? "تم رفع الصورة وحفظها مباشرة" : "Image uploaded & saved live", "success");
+          return;
+        }
+      }
+    } catch {
+      // Fallback cleanly to local Data URL below
+    }
+
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
@@ -281,7 +326,6 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
       }
     };
     reader.readAsDataURL(file);
-    e.target.value = "";
   }
 
   function handleExportJson() {
@@ -430,6 +474,7 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
             {drawerOpen ? (
               <motion.aside
                 key="souq-customizer-drawer"
+                data-customizer-ui="true"
                 initial={{ x: isAr ? -440 : 440, opacity: 0.4 }}
                 animate={{ x: 0, opacity: 1 }}
                 exit={{ x: isAr ? -440 : 440, opacity: 0 }}
@@ -553,6 +598,62 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                       <SlidersHorizontal size={12} />
                       <span>{editOverlay ? "ON" : "OFF"}</span>
                     </button>
+                  </div>
+
+                  {/* Live Double-Click Inline Text Edit Toggle (All Pages & Sections) */}
+                  <div className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-[#FBF7EE] px-2.5 py-1.5 ring-1 ring-[#C5A86E]/35">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = !inlineEditEnabled;
+                        setInlineEditEnabled(next);
+                        notify(
+                          next
+                            ? isAr
+                              ? "تم تفعيل التعديل بالنقر المزدوج على جميع الصفحات"
+                              : "Double-click live text editing enabled on all pages"
+                            : isAr
+                              ? "تم إيقاف التعديل بالنقر المزدوج"
+                              : "Double-click live text editing paused",
+                          "info",
+                        );
+                      }}
+                      className="flex flex-1 items-center gap-2 text-start"
+                    >
+                      <Type size={13} className="shrink-0 text-[#9A7408]" />
+                      <span className="truncate text-[10.5px] font-extrabold text-[#112E4D]">
+                        {isAr ? "تعديل النصوص بالنقر المزدوج" : "Double-Click Live Text Edit"}
+                      </span>
+                      <span
+                        className={`ms-auto rounded-full px-2 py-0.5 text-[9.5px] font-black ${
+                          inlineEditEnabled
+                            ? "bg-emerald-100 text-emerald-800"
+                            : "bg-slate-200 text-slate-600"
+                        }`}
+                      >
+                        {inlineEditEnabled ? "ON" : "OFF"}
+                      </span>
+                    </button>
+                    {Object.keys(config.inlineTextOverrides ?? {}).length > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          resetAllInlineTextOverrides();
+                          notify(
+                            isAr
+                              ? "تمت استعادة جميع النصوص المعدلة"
+                              : "All inline text edits reset",
+                            "info",
+                          );
+                        }}
+                        title={isAr ? "استعادة جميع النصوص" : "Reset all edited texts"}
+                        className="shrink-0 rounded-lg bg-rose-100 px-2 py-1 text-[9.5px] font-black text-rose-700 hover:bg-rose-200"
+                      >
+                        {isAr
+                          ? `استعادة (${Object.keys(config.inlineTextOverrides ?? {}).length})`
+                          : `Reset (${Object.keys(config.inlineTextOverrides ?? {}).length})`}
+                      </button>
+                    ) : null}
                   </div>
 
                   {/* 5 CLEAN SEPARATED TABS */}
@@ -738,6 +839,15 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                                 type="button"
                                 onClick={() => {
                                   updateSection(selectedSection, { layout: opt.id as LayoutVariant });
+                                  if (selectedSection === "hero") {
+                                    setHeroSlideTab(
+                                      opt.id === "layout1"
+                                        ? "slider1"
+                                        : opt.id === "layout2"
+                                          ? "slider2"
+                                          : "slider3",
+                                    );
+                                  }
                                   notify(
                                     isAr ? `تم تفعيل ${opt.labelAr}` : `Switched to ${opt.labelEn}`,
                                     "success",
@@ -800,6 +910,148 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                                 />
                               </div>
                             ) : null}
+
+                            {/* ALL 3 HERO SLIDER DESIGNS — PER-SLIDE BACKGROUND IMAGE UPLOADER */}
+                            <div className="space-y-2.5 rounded-xl bg-[#F4F8FA] p-2.5 ring-1 ring-[#112E4D]/8">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="flex items-center gap-1.5 text-[10.5px] font-black text-[#112E4D]">
+                                  <ImageIcon size={12} className="text-[#2E7F8C]" />
+                                  {isAr
+                                    ? "صور خلفيات السلايدر (كل التصاميم الـ 3)"
+                                    : "Slider Background Images (All 3 Designs)"}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    resetHeroSlides();
+                                    notify(
+                                      isAr ? "تمت استعادة صور السلايدر" : "Slider images reset",
+                                      "info",
+                                    );
+                                  }}
+                                  className="text-[10px] font-bold text-[#DC2626] hover:underline"
+                                >
+                                  {isAr ? "استعادة" : "Reset"}
+                                </button>
+                              </div>
+
+                              <div className="grid grid-cols-3 gap-1">
+                                {(
+                                  [
+                                    { id: "slider1", ar: "سلايدر 1 (4 صور)", en: "Slider 1 (4 BG)" },
+                                    { id: "slider2", ar: "سلايدر 2 (3 صور)", en: "Slider 2 (3 BG)" },
+                                    { id: "slider3", ar: "سلايدر 3 (3 صور)", en: "Slider 3 (3 BG)" },
+                                  ] as const
+                                ).map((st) => (
+                                  <button
+                                    key={st.id}
+                                    type="button"
+                                    onClick={() => setHeroSlideTab(st.id)}
+                                    className={`rounded-lg py-1.5 text-[10px] font-extrabold transition ${
+                                      heroSlideTab === st.id
+                                        ? "bg-[#112E4D] text-white shadow-xs"
+                                        : "bg-white text-[#4A657D] hover:text-[#112E4D]"
+                                    }`}
+                                  >
+                                    {isAr ? st.ar : st.en}
+                                  </button>
+                                ))}
+                              </div>
+
+                              <input
+                                ref={heroSlideFileRef}
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={(e) => {
+                                  const target = heroSlideUploadTargetRef.current;
+                                  if (!target) return;
+                                  void handleUploadDataUrl(e, (url) => {
+                                    updateHeroSlideImage(target.sliderKey, target.index, url);
+                                  });
+                                }}
+                              />
+
+                              <div className="space-y-2">
+                                {(
+                                  config.heroSlides?.[heroSlideTab] ??
+                                  DEFAULT_HERO_SLIDES[heroSlideTab]
+                                ).map((imgSrc, slideIdx) => (
+                                  <div
+                                    key={`${heroSlideTab}-slide-${slideIdx}`}
+                                    className="flex items-center gap-2 rounded-xl bg-white p-2 ring-1 ring-[#112E4D]/10"
+                                  >
+                                    <div className="h-11 w-14 shrink-0 overflow-hidden rounded-lg bg-[#E9F1F5] ring-1 ring-[#112E4D]/10">
+                                      {imgSrc ? (
+                                        /* eslint-disable-next-line @next/next/no-img-element */
+                                        <img
+                                          src={imgSrc}
+                                          alt={`Slide ${slideIdx + 1}`}
+                                          className="h-full w-full object-cover"
+                                        />
+                                      ) : (
+                                        <div className="flex h-full w-full items-center justify-center text-[9px] font-bold text-[#5A758D]">
+                                          {isAr ? "لون" : "Color"}
+                                        </div>
+                                      )}
+                                    </div>
+                                    <div className="min-w-0 flex-1 space-y-1">
+                                      <div className="flex items-center justify-between gap-1">
+                                        <span className="text-[10px] font-black text-[#112E4D]">
+                                          {isAr
+                                            ? `شريحة 0${slideIdx + 1}`
+                                            : `Slide 0${slideIdx + 1}`}
+                                        </span>
+                                        <div className="flex items-center gap-1">
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              heroSlideUploadTargetRef.current = {
+                                                sliderKey: heroSlideTab,
+                                                index: slideIdx,
+                                              };
+                                              heroSlideFileRef.current?.click();
+                                            }}
+                                            className="inline-flex items-center gap-1 rounded-md bg-[#112E4D] px-2 py-0.5 text-[9.5px] font-extrabold text-white transition hover:bg-[#1E4466]"
+                                          >
+                                            <Upload size={10} />
+                                            <span>{isAr ? "رفع صورة" : "Upload"}</span>
+                                          </button>
+                                          {imgSrc ? (
+                                            <button
+                                              type="button"
+                                              onClick={() =>
+                                                updateHeroSlideImage(heroSlideTab, slideIdx, "")
+                                              }
+                                              className="rounded-md bg-rose-50 px-1.5 py-0.5 text-[9.5px] font-bold text-rose-600 hover:bg-rose-100"
+                                              title={isAr ? "مسح / افتراضي" : "Clear / Default"}
+                                            >
+                                              ×
+                                            </button>
+                                          ) : null}
+                                        </div>
+                                      </div>
+                                      <input
+                                        type="text"
+                                        value={imgSrc}
+                                        onChange={(e) =>
+                                          updateHeroSlideImage(
+                                            heroSlideTab,
+                                            slideIdx,
+                                            e.target.value,
+                                          )
+                                        }
+                                        placeholder={
+                                          isAr ? "رابط صورة الخلفية..." : "Background image URL..."
+                                        }
+                                        dir="ltr"
+                                        className="w-full rounded-md bg-[#F4F8FA] px-2 py-1 text-[10px] font-medium text-[#112E4D] outline-none ring-1 ring-[#112E4D]/8"
+                                      />
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
                           </div>
                         ) : null}
                       </CardBlock>
@@ -1326,6 +1578,103 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                               className="w-full rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10"
                             />
                           </div>
+
+                          {/* Multi-Image Slots Uploader for Sections with Multiple Photos */}
+                          {SECTION_GALLERY_SLOTS[selectedSection] ? (
+                            <div className="space-y-2 rounded-xl bg-[#F4F8FA] p-2.5 ring-1 ring-[#112E4D]/8">
+                              <span className="flex items-center gap-1.5 text-[10.5px] font-black text-[#112E4D]">
+                                <ImageIcon size={12} className="text-[#2E7F8C]" />
+                                {isAr
+                                  ? "صور بطاقات وعناصر القسم (رفع مباشر)"
+                                  : "Section Card & Slide Images (Upload)"}
+                              </span>
+
+                              <input
+                                ref={galleryFileRef}
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={(e) => {
+                                  const idx = galleryUploadIndexRef.current;
+                                  void handleUploadDataUrl(e, (url) => {
+                                    updateSectionGalleryImage(selectedSection, idx, url);
+                                  });
+                                }}
+                              />
+
+                              <div className="space-y-2">
+                                {SECTION_GALLERY_SLOTS[selectedSection]!.map((slot) => {
+                                  const slotSrc =
+                                    currentSec.galleryImages?.[slot.index] || slot.defaultSrc;
+                                  return (
+                                    <div
+                                      key={`${selectedSection}-slot-${slot.index}`}
+                                      className="flex items-center gap-2 rounded-xl bg-white p-2 ring-1 ring-[#112E4D]/10"
+                                    >
+                                      <div className="h-10 w-12 shrink-0 overflow-hidden rounded-lg bg-[#E9F1F5]">
+                                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                                        <img
+                                          src={slotSrc}
+                                          alt={slot.labelEn}
+                                          className="h-full w-full object-cover"
+                                        />
+                                      </div>
+                                      <div className="min-w-0 flex-1 space-y-1">
+                                        <div className="flex items-center justify-between gap-1">
+                                          <span className="truncate text-[10px] font-extrabold text-[#112E4D]">
+                                            {isAr ? slot.labelAr : slot.labelEn}
+                                          </span>
+                                          <div className="flex shrink-0 items-center gap-1">
+                                            <button
+                                              type="button"
+                                              onClick={() => {
+                                                galleryUploadIndexRef.current = slot.index;
+                                                galleryFileRef.current?.click();
+                                              }}
+                                              className="inline-flex items-center gap-1 rounded-md bg-[#112E4D] px-2 py-0.5 text-[9.5px] font-extrabold text-white hover:bg-[#1E4466]"
+                                            >
+                                              <Upload size={10} />
+                                              <span>{isAr ? "رفع" : "Upload"}</span>
+                                            </button>
+                                            {currentSec.galleryImages?.[slot.index] ? (
+                                              <button
+                                                type="button"
+                                                onClick={() =>
+                                                  updateSectionGalleryImage(
+                                                    selectedSection,
+                                                    slot.index,
+                                                    "",
+                                                  )
+                                                }
+                                                className="rounded-md bg-rose-50 px-1.5 py-0.5 text-[9.5px] font-bold text-rose-600 hover:bg-rose-100"
+                                                title={isAr ? "افتراضي" : "Reset"}
+                                              >
+                                                ×
+                                              </button>
+                                            ) : null}
+                                          </div>
+                                        </div>
+                                        <input
+                                          type="text"
+                                          value={currentSec.galleryImages?.[slot.index] || ""}
+                                          onChange={(e) =>
+                                            updateSectionGalleryImage(
+                                              selectedSection,
+                                              slot.index,
+                                              e.target.value,
+                                            )
+                                          }
+                                          placeholder={slot.defaultSrc}
+                                          dir="ltr"
+                                          className="w-full rounded-md bg-[#F4F8FA] px-2 py-1 text-[10px] font-medium text-[#112E4D] outline-none ring-1 ring-[#112E4D]/8"
+                                        />
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          ) : null}
                         </div>
 
                         {/* Add Custom Card / Item */}

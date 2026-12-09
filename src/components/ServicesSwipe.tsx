@@ -69,7 +69,7 @@ export function ServicesSwipe({ locale, limit }: { locale: Locale; limit?: numbe
             return (
               <div key={item.title} className="sm:col-span-2">
                 <HoverRevealImageCard
-                  src={section.image || serviceImages[0]}
+                  src={section.galleryImages?.[0] || section.image || serviceImages[0]}
                   alt={item.title}
                   kicker={n}
                   title={item.title}
@@ -192,7 +192,9 @@ export function ServicesSwipe({ locale, limit }: { locale: Locale; limit?: numbe
         {items.map((item, i) => {
           const Icon = icons[i] ?? ShoppingBag;
           const n = String(i + 1).padStart(2, "0");
-          const img = i === 0 && section.image ? section.image : serviceImages[i % serviceImages.length];
+          const img =
+            section.galleryImages?.[i] ||
+            (i === 0 && section.image ? section.image : serviceImages[i % serviceImages.length]);
           return (
             <div key={item.title} className="w-[290px] shrink-0 sm:w-[320px]">
               <HoverRevealImageCard

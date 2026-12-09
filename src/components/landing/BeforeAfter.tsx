@@ -17,7 +17,8 @@ export function BeforeAfter({ locale }: { locale: Locale }) {
   const { section } = useSectionConfig("beforeAfter");
   const title = section.customTitle || t.beforeTitle;
   const body = section.customSubtitle || t.beforeBody;
-  const afterImg = section.image || "/images/souq-gifts.jpg";
+  const beforeImg = section.galleryImages?.[0] || "/images/souq-auto.jpg";
+  const afterImg = section.galleryImages?.[1] || section.image || "/images/souq-gifts.jpg";
   const [pos, setPos] = useState(50);
   const [userTouched, setUserTouched] = useState(false);
   const demoPlayed = useRef(false);
@@ -90,7 +91,7 @@ export function BeforeAfter({ locale }: { locale: Locale }) {
             <div className="ba-layer ba-layer-before" style={{ clipPath: clipBefore }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/souq-auto.jpg"
+                src={beforeImg}
                 alt={t.beforeLabel}
                 loading="eager"
                 decoding="async"

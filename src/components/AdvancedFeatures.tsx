@@ -30,19 +30,19 @@ export function AdvancedFeatures({ locale }: { locale: Locale }) {
       icon: Bot,
       title: t.heroCardAiTitle,
       body: t.heroCardAiBody,
-      img: primaryImg,
+      img: section.galleryImages?.[0] || primaryImg,
     },
     {
       icon: Share2,
       title: t.heroCardSocialTitle,
       body: t.heroCardSocialBody,
-      img: "/images/souq-onboarding.jpg",
+      img: section.galleryImages?.[1] || "/images/souq-onboarding.jpg",
     },
     {
       icon: Tags,
       title: t.heroCardOffersTitle,
       body: t.heroCardOffersBody,
-      img: "/images/souq-gifts.jpg",
+      img: section.galleryImages?.[2] || "/images/souq-gifts.jpg",
     },
   ];
 

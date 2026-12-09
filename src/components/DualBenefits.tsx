@@ -29,8 +29,8 @@ export function DualBenefits({ locale }: { locale: Locale }) {
   const [activeAudience, setActiveAudience] = useState<"owner" | "shopper">("owner");
   const title = section.customTitle || t.benefitsTitle;
   const sub = section.customSubtitle || t.benefitsSub;
-  const ownerImg = section.image || "/images/souq-onboarding.jpg";
-  const shopperImg = "/images/souq-coffee.jpg";
+  const ownerImg = section.galleryImages?.[0] || section.image || "/images/souq-onboarding.jpg";
+  const shopperImg = section.galleryImages?.[1] || "/images/souq-coffee.jpg";
 
   const owner: { icon: LucideIcon; title: string; body: string }[] = [
     { icon: LayoutDashboard, title: t.ownerB1Title, body: t.ownerB1Body },

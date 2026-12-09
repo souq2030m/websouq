@@ -76,7 +76,10 @@ export function DashboardFeatures({ locale }: { locale: Locale }) {
   ];
   const items = map[tab];
   const activeTabLabel = tabs.find((x) => x.id === tab)?.label ?? "";
-  const heroTabImg = section.image || TAB_MEDIA[tab];
+  const tabIdx = tab === "ops" ? 0 : tab === "growth" ? 1 : 2;
+  const heroTabImg =
+    section.galleryImages?.[tabIdx] ||
+    (tab === "ops" && section.image ? section.image : TAB_MEDIA[tab]);
 
   return (
     <CustomizableSection sectionId="dashboardFeatures" locale={locale}>

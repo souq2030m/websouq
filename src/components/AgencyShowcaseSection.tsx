@@ -85,9 +85,17 @@ export function AgencyShowcaseSection({ locale }: { locale: Locale }) {
   const isAr = locale === "ar";
   const installHref = onboardingUrl();
   const { section } = useSectionConfig("agencyShowcase");
+  const capabilities = CAPABILITIES.map((c, idx) => ({
+    ...c,
+    image:
+      section.galleryImages?.[idx] ||
+      (idx === 0 && section.image && section.image !== "/images/souq-ai-studio.jpg"
+        ? section.image
+        : c.image),
+  }));
   const [activeId, setActiveId] = useState(CAPABILITIES[0].id);
 
-  const activeCap = CAPABILITIES.find((c) => c.id === activeId) ?? CAPABILITIES[0];
+  const activeCap = capabilities.find((c) => c.id === activeId) ?? capabilities[0];
   const heading =
     section.customTitle ||
     (isAr
@@ -134,7 +142,7 @@ export function AgencyShowcaseSection({ locale }: { locale: Locale }) {
           {section.layout === "layout1" ? (
             <div className="mt-12 grid items-stretch gap-7 lg:grid-cols-12">
               <div className="flex flex-col gap-3 lg:col-span-5">
-                {CAPABILITIES.map((cap) => {
+                {capabilities.map((cap) => {
                   const Icon = cap.icon;
                   const isActive = cap.id === activeCap.id;
                   return (
@@ -259,7 +267,7 @@ export function AgencyShowcaseSection({ locale }: { locale: Locale }) {
           {/* LAYOUT 2: Editorial Numbered Capabilities Rows */}
           {section.layout === "layout2" ? (
             <div className="mt-12 space-y-4">
-              {CAPABILITIES.map((cap) => {
+              {capabilities.map((cap) => {
                 const Icon = cap.icon;
                 return (
                   <ModernSweepCard
@@ -306,7 +314,7 @@ export function AgencyShowcaseSection({ locale }: { locale: Locale }) {
           {/* LAYOUT 3: Creative Bento Hover Gallery */}
           {section.layout === "layout3" ? (
             <div className="mt-12 grid gap-6 md:grid-cols-2">
-              {CAPABILITIES.map((cap) => (
+              {capabilities.map((cap) => (
                 <HoverRevealImageCard
                   key={cap.id}
                   src={cap.image}

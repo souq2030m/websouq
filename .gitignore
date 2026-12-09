@@ -5,3 +5,5 @@ coverage/
 *.log
 .env*
 !.env.example
+data/site-config.json
+data/uploads/
