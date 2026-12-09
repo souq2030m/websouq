@@ -67,6 +67,7 @@ import {
   type ContentAlign,
   type CustomizerTab,
   type EditableInnerPageId,
+  type HeroShapeStyle,
   type HeroSlidesConfig,
   type LayoutVariant,
   type ManagedPageId,
@@ -316,6 +317,7 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
     mobile?: boolean;
   } | null>(null);
   const heroSlideFileRef = useRef<HTMLInputElement>(null);
+  const heroVideoFileRef = useRef<HTMLInputElement>(null);
   const galleryUploadIndexRef = useRef<number>(0);
   const galleryFileRef = useRef<HTMLInputElement>(null);
 
@@ -1606,20 +1608,152 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                               hint={isAr ? "بدلاً من الصورة بدون تداخل" : "Replaces Slide 01 photo cleanly"}
                             />
                             {config.heroVideoEnabled || currentSec.layout === "layout2" ? (
-                              <div className="flex items-center gap-2 rounded-xl bg-[#F4F8FA] px-2.5 py-2">
-                                <Film size={14} className="shrink-0 text-[#5A758D]" />
+                              <div className="space-y-1.5 rounded-xl bg-[#F4F8FA] p-2.5 ring-1 ring-[#112E4D]/8">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="flex items-center gap-1.5 text-[10px] font-black text-[#112E4D]">
+                                    <Film size={12} className="text-[#2E7F8C]" />
+                                    {isAr
+                                      ? "فيديو الهيرو (محلي / YouTube / Google Drive)"
+                                      : "Hero Video (Local / YouTube / Drive)"}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => heroVideoFileRef.current?.click()}
+                                    className="inline-flex items-center gap-1 rounded-md bg-[#112E4D] px-2 py-0.5 text-[9.5px] font-extrabold text-white hover:bg-[#1E4466]"
+                                  >
+                                    <Upload size={10} />
+                                    <span>{isAr ? "رفع فيديو" : "Upload MP4"}</span>
+                                  </button>
+                                </div>
+                                <input
+                                  ref={heroVideoFileRef}
+                                  type="file"
+                                  accept="video/mp4,video/webm"
+                                  className="hidden"
+                                  onChange={async (e) => {
+                                    const file = e.target.files?.[0];
+                                    if (!file) return;
+                                    try {
+                                      const fd = new FormData();
+                                      fd.append("file", file);
+                                      const res = await fetch("/api/upload-video", {
+                                        method: "POST",
+                                        headers: { "X-Requested-With": "XMLHttpRequest" },
+                                        credentials: "include",
+                                        body: fd,
+                                      });
+                                      const data = await res.json();
+                                      if (res.ok && data?.ok && typeof data.url === "string") {
+                                        updateGlobalStyle({ heroVideoUrl: data.url });
+                                        notify(
+                                          isAr ? "تم رفع الفيديو بنجاح" : "Video uploaded live",
+                                          "success",
+                                        );
+                                      } else {
+                                        notify(
+                                          data?.error || (isAr ? "فشل رفع الفيديو" : "Video upload failed"),
+                                          "alert",
+                                        );
+                                      }
+                                    } catch {
+                                      notify(isAr ? "تعذر رفع الفيديو" : "Video upload error", "alert");
+                                    }
+                                    e.target.value = "";
+                                  }}
+                                />
                                 <input
                                   type="text"
                                   value={config.heroVideoUrl}
                                   onChange={(e) =>
                                     updateGlobalStyle({ heroVideoUrl: e.target.value })
                                   }
-                                  placeholder="/videos/souq-hero-cinema.mp4"
-                                  className="w-full bg-transparent text-[11px] font-semibold text-[#112E4D] outline-none"
+                                  placeholder="MP4, YouTube, or Google Drive link..."
+                                  className="w-full rounded-lg bg-white px-2.5 py-1.5 text-[10.5px] font-semibold text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10"
                                   dir="ltr"
                                 />
                               </div>
                             ) : null}
+
+                            {/* SLIDER 03 GEOMETRIC SHAPE SELECTOR */}
+                            {currentSec.layout === "layout3" ? (
+                              <div className="space-y-1.5 rounded-xl bg-[#F4F8FA] p-2.5 ring-1 ring-[#112E4D]/8">
+                                <span className="block text-[10.5px] font-black text-[#112E4D]">
+                                  {isAr ? "شكل إطار الصورة (سلايدر 3)" : "Slider 03 Frame Shape"}
+                                </span>
+                                <div className="grid grid-cols-3 gap-1">
+                                  {(
+                                    [
+                                      { id: "auto", ar: "تلقائي (3 أشكال)", en: "Auto (Mix)" },
+                                      { id: "arch", ar: "قوس فاخر", en: "Arch" },
+                                      { id: "diagonal", ar: "مائل عصري", en: "Diagonal" },
+                                      { id: "organic", ar: "عضوي انسيابي", en: "Organic" },
+                                      { id: "circle", ar: "دائري", en: "Circle" },
+                                      { id: "hexagon", ar: "سداسي", en: "Hexagon" },
+                                    ] as Array<{ id: HeroShapeStyle; ar: string; en: string }>
+                                  ).map((sh) => (
+                                    <button
+                                      key={sh.id}
+                                      type="button"
+                                      onClick={() => updateGlobalStyle({ heroShapeStyle: sh.id })}
+                                      className={`rounded-lg py-1.5 text-[10px] font-extrabold transition ${
+                                        (config.heroShapeStyle ?? "auto") === sh.id
+                                          ? "bg-[#112E4D] text-white"
+                                          : "bg-white text-[#112E4D] hover:bg-[#E7F2F5]"
+                                      }`}
+                                    >
+                                      {isAr ? sh.ar : sh.en}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            ) : null}
+
+                            {/* HERO BUTTONS SHOW/HIDE & CUSTOM LINKS (ALL 3 SLIDERS) */}
+                            <div className="space-y-2 rounded-xl bg-[#F4F8FA] p-2.5 ring-1 ring-[#112E4D]/8">
+                              <span className="block text-[10.5px] font-black text-[#112E4D]">
+                                {isAr
+                                  ? "أزرار وروابط الهيرو (كل السلايدرات الـ 3)"
+                                  : "Hero Buttons & Custom Links (All 3 Sliders)"}
+                              </span>
+                              <ToggleSwitch
+                                checked={config.heroShowPrimaryBtn ?? true}
+                                onChange={(val) => updateGlobalStyle({ heroShowPrimaryBtn: val })}
+                                label={isAr ? "إظهار الزر الرئيسي" : "Show Primary Button"}
+                              />
+                              {(config.heroShowPrimaryBtn ?? true) ? (
+                                <input
+                                  type="text"
+                                  value={config.heroPrimaryBtnUrl ?? ""}
+                                  onChange={(e) =>
+                                    updateGlobalStyle({ heroPrimaryBtnUrl: e.target.value })
+                                  }
+                                  placeholder={
+                                    isAr ? "رابط الزر الرئيسي (اختياري)..." : "Primary button URL (optional)..."
+                                  }
+                                  dir="ltr"
+                                  className="w-full rounded-lg bg-white px-2.5 py-1.5 text-[10.5px] font-medium text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10"
+                                />
+                              ) : null}
+                              <ToggleSwitch
+                                checked={config.heroShowSecondaryBtn ?? true}
+                                onChange={(val) => updateGlobalStyle({ heroShowSecondaryBtn: val })}
+                                label={isAr ? "إظهار الزر الثانوي" : "Show Secondary Button"}
+                              />
+                              {(config.heroShowSecondaryBtn ?? true) ? (
+                                <input
+                                  type="text"
+                                  value={config.heroSecondaryBtnUrl ?? ""}
+                                  onChange={(e) =>
+                                    updateGlobalStyle({ heroSecondaryBtnUrl: e.target.value })
+                                  }
+                                  placeholder={
+                                    isAr ? "رابط الزر الثانوي (اختياري)..." : "Secondary button URL (optional)..."
+                                  }
+                                  dir="ltr"
+                                  className="w-full rounded-lg bg-white px-2.5 py-1.5 text-[10.5px] font-medium text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10"
+                                />
+                              ) : null}
+                            </div>
 
                             {/* ALL 3 HERO SLIDER DESIGNS — TITLES, FONT SIZE & BACKGROUND IMAGES */}
                             <div className="space-y-2.5 rounded-xl bg-[#F4F8FA] p-2.5 ring-1 ring-[#112E4D]/8">

@@ -129,6 +129,7 @@ export type MotionStyle = "smooth" | "energetic" | "minimal";
 export type RadiusStyle = "sharp" | "modern" | "soft";
 export type LogoMode = "official" | "monogram" | "custom";
 export type ShadowStrength = "soft" | "medium" | "strong";
+export type HeroShapeStyle = "auto" | "arch" | "diagonal" | "organic" | "circle" | "hexagon";
 
 export type SectionId =
   | "hero"
@@ -664,6 +665,11 @@ export type StoreCustomizerConfig = {
   imageOverlayOpacity: number;
   heroVideoEnabled: boolean;
   heroVideoUrl: string;
+  heroShowPrimaryBtn: boolean;
+  heroPrimaryBtnUrl: string;
+  heroShowSecondaryBtn: boolean;
+  heroSecondaryBtnUrl: string;
+  heroShapeStyle: HeroShapeStyle;
   heroSlides: HeroSlidesConfig;
   heroSlidesMobile: HeroSlidesConfig;
   heroSlideTexts: HeroSlideTextsConfig;
@@ -1033,6 +1039,11 @@ export const DEFAULT_CUSTOMIZER_CONFIG: StoreCustomizerConfig = {
   imageOverlayOpacity: 92,
   heroVideoEnabled: false,
   heroVideoUrl: DEFAULT_HERO_VIDEO_URL,
+  heroShowPrimaryBtn: true,
+  heroPrimaryBtnUrl: "",
+  heroShowSecondaryBtn: true,
+  heroSecondaryBtnUrl: "",
+  heroShapeStyle: "auto",
   heroSlides: DEFAULT_HERO_SLIDES,
   heroSlidesMobile: DEFAULT_HERO_SLIDES_MOBILE,
   heroSlideTexts: DEFAULT_HERO_SLIDE_TEXTS,
@@ -1253,6 +1264,11 @@ type CustomizerContextValue = {
     imageOverlayOpacity?: number;
     heroVideoEnabled?: boolean;
     heroVideoUrl?: string;
+    heroShowPrimaryBtn?: boolean;
+    heroPrimaryBtnUrl?: string;
+    heroShowSecondaryBtn?: boolean;
+    heroSecondaryBtnUrl?: string;
+    heroShapeStyle?: HeroShapeStyle;
   }) => void;
   updateTopbar: (partial: Partial<TopbarConfig>) => void;
   updateNavbar: (partial: Partial<NavbarConfig>) => void;
@@ -1495,6 +1511,19 @@ function mergeStoredConfig(raw: unknown): StoreCustomizerConfig {
       parsed.heroVideoUrl !== undefined
         ? sanitizeMediaUrl(parsed.heroVideoUrl) || DEFAULT_CUSTOMIZER_CONFIG.heroVideoUrl
         : DEFAULT_CUSTOMIZER_CONFIG.heroVideoUrl,
+    heroShowPrimaryBtn:
+      parsed.heroShowPrimaryBtn ?? DEFAULT_CUSTOMIZER_CONFIG.heroShowPrimaryBtn,
+    heroPrimaryBtnUrl:
+      typeof parsed.heroPrimaryBtnUrl === "string"
+        ? parsed.heroPrimaryBtnUrl.trim()
+        : DEFAULT_CUSTOMIZER_CONFIG.heroPrimaryBtnUrl,
+    heroShowSecondaryBtn:
+      parsed.heroShowSecondaryBtn ?? DEFAULT_CUSTOMIZER_CONFIG.heroShowSecondaryBtn,
+    heroSecondaryBtnUrl:
+      typeof parsed.heroSecondaryBtnUrl === "string"
+        ? parsed.heroSecondaryBtnUrl.trim()
+        : DEFAULT_CUSTOMIZER_CONFIG.heroSecondaryBtnUrl,
+    heroShapeStyle: parsed.heroShapeStyle ?? DEFAULT_CUSTOMIZER_CONFIG.heroShapeStyle,
     heroSlides: {
       slider1: DEFAULT_HERO_SLIDES.slider1.map((def, i) => {
         const val = parsed.heroSlides?.slider1?.[i];
@@ -2167,6 +2196,11 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       imageOverlayOpacity?: number;
       heroVideoEnabled?: boolean;
       heroVideoUrl?: string;
+      heroShowPrimaryBtn?: boolean;
+      heroPrimaryBtnUrl?: string;
+      heroShowSecondaryBtn?: boolean;
+      heroSecondaryBtnUrl?: string;
+      heroShapeStyle?: HeroShapeStyle;
     }) => {
       const cleaned =
         partial.heroVideoUrl !== undefined

@@ -9,92 +9,95 @@ import {
   Play,
   Sparkles,
 } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import type { Locale } from "@/i18n/config";
 import { easeOutExpo } from "@/lib/motion";
-import { DEFAULT_HERO_SLIDES, useStoreCustomizer } from "@/lib/storeCustomizer";
+import {
+  DEFAULT_HERO_SLIDES,
+  useStoreCustomizer,
+  type HeroShapeStyle,
+} from "@/lib/storeCustomizer";
 
 type ShapeSlide = {
   id: string;
   num: string;
-  shape: "arch" | "diagonal" | "organic";
+  defaultShape: Exclude<HeroShapeStyle, "auto">;
   tagAr: string;
   tagEn: string;
   titleAr: string;
   titleEn: string;
-  descAr: string;
-  descEn: string;
+  hookAr: string;
+  hookEn: string;
   ctaAr: string;
   ctaEn: string;
-  metricAr: string;
-  metricEn: string;
   accent: string;
-  glow: string;
   defaultImage: string;
 };
 
 const MODERN_SHAPE_SLIDES: ShapeSlide[] = [
   {
-    id: "shape-arch",
+    id: "shape-01",
     num: "01",
-    shape: "arch",
+    defaultShape: "arch",
     tagAr: "عمولة 0% · تصميم فاخر",
     tagEn: "0% COMMISSION · LUXURY DESIGN",
     titleAr: "أطلق متجرك / خلال دقائق.",
     titleEn: "Launch Your Store / In Minutes.",
-    descAr:
-      "مدى، Apple Pay، تابي، تمارا وشركات الشحن السعودية مربوطة وجاهزة من أول يوم.",
-    descEn:
-      "Mada, Apple Pay, Tabby, Tamara & local Saudi shipping pre-connected out of the box.",
+    hookAr: "مدى، Apple Pay وتمارا جاهزة من أول يوم.",
+    hookEn: "Mada, Apple Pay & Tamara ready out of the box.",
     ctaAr: "أطلق متجرك الآن",
     ctaEn: "LAUNCH YOUR STORE",
-    metricAr: "0.4 ثانية سرعة",
-    metricEn: "0.4s Page Speed",
     accent: "#DFC388",
-    glow: "rgba(223, 195, 136, 0.34)",
     defaultImage: DEFAULT_HERO_SLIDES.slider3[0],
   },
   {
-    id: "shape-diagonal",
+    id: "shape-02",
     num: "02",
-    shape: "diagonal",
-    tagAr: "استوديو ذكي · تجارة اجتماعية",
-    tagEn: "AI STUDIO · SOCIAL COMMERCE",
+    defaultShape: "diagonal",
+    tagAr: "استوديو الذكاء · مبيعات أعلى",
+    tagEn: "AI STUDIO · HIGHER SALES",
     titleAr: "حوّل كل زيارة / إلى مبيعة.",
     titleEn: "Turn Every Click / Into a Sale.",
-    descAr:
-      "تصاميم منتجات ذكية، طلبات واتساب، روابط تيك توك وعروض رمضان بضغطة زر.",
-    descEn:
-      "AI product creatives, WhatsApp ordering, TikTok links & Ramadan campaigns in one click.",
+    hookAr: "تصاميم ذكية وطلبات واتساب بضغطة زر.",
+    hookEn: "AI creatives & WhatsApp ordering in one click.",
     ctaAr: "جرّب استوديو الذكاء",
     ctaEn: "TRY AI STUDIO",
-    metricAr: "ذكاء اصطناعي مدمج",
-    metricEn: "Built-in AI Studio",
     accent: "#7CC8CE",
-    glow: "rgba(124, 200, 206, 0.34)",
     defaultImage: DEFAULT_HERO_SLIDES.slider3[1],
   },
   {
-    id: "shape-organic",
+    id: "shape-03",
     num: "03",
-    shape: "organic",
-    tagAr: "سحابة متعددة المتاجر · دعم الرياض",
-    tagEn: "MULTI-STORE CLOUD · RIYADH SUPPORT",
+    defaultShape: "organic",
+    tagAr: "سحابة سريعة · دعم الرياض",
+    tagEn: "FAST CLOUD · RIYADH SUPPORT",
     titleAr: "لوحة واحدة. / نمو بلا حدود.",
     titleEn: "One Dashboard. / Unlimited Growth.",
-    descAr:
-      "أدر متاجرك، المخزون، الكوبونات وتقارير الزكاة من لوحة عربية وإنجليزية سريعة.",
-    descEn:
-      "Manage stores, stock, coupons & ZATCA reports from one fast Arabic + English cockpit.",
+    hookAr: "سرعة 0.4 ثانية وفواتير ZATCA تلقائية.",
+    hookEn: "0.4s speed & automatic ZATCA e-invoicing.",
     ctaAr: "افتح متجرك الآن",
     ctaEn: "OPEN YOUR STORE",
-    metricAr: "استقرار 99.9%",
-    metricEn: "99.9% Cloud Uptime",
     accent: "#5EEAD4",
-    glow: "rgba(94, 234, 212, 0.32)",
     defaultImage: DEFAULT_HERO_SLIDES.slider3[2],
   },
 ];
+
+function getShapeFrameStyle(shape: Exclude<HeroShapeStyle, "auto">): CSSProperties {
+  switch (shape) {
+    case "arch":
+      return { borderRadius: "190px 190px 30px 30px" };
+    case "diagonal":
+      return { clipPath: "polygon(12% 0%, 100% 0%, 88% 100%, 0% 100%)", borderRadius: "20px" };
+    case "organic":
+      return { borderRadius: "42% 58% 60% 40% / 44% 46% 54% 56%" };
+    case "circle":
+      return { borderRadius: "9999px" };
+    case "hexagon":
+      return {
+        clipPath: "polygon(25% 4%, 75% 4%, 98% 50%, 75% 96%, 25% 96%, 2% 50%)",
+      };
+  }
+}
 
 export function HeroModernShapesSlider({
   locale,
@@ -110,7 +113,6 @@ export function HeroModernShapesSlider({
   const isAr = locale === "ar";
   const { config } = useStoreCustomizer();
   const [idx, setIdx] = useState(0);
-  const [direction, setDirection] = useState(1);
   const [localPaused, setLocalPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
 
@@ -118,21 +120,11 @@ export function HeroModernShapesSlider({
   const intervalSec = Math.max(3, Math.min(12, config.carouselIntervalSec || 6));
   const slide = MODERN_SHAPE_SLIDES[idx];
 
-  const goTo = useCallback(
-    (next: number) => {
-      setDirection(next >= idx ? 1 : -1);
-      setIdx(next);
-    },
-    [idx],
-  );
-
   const goNext = useCallback(() => {
-    setDirection(1);
     setIdx((p) => (p + 1) % MODERN_SHAPE_SLIDES.length);
   }, []);
 
   const goPrev = useCallback(() => {
-    setDirection(-1);
     setIdx((p) => (p - 1 + MODERN_SHAPE_SLIDES.length) % MODERN_SHAPE_SLIDES.length);
   }, []);
 
@@ -151,66 +143,40 @@ export function HeroModernShapesSlider({
     .map((s) => s.trim())
     .filter(Boolean);
 
-  const desc =
+  const hookText =
     (isAr ? slideTextOverride?.subtitleAr : slideTextOverride?.subtitleEn)?.trim() ||
-    (idx === 0 && overrideSubtitle ? overrideSubtitle : isAr ? slide.descAr : slide.descEn);
+    (idx === 0 && overrideSubtitle ? overrideSubtitle : isAr ? slide.hookAr : slide.hookEn);
 
   const desktopImg = config.heroSlides?.slider3?.[idx] || slide.defaultImage;
   const mobileImg = config.heroSlidesMobile?.slider3?.[idx] || "";
 
-  // Unique shape geometry + motion choreography per slide
-  const shapeStyle: React.CSSProperties =
-    slide.shape === "arch"
-      ? {
-          borderRadius: "180px 180px 32px 32px",
-        }
-      : slide.shape === "diagonal"
-        ? {
-            clipPath: "polygon(12% 0%, 100% 0%, 88% 100%, 0% 100%)",
-            borderRadius: "24px",
-          }
-        : {
-            borderRadius: "42% 58% 60% 40% / 44% 46% 54% 56%",
-          };
+  const activeShape: Exclude<HeroShapeStyle, "auto"> =
+    config.heroShapeStyle && config.heroShapeStyle !== "auto"
+      ? config.heroShapeStyle
+      : slide.defaultShape;
+  const shapeStyle = getShapeFrameStyle(activeShape);
 
-  const shapeMotion =
-    slide.shape === "arch"
-      ? {
-          initial: { opacity: 0, clipPath: "inset(100% 0% 0% 0%)", scale: 1.08 },
-          animate: { opacity: 1, clipPath: "inset(0% 0% 0% 0%)", scale: 1 },
-          exit: { opacity: 0, clipPath: "inset(0% 0% 100% 0%)", scale: 0.96 },
-          transition: { duration: 0.72, ease: easeOutExpo },
-        }
-      : slide.shape === "diagonal"
-        ? {
-            initial: { opacity: 0, x: direction * 64, rotate: direction * 4, scale: 0.94 },
-            animate: { opacity: 1, x: 0, rotate: 0, scale: 1 },
-            exit: { opacity: 0, x: -direction * 54, rotate: -direction * 3, scale: 0.96 },
-            transition: { duration: 0.68, ease: easeOutExpo },
-          }
-        : {
-            initial: { opacity: 0, scale: 0.84, filter: "blur(8px)" },
-            animate: { opacity: 1, scale: 1, filter: "blur(0px)" },
-            exit: { opacity: 0, scale: 1.08, filter: "blur(8px)" },
-            transition: { duration: 0.7, ease: easeOutExpo },
-          };
+  const showPrimary = config.heroShowPrimaryBtn ?? true;
+  const primaryHref = config.heroPrimaryBtnUrl?.trim() || installHref;
+  const showSecondary = config.heroShowSecondaryBtn ?? true;
+  const secondaryHref = config.heroSecondaryBtnUrl?.trim() || `/${locale}/themes`;
 
   return (
     <section
       id="hero"
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
-      className="relative flex min-h-[92svh] w-full flex-col justify-between overflow-hidden bg-[#08192C] pt-24 pb-10 text-white sm:pt-28 sm:pb-12"
+      className="relative flex min-h-[90svh] w-full flex-col justify-between overflow-hidden bg-[#08192C] pt-24 pb-10 text-white sm:pt-28 sm:pb-12"
     >
-      {/* FULL-BLEED ANIMATED 3-BG IMAGE STAGE (Desktop + Dedicated Mobile Image) */}
+      {/* LIGHTWEIGHT FULL-BLEED 3-BG IMAGE BACKDROP (Pure GPU opacity/scale) */}
       <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <AnimatePresence mode="wait">
           <motion.div
             key={`modern-bg-${slide.id}-${desktopImg}-${mobileImg}`}
-            initial={{ opacity: 0, scale: 1.1 }}
-            animate={{ opacity: 1, scale: 1.02 }}
-            exit={{ opacity: 0, scale: 1.06 }}
-            transition={{ duration: 0.95, ease: easeOutExpo }}
+            initial={{ opacity: 0, scale: 1.05 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.65, ease: easeOutExpo }}
             className="absolute inset-0"
           >
             <picture className="block h-full w-full">
@@ -225,39 +191,30 @@ export function HeroModernShapesSlider({
           </motion.div>
         </AnimatePresence>
 
-        {/* Rich Glass Gradient Scrim + Animated Accent Aura */}
         <div
           className="sp-hero-scrim absolute inset-0"
           style={{
             background:
-              "linear-gradient(120deg, rgba(6,18,32,0.92) 0%, rgba(11,31,53,0.78) 52%, rgba(8,25,44,0.88) 100%)",
+              "linear-gradient(120deg, rgba(6,18,32,0.92) 0%, rgba(11,31,53,0.78) 55%, rgba(8,25,44,0.88) 100%)",
           }}
-        />
-        <motion.div
-          animate={{
-            background: `radial-gradient(56% 56% at 72% 48%, ${slide.glow}, transparent 72%)`,
-          }}
-          transition={{ duration: 0.85 }}
-          className="absolute inset-0"
         />
       </div>
 
-      {/* MAIN 2-COLUMN MODERN SHAPES STAGE */}
-      <div className="souq-container relative z-10 my-auto grid items-center gap-10 py-6 lg:grid-cols-12 lg:gap-12">
-        {/* LEFT: EDITORIAL COPY & CTA */}
+      {/* MAIN 2-COLUMN STAGE (Minimal Hook Text + Dynamic Geometric Shape) */}
+      <div className="souq-container relative z-10 my-auto grid items-center gap-8 py-6 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-6">
           <AnimatePresence mode="wait">
             <motion.div
               key={`shape-copy-${slide.id}-${locale}`}
-              initial={{ opacity: 0, y: 26 }}
+              initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -18 }}
-              transition={{ duration: 0.58, ease: easeOutExpo }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.45, ease: easeOutExpo }}
             >
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 backdrop-blur-md ring-1 ring-white/15">
-                <Sparkles size={13} style={{ color: slide.accent }} />
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 ring-1 ring-white/15">
+                <Sparkles size={12} style={{ color: slide.accent }} />
                 <span
-                  className="text-[11px] font-black uppercase tracking-[0.18em]"
+                  className="text-[10.5px] font-black uppercase tracking-[0.18em]"
                   style={{ color: slide.accent }}
                 >
                   {isAr ? slide.tagAr : slide.tagEn}
@@ -267,8 +224,8 @@ export function HeroModernShapesSlider({
               <h1
                 className="font-display font-black leading-[1.03] tracking-[-0.03em] text-white [text-wrap:balance]"
                 style={{
-                  fontSize: "calc(clamp(2.25rem, 5vw, 4.5rem) * var(--souq-hero-title-scale, 1))",
-                  textShadow: "0 14px 40px rgba(4, 12, 24, 0.55)",
+                  fontSize: "calc(clamp(2.3rem, 5.2vw, 4.7rem) * var(--souq-hero-title-scale, 1))",
+                  textShadow: "0 12px 34px rgba(4, 12, 24, 0.5)",
                 }}
               >
                 {titleLines.map((line, i) => (
@@ -282,61 +239,53 @@ export function HeroModernShapesSlider({
                 ))}
               </h1>
 
-              <p className="mt-5 max-w-xl text-sm leading-relaxed text-white/84 sm:text-base">
-                {desc}
+              <p className="mt-4 max-w-md text-sm font-medium text-white/85 sm:text-base">
+                {hookText}
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
-                <a
-                  href={installHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-gold btn-shine inline-flex items-center gap-2.5 whitespace-nowrap rounded-full px-7 py-3.5 text-xs font-black uppercase tracking-[0.14em] shadow-2xl transition hover:-translate-y-0.5 sm:text-sm"
-                  style={{ background: slide.accent, color: "#0B1F35" }}
-                >
-                  <span>{isAr ? slide.ctaAr : slide.ctaEn}</span>
-                  <ArrowUpRight size={17} />
-                </a>
+              {showPrimary || showSecondary ? (
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  {showPrimary ? (
+                    <a
+                      href={primaryHref}
+                      target={primaryHref.startsWith("http") ? "_blank" : undefined}
+                      rel={primaryHref.startsWith("http") ? "noopener noreferrer" : undefined}
+                      className="btn btn-gold btn-shine inline-flex items-center gap-2 whitespace-nowrap rounded-full px-7 py-3.5 text-xs font-black uppercase tracking-[0.14em] shadow-xl transition hover:-translate-y-0.5 sm:text-sm"
+                      style={{ background: slide.accent, color: "#0B1F35" }}
+                    >
+                      <span>{isAr ? slide.ctaAr : slide.ctaEn}</span>
+                      <ArrowUpRight size={16} />
+                    </a>
+                  ) : null}
 
-                <a
-                  href={`/${locale}/themes`}
-                  className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-white/10 px-6 py-3.5 text-xs font-extrabold tracking-wide text-white backdrop-blur-md ring-1 ring-white/18 transition hover:bg-white/20 sm:text-sm"
-                >
-                  <span>{isAr ? "استعرض المتاجر الحية" : "Explore Live Stores"}</span>
-                </a>
-              </div>
+                  {showSecondary ? (
+                    <a
+                      href={secondaryHref}
+                      target={secondaryHref.startsWith("http") ? "_blank" : undefined}
+                      rel={secondaryHref.startsWith("http") ? "noopener noreferrer" : undefined}
+                      className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-white/10 px-5 py-3.5 text-xs font-extrabold tracking-wide text-white ring-1 ring-white/20 transition hover:bg-white/20 sm:text-sm"
+                    >
+                      <span>{isAr ? "استعرض المتاجر" : "Explore Stores"}</span>
+                    </a>
+                  ) : null}
+                </div>
+              ) : null}
             </motion.div>
           </AnimatePresence>
         </div>
 
-        {/* RIGHT: MORPHING MODERN GEOMETRIC SHAPE SHOWCASE FRAME */}
+        {/* RIGHT: CUSTOMIZABLE GEOMETRIC SHAPE SHOWCASE FRAME */}
         <div className="relative flex items-center justify-center lg:col-span-6">
-          {/* Animated Orbiting Geometric Ring Behind Shape */}
-          <motion.div
-            aria-hidden
-            animate={{ rotate: 360 }}
-            transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
-            className="pointer-events-none absolute h-[310px] w-[310px] rounded-full border border-dashed sm:h-[420px] sm:w-[420px]"
-            style={{ borderColor: `${slide.accent}55` }}
-          />
-          <motion.div
-            aria-hidden
-            animate={{ rotate: -360 }}
-            transition={{ duration: 36, repeat: Infinity, ease: "linear" }}
-            className="pointer-events-none absolute h-[260px] w-[260px] rounded-[36%] border sm:h-[360px] sm:w-[360px]"
-            style={{ borderColor: "rgba(255,255,255,0.14)" }}
-          />
-
-          <div className="relative w-full max-w-[460px]">
+          <div className="relative w-full max-w-[440px]">
             <AnimatePresence mode="wait">
               <motion.div
-                key={`shape-frame-${slide.id}-${desktopImg}-${mobileImg}`}
-                initial={shapeMotion.initial}
-                animate={shapeMotion.animate}
-                exit={shapeMotion.exit}
-                transition={shapeMotion.transition}
+                key={`shape-frame-${slide.id}-${activeShape}-${desktopImg}-${mobileImg}`}
+                initial={{ opacity: 0, scale: 0.93 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.55, ease: easeOutExpo }}
                 style={shapeStyle}
-                className="relative aspect-[4/4.2] w-full overflow-hidden bg-[#0E243B] shadow-[0_34px_90px_-18px_rgba(0,0,0,0.75)] ring-2 ring-white/20"
+                className="relative aspect-[4/4] w-full overflow-hidden bg-[#0E243B] shadow-2xl ring-2 ring-white/20 transition-[border-radius] duration-500"
               >
                 <picture className="block h-full w-full">
                   {mobileImg ? <source media="(max-width: 767px)" srcSet={mobileImg} /> : null}
@@ -344,7 +293,7 @@ export function HeroModernShapesSlider({
                   <img
                     src={desktopImg}
                     alt={titleLines.join(" ")}
-                    className="h-full w-full object-cover object-center transition-transform duration-700 hover:scale-105"
+                    className="h-full w-full object-cover object-center"
                   />
                 </picture>
                 <div
@@ -352,118 +301,73 @@ export function HeroModernShapesSlider({
                   className="sp-media-scrim pointer-events-none absolute inset-0"
                   style={{
                     background:
-                      "linear-gradient(180deg, rgba(8,25,44,0.06) 0%, rgba(8,25,44,0.52) 100%)",
+                      "linear-gradient(180deg, rgba(8,25,44,0.05) 0%, rgba(8,25,44,0.45) 100%)",
                   }}
                 />
               </motion.div>
             </AnimatePresence>
 
-            {/* Floating Glass Metric Badge */}
-            <motion.div
-              key={`metric-${slide.id}`}
-              initial={{ opacity: 0, y: 16, scale: 0.92 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.5, delay: 0.15, ease: easeOutExpo }}
-              className="absolute -bottom-3 start-4 z-20 flex items-center gap-2.5 rounded-2xl bg-[#0B1F35]/85 px-4 py-2.5 backdrop-blur-xl ring-1 ring-white/20 shadow-2xl"
-            >
-              <span
-                className="h-2.5 w-2.5 rounded-full"
-                style={{ backgroundColor: slide.accent, boxShadow: `0 0 12px ${slide.accent}` }}
-              />
-              <span className="text-xs font-black tracking-wide text-white">
-                {isAr ? slide.metricAr : slide.metricEn}
-              </span>
-            </motion.div>
-
-            {/* Top-Right Slide Number Pill */}
-            <div className="absolute end-4 top-4 z-20 rounded-full bg-[#0B1F35]/80 px-3.5 py-1.5 font-mono text-[11px] font-black text-white backdrop-blur-md ring-1 ring-white/20">
+            <div className="absolute end-4 top-4 z-20 rounded-full bg-[#0B1F35]/80 px-3 py-1 font-mono text-[11px] font-black text-white ring-1 ring-white/20">
               {slide.num} / 03
             </div>
           </div>
         </div>
       </div>
 
-      {/* BOTTOM 3-SLIDE INTERACTIVE THUMBNAIL STRIP & CONTROLS */}
-      <div className="souq-container relative z-10 mt-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="grid flex-1 grid-cols-3 gap-2.5 sm:gap-4">
+      {/* BOTTOM COMPACT CONTROLS */}
+      <div className="souq-container relative z-10 mt-4">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-1 items-center gap-2 sm:gap-3">
             {MODERN_SHAPE_SLIDES.map((s, i) => {
               const active = i === idx;
-              const thumbImg = config.heroSlides?.slider3?.[i] || s.defaultImage;
               return (
                 <button
                   key={s.id}
                   type="button"
-                  onClick={() => goTo(i)}
-                  className={`group flex items-center gap-2.5 rounded-2xl p-2 text-start backdrop-blur-md transition ${
+                  onClick={() => setIdx(i)}
+                  className={`flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-extrabold transition ${
                     active
-                      ? "bg-white/15 ring-1 ring-white/35"
-                      : "bg-white/5 ring-1 ring-white/10 hover:bg-white/10"
+                      ? "bg-white text-[#0B1F35]"
+                      : "bg-white/10 text-white/75 hover:bg-white/20 hover:text-white"
                   }`}
                 >
-                  <div className="hidden h-10 w-12 shrink-0 overflow-hidden rounded-xl sm:block">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={thumbImg} alt="" className="h-full w-full object-cover" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-1 flex items-center gap-1.5">
-                      <span
-                        className="font-mono text-[10px] font-black"
-                        style={{ color: active ? s.accent : "rgba(255,255,255,0.45)" }}
-                      >
-                        {s.num}
-                      </span>
-                      <span className="truncate text-[11px] font-extrabold text-white">
-                        {(isAr
-                          ? config.heroSlideTexts?.slider3?.[i]?.titleAr
-                          : config.heroSlideTexts?.slider3?.[i]?.titleEn
-                        )?.split("/")[0]?.trim() ||
-                          (isAr ? s.titleAr : s.titleEn).split("/")[0].trim()}
-                      </span>
-                    </div>
-                    <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/15">
-                      <motion.div
-                        key={`${s.id}-${active ? "on" : "off"}`}
-                        initial={{ width: "0%" }}
-                        animate={{ width: active ? "100%" : "0%" }}
-                        transition={{
-                          duration: active && autoPlay && !hovered ? intervalSec : 0.3,
-                          ease: "linear",
-                        }}
-                        className="h-full rounded-full"
-                        style={{ background: s.accent }}
-                      />
-                    </div>
-                  </div>
+                  <span className="font-mono text-[10px] font-black">{s.num}</span>
+                  <span className="hidden sm:inline">
+                    {(isAr
+                      ? config.heroSlideTexts?.slider3?.[i]?.titleAr
+                      : config.heroSlideTexts?.slider3?.[i]?.titleEn
+                    )?.split("/")[0]?.trim() ||
+                      (isAr ? s.titleAr : s.titleEn).split("/")[0].trim()}
+                  </span>
                 </button>
               );
             })}
           </div>
 
-          <div className="flex items-center gap-2 self-end sm:self-center">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setLocalPaused((v) => !v)}
               aria-label={autoPlay ? "Pause" : "Play"}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md ring-1 ring-white/18 transition hover:bg-white/20"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/15 transition hover:bg-white/20"
             >
-              {autoPlay ? <Pause size={14} /> : <Play size={14} />}
+              {autoPlay ? <Pause size={13} /> : <Play size={13} />}
             </button>
             <button
               type="button"
               onClick={goPrev}
               aria-label={isAr ? "السابق" : "Previous"}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md ring-1 ring-white/18 transition hover:bg-white hover:text-[#0B1F35]"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/15 transition hover:bg-white hover:text-[#0B1F35]"
             >
-              {isAr ? <ArrowRight size={17} /> : <ArrowLeft size={17} />}
+              {isAr ? <ArrowRight size={16} /> : <ArrowLeft size={16} />}
             </button>
             <button
               type="button"
               onClick={goNext}
               aria-label={isAr ? "التالي" : "Next"}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#0B1F35] transition hover:brightness-95"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0B1F35] transition hover:brightness-95"
             >
-              {isAr ? <ArrowLeft size={17} /> : <ArrowRight size={17} />}
+              {isAr ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}
             </button>
           </div>
         </div>

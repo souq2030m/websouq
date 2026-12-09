@@ -4994,10 +4994,10 @@ html[data-has-page-bg-image="true"] .souq-section:not(.hero-modern) {
    LIVE SHADOW COLOR/TOGGLE & LIVE BORDER RADIUS CONTROLS
    ============================================================ */
 
-/* Keep real layout geometry locked so scrolling never skips sections or jumps to footer */
-.souq-section {
-  content-visibility: visible !important;
-  contain-intrinsic-size: auto !important;
+/* Fast scroll performance: skip painting off-screen below-the-fold sections */
+.souq-section:not(#hero) {
+  content-visibility: auto !important;
+  contain-intrinsic-size: 1px 760px !important;
 }
 
 /* Remove dark blurred edge mask on horizontal swipe tracks (fixes card shadow overlap!) */

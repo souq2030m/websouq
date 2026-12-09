@@ -1816,6 +1816,12 @@ function ParallaxChapterSlide({
     rawMy.set(0);
   }
 
+  const { config: heroCfg } = useStoreCustomizer();
+  const showPrimaryBtn = heroCfg.heroShowPrimaryBtn ?? true;
+  const primaryBtnHref = heroCfg.heroPrimaryBtnUrl?.trim() || installHref;
+  const showSecondaryBtn = heroCfg.heroShowSecondaryBtn ?? true;
+  const secondaryBtnHref = heroCfg.heroSecondaryBtnUrl?.trim() || `/${locale}/themes`;
+
   const imageSrc = overrideImage || chapter.image;
   const tagline = overrideTitle || (isAr ? chapter.taglineAr : chapter.taglineEn);
   const body = overrideSubtitle || (isAr ? chapter.bodyAr : chapter.bodyEn);
@@ -1982,29 +1988,37 @@ function ParallaxChapterSlide({
           {body}
         </p>
 
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-          <a
-            href={installHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-7 py-3.5 text-xs font-black uppercase tracking-[0.14em] shadow-2xl transition duration-200 hover:-translate-y-0.5 hover:brightness-105 sm:text-sm"
-            style={{
-              background: chapter.ctaBg,
-              color: chapter.ctaText,
-            }}
-          >
-            <span>{ctaLabel}</span>
-            <ArrowUpRight size={16} />
-          </a>
+        {showPrimaryBtn || showSecondaryBtn ? (
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            {showPrimaryBtn ? (
+              <a
+                href={primaryBtnHref}
+                target={primaryBtnHref.startsWith("http") ? "_blank" : undefined}
+                rel={primaryBtnHref.startsWith("http") ? "noopener noreferrer" : undefined}
+                className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-7 py-3.5 text-xs font-black uppercase tracking-[0.14em] shadow-2xl transition duration-200 hover:-translate-y-0.5 hover:brightness-105 sm:text-sm"
+                style={{
+                  background: chapter.ctaBg,
+                  color: chapter.ctaText,
+                }}
+              >
+                <span>{ctaLabel}</span>
+                <ArrowUpRight size={16} />
+              </a>
+            ) : null}
 
-          <a
-            href={`/${locale}/themes`}
-            className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-white/12 px-5 py-3.5 text-xs font-extrabold tracking-wide text-white backdrop-blur-md transition hover:bg-white/22 sm:text-sm"
-            style={{ color: "#FFFFFF" }}
-          >
-            <span>{isAr ? "استعرض المتاجر الحية" : "Explore Live Stores"}</span>
-          </a>
-        </div>
+            {showSecondaryBtn ? (
+              <a
+                href={secondaryBtnHref}
+                target={secondaryBtnHref.startsWith("http") ? "_blank" : undefined}
+                rel={secondaryBtnHref.startsWith("http") ? "noopener noreferrer" : undefined}
+                className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-white/12 px-5 py-3.5 text-xs font-extrabold tracking-wide text-white backdrop-blur-md transition hover:bg-white/22 sm:text-sm"
+                style={{ color: "#FFFFFF" }}
+              >
+                <span>{isAr ? "استعرض المتاجر الحية" : "Explore Live Stores"}</span>
+              </a>
+            ) : null}
+          </div>
+        ) : null}
 
         {index < PARALLAX_CHAPTERS.length - 1 ? (
           <button

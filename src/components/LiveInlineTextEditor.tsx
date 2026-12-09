@@ -355,17 +355,23 @@ export function LiveInlineTextEditor({ locale }: { locale: Locale }) {
   }, [locale, pathname]);
 
   useEffect(() => {
-    applyOverridesToDom();
-    const t1 = window.setTimeout(applyOverridesToDom, 180);
-    const t2 = window.setTimeout(applyOverridesToDom, 650);
+    const hasAnyOverride =
+      Object.keys(overrides).length > 0 ||
+      Object.keys(fontOverrides).length > 0 ||
+      Object.keys(offsetYOverrides).length > 0;
+    if (!hasAnyOverride) return;
 
-    let rafId: number | null = null;
+    applyOverridesToDom();
+    const t1 = window.setTimeout(applyOverridesToDom, 220);
+    const t2 = window.setTimeout(applyOverridesToDom, 800);
+
+    let debounceId: number | null = null;
     const observer = new MutationObserver(() => {
       if (applyingRef.current) return;
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
-      rafId = window.requestAnimationFrame(() => {
+      if (debounceId !== null) window.clearTimeout(debounceId);
+      debounceId = window.setTimeout(() => {
         applyOverridesToDom();
-      });
+      }, 260);
     });
 
     observer.observe(document.body, {
@@ -376,7 +382,7 @@ export function LiveInlineTextEditor({ locale }: { locale: Locale }) {
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      if (debounceId !== null) window.clearTimeout(debounceId);
       observer.disconnect();
     };
   }, [applyOverridesToDom, overrides, fontOverrides, offsetYOverrides, pathname]);
