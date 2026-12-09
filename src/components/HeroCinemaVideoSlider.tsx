@@ -5,14 +5,11 @@ import { ArrowUpRight, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Locale } from "@/i18n/config";
 import { easeOutExpo } from "@/lib/motion";
-import {
-  DEFAULT_HERO_SLIDES,
-  DEFAULT_HERO_VIDEO_URL,
-  useStoreCustomizer,
-} from "@/lib/storeCustomizer";
+import { DEFAULT_HERO_VIDEO_URL, useStoreCustomizer } from "@/lib/storeCustomizer";
 
 type ResolvedVideoSource =
   | { kind: "youtube"; embedUrl: string }
+  | { kind: "drive-iframe"; embedUrl: string }
   | { kind: "direct"; src: string };
 
 function resolveHeroVideoSource(rawUrl: string): ResolvedVideoSource {
@@ -37,8 +34,8 @@ function resolveHeroVideoSource(rawUrl: string): ResolvedVideoSource {
     url.match(/drive\.google\.com\/uc\?.*id=([a-zA-Z0-9_-]+)/);
   if (gdMatch?.[1]) {
     return {
-      kind: "direct",
-      src: `https://drive.google.com/uc?export=download&id=${gdMatch[1]}`,
+      kind: "drive-iframe",
+      embedUrl: `https://drive.google.com/file/d/${gdMatch[1]}/preview`,
     };
   }
 
@@ -87,9 +84,6 @@ export function HeroCinemaVideoSlider({
       ? "عمولة مبيعات 0% · مدى وأبل باي وتمارا جاهزة من أول يوم."
       : "0% Sales Commission · Mada, Apple Pay & Tamara ready day one.");
 
-  const desktopImg = config.heroSlides?.slider2?.[0] || DEFAULT_HERO_SLIDES.slider2[0];
-  const mobileImg = config.heroSlidesMobile?.slider2?.[0] || "";
-
   const showPrimary = config.heroShowPrimaryBtn ?? true;
   const primaryHref = config.heroPrimaryBtnUrl?.trim() || installHref;
   const showSecondary = config.heroShowSecondaryBtn ?? true;
@@ -100,27 +94,16 @@ export function HeroCinemaVideoSlider({
       id="hero"
       className="relative flex min-h-[100svh] w-full flex-col justify-center overflow-hidden bg-[#061220] px-5 pt-28 pb-16 text-white sm:px-8"
     >
-      {/* FULL-BLEED CINEMATIC VIDEO BACKDROP (Local MP4 / YouTube / Google Drive + Mobile Poster) */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-        <picture className="block h-full w-full">
-          {mobileImg ? <source media="(max-width: 767px)" srcSet={mobileImg} /> : null}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={desktopImg}
-            alt=""
-            className="h-full w-full object-cover object-center opacity-50"
-          />
-        </picture>
-
-        {resolved.kind === "youtube" ? (
-          <div
-            className={`absolute inset-0 overflow-hidden ${mobileImg ? "hidden md:block" : ""}`}
-          >
+      {/* PURE FULL-BLEED CINEMATIC VIDEO ONLY (Local MP4/WebM, YouTube, or Google Drive — NO static image!) */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#061220]">
+        {resolved.kind === "youtube" || resolved.kind === "drive-iframe" ? (
+          <div className="absolute inset-0 overflow-hidden">
             <iframe
+              key={resolved.embedUrl}
               src={resolved.embedUrl}
               title="Hero Cinema Video"
               allow="autoplay; encrypted-media; picture-in-picture"
-              className="pointer-events-none absolute left-1/2 top-1/2 h-[135%] w-[135%] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2 border-0 object-cover opacity-85"
+              className="pointer-events-none absolute left-1/2 top-1/2 h-[135%] w-[135%] min-h-full min-w-full -translate-x-1/2 -translate-y-1/2 border-0 object-cover"
             />
           </div>
         ) : (
@@ -128,15 +111,12 @@ export function HeroCinemaVideoSlider({
             ref={videoRef}
             key={resolved.src}
             src={resolved.src}
-            poster={desktopImg}
             autoPlay
             loop
             muted={muted}
             playsInline
-            preload="metadata"
-            className={`absolute inset-0 h-full w-full object-cover object-center opacity-80 ${
-              mobileImg ? "hidden md:block" : ""
-            }`}
+            preload="auto"
+            className="absolute inset-0 h-full w-full object-cover object-center"
           />
         )}
 
@@ -145,7 +125,7 @@ export function HeroCinemaVideoSlider({
           className="sp-hero-scrim absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, rgba(6,18,32,0.58) 0%, rgba(6,18,32,0.28) 45%, rgba(6,18,32,0.82) 100%)",
+              "linear-gradient(180deg, rgba(6,18,32,0.55) 0%, rgba(6,18,32,0.22) 45%, rgba(6,18,32,0.78) 100%)",
           }}
         />
       </div>
@@ -167,7 +147,7 @@ export function HeroCinemaVideoSlider({
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, ease: easeOutExpo }}
+          transition={{ duration: 0.6, ease: easeOutExpo }}
           className="flex flex-col items-center"
         >
           <h1

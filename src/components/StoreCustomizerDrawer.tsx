@@ -1607,6 +1607,47 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                               label={isAr ? "استخدام فيديو خلفية في الشريحة 01" : "Use Pure Video on Slide 01"}
                               hint={isAr ? "بدلاً من الصورة بدون تداخل" : "Replaces Slide 01 photo cleanly"}
                             />
+                            {/* Always-mounted Local Video Upload Input (works for Slider 01 & Slider 02!) */}
+                            <input
+                              ref={heroVideoFileRef}
+                              type="file"
+                              accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file) return;
+                                notify(
+                                  isAr ? "جاري رفع الفيديو..." : "Uploading video...",
+                                  "info",
+                                );
+                                try {
+                                  const fd = new FormData();
+                                  fd.append("file", file);
+                                  const res = await fetch("/api/upload-video", {
+                                    method: "POST",
+                                    headers: { "X-Requested-With": "XMLHttpRequest" },
+                                    credentials: "include",
+                                    body: fd,
+                                  });
+                                  const data = await res.json();
+                                  if (res.ok && data?.ok && typeof data.url === "string") {
+                                    updateGlobalStyle({ heroVideoUrl: data.url });
+                                    notify(
+                                      isAr ? "تم رفع الفيديو وتطبيقه مباشرة" : "Video uploaded & applied live!",
+                                      "success",
+                                    );
+                                  } else {
+                                    notify(
+                                      data?.error || (isAr ? "فشل رفع الفيديو" : "Video upload failed"),
+                                      "alert",
+                                    );
+                                  }
+                                } catch {
+                                  notify(isAr ? "تعذر رفع الفيديو" : "Video upload error", "alert");
+                                }
+                                e.target.value = "";
+                              }}
+                            />
                             {config.heroVideoEnabled || currentSec.layout === "layout2" ? (
                               <div className="space-y-1.5 rounded-xl bg-[#F4F8FA] p-2.5 ring-1 ring-[#112E4D]/8">
                                 <div className="flex items-center justify-between gap-2">
@@ -1625,42 +1666,6 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                                     <span>{isAr ? "رفع فيديو" : "Upload MP4"}</span>
                                   </button>
                                 </div>
-                                <input
-                                  ref={heroVideoFileRef}
-                                  type="file"
-                                  accept="video/mp4,video/webm"
-                                  className="hidden"
-                                  onChange={async (e) => {
-                                    const file = e.target.files?.[0];
-                                    if (!file) return;
-                                    try {
-                                      const fd = new FormData();
-                                      fd.append("file", file);
-                                      const res = await fetch("/api/upload-video", {
-                                        method: "POST",
-                                        headers: { "X-Requested-With": "XMLHttpRequest" },
-                                        credentials: "include",
-                                        body: fd,
-                                      });
-                                      const data = await res.json();
-                                      if (res.ok && data?.ok && typeof data.url === "string") {
-                                        updateGlobalStyle({ heroVideoUrl: data.url });
-                                        notify(
-                                          isAr ? "تم رفع الفيديو بنجاح" : "Video uploaded live",
-                                          "success",
-                                        );
-                                      } else {
-                                        notify(
-                                          data?.error || (isAr ? "فشل رفع الفيديو" : "Video upload failed"),
-                                          "alert",
-                                        );
-                                      }
-                                    } catch {
-                                      notify(isAr ? "تعذر رفع الفيديو" : "Video upload error", "alert");
-                                    }
-                                    e.target.value = "";
-                                  }}
-                                />
                                 <input
                                   type="text"
                                   value={config.heroVideoUrl}
@@ -1905,10 +1910,108 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                               />
 
                               <div className="space-y-2">
-                                {(
-                                  config.heroSlides?.[heroSlideTab] ??
-                                  DEFAULT_HERO_SLIDES[heroSlideTab]
-                                ).map((imgSrc, slideIdx) => {
+                                {heroSlideTab === "slider2" ? (
+                                  /* DEDICATED 1-SLIDE PURE VIDEO EDITOR (NO IMAGES — ONLY VIDEO UPLOAD + YOUTUBE/DRIVE LINK + HOOK TEXT!) */
+                                  <div className="space-y-2.5 rounded-xl bg-white p-3 ring-1 ring-[#112E4D]/12">
+                                    <div className="flex items-center justify-between gap-2">
+                                      <span className="flex items-center gap-1.5 text-[10.5px] font-black text-[#112E4D]">
+                                        <Film size={13} className="text-[#2E7F8C]" />
+                                        {isAr
+                                          ? "فيديو الهيرو (شريحة واحدة · محلي / YouTube / Drive)"
+                                          : "Single Video Hero (Local MP4 / YouTube / Drive)"}
+                                      </span>
+                                      <button
+                                        type="button"
+                                        onClick={() => heroVideoFileRef.current?.click()}
+                                        className="inline-flex items-center gap-1 rounded-md bg-[#112E4D] px-2.5 py-1 text-[10px] font-extrabold text-white transition hover:bg-[#1E4466]"
+                                      >
+                                        <Upload size={11} />
+                                        <span>{isAr ? "رفع فيديو MP4" : "Upload Video"}</span>
+                                      </button>
+                                    </div>
+
+                                    <div>
+                                      <span className="mb-1 block text-[9.5px] font-extrabold text-[#5A758D]">
+                                        {isAr
+                                          ? "رابط الفيديو (YouTube أو Google Drive أو MP4)"
+                                          : "Video Link (YouTube, Google Drive, or Direct MP4)"}
+                                      </span>
+                                      <input
+                                        type="text"
+                                        value={config.heroVideoUrl}
+                                        onChange={(e) =>
+                                          updateGlobalStyle({ heroVideoUrl: e.target.value })
+                                        }
+                                        placeholder="https://youtube.com/watch?v=... or Google Drive or /videos/souq-hero-cinema.mp4"
+                                        dir="ltr"
+                                        className="w-full rounded-lg bg-[#F4F8FA] px-2.5 py-1.5 text-[10.5px] font-semibold text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10 focus:ring-[#2E7F8C]"
+                                      />
+                                    </div>
+
+                                    <div className="space-y-1.5 border-t border-[#112E4D]/8 pt-2">
+                                      <div>
+                                        <span className="mb-0.5 block text-[9.5px] font-extrabold text-[#5A758D]">
+                                          {isAr ? "العنوان الكبير (Big Title)" : "Hero Hook Big Title"}
+                                        </span>
+                                        <input
+                                          type="text"
+                                          value={
+                                            isAr
+                                              ? (config.heroSlideTexts?.slider2?.[0]?.titleAr ?? "")
+                                              : (config.heroSlideTexts?.slider2?.[0]?.titleEn ?? "")
+                                          }
+                                          onChange={(e) =>
+                                            updateHeroSlideText(
+                                              "slider2",
+                                              0,
+                                              isAr
+                                                ? { titleAr: e.target.value }
+                                                : { titleEn: e.target.value },
+                                            )
+                                          }
+                                          placeholder={
+                                            isAr
+                                              ? "أطلق متجرك / بدون برمجة."
+                                              : "Launch Your Store / Zero Code."
+                                          }
+                                          className="w-full rounded-md bg-[#F4F8FA] px-2.5 py-1.5 text-[11px] font-extrabold text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10 focus:ring-[#2E7F8C]"
+                                        />
+                                      </div>
+                                      <div>
+                                        <span className="mb-0.5 block text-[9.5px] font-bold text-[#5A758D]">
+                                          {isAr ? "النص الفرعي المختصر" : "Short Hook Subtitle"}
+                                        </span>
+                                        <input
+                                          type="text"
+                                          value={
+                                            isAr
+                                              ? (config.heroSlideTexts?.slider2?.[0]?.subtitleAr ?? "")
+                                              : (config.heroSlideTexts?.slider2?.[0]?.subtitleEn ?? "")
+                                          }
+                                          onChange={(e) =>
+                                            updateHeroSlideText(
+                                              "slider2",
+                                              0,
+                                              isAr
+                                                ? { subtitleAr: e.target.value }
+                                                : { subtitleEn: e.target.value },
+                                            )
+                                          }
+                                          placeholder={
+                                            isAr
+                                              ? "عمولة مبيعات 0% · مدى وأبل باي وتمارا جاهزة."
+                                              : "0% Sales Commission · Mada, Apple Pay & Tamara ready."
+                                          }
+                                          className="w-full rounded-md bg-[#F4F8FA] px-2.5 py-1.5 text-[10.5px] font-medium text-[#112E4D] outline-none ring-1 ring-[#112E4D]/8 focus:ring-[#2E7F8C]"
+                                        />
+                                      </div>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  (
+                                    config.heroSlides?.[heroSlideTab] ??
+                                    DEFAULT_HERO_SLIDES[heroSlideTab]
+                                  ).map((imgSrc, slideIdx) => {
                                   const slideText =
                                     config.heroSlideTexts?.[heroSlideTab]?.[slideIdx] ??
                                     DEFAULT_HERO_SLIDE_TEXTS[heroSlideTab]?.[slideIdx] ??
@@ -2127,7 +2230,8 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                                       </div>
                                     </div>
                                   );
-                                })}
+                                })
+                                )}
                               </div>
                             </div>
                           </div>

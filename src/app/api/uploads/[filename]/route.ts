@@ -15,7 +15,9 @@ const EXT_TO_MIME: Record<string, string> = {
   ".gif": "image/gif",
   ".avif": "image/avif",
   ".mp4": "video/mp4",
+  ".m4v": "video/mp4",
   ".webm": "video/webm",
+  ".mov": "video/quicktime",
 };
 
 export async function GET(

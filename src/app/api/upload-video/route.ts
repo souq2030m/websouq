@@ -15,7 +15,11 @@ const MAX_BYTES = 25 * 1024 * 1024; // 25 MB
 const MIME_TO_EXT: Record<string, string> = {
   "video/mp4": ".mp4",
   "video/webm": ".webm",
+  "video/quicktime": ".mov",
+  "video/x-m4v": ".m4v",
 };
+
+const ALLOWED_EXTS = new Set([".mp4", ".webm", ".mov", ".m4v"]);
 
 const NO_STORE_HEADERS = {
   "Cache-Control": "no-store, no-cache, must-revalidate",
@@ -49,10 +53,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const ext = MIME_TO_EXT[file.type];
+    const nameExt = path.extname(file.name || "").toLowerCase();
+    const ext = MIME_TO_EXT[file.type] || (ALLOWED_EXTS.has(nameExt) ? nameExt : "");
     if (!ext) {
       return NextResponse.json(
-        { ok: false, error: "Unsupported video format (MP4 or WebM only)." },
+        { ok: false, error: "Unsupported video format (MP4, WebM, MOV only)." },
         { status: 400, headers: NO_STORE_HEADERS },
       );
     }
