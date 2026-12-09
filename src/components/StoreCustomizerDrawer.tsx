@@ -35,6 +35,7 @@ import {
   Smartphone,
   Sparkles,
   Tablet,
+  ChevronDown,
   Trash2,
   Type,
   Upload,
@@ -176,16 +177,35 @@ function CardBlock({
   badge,
   action,
   children,
+  collapsible = false,
+  expanded = true,
+  onToggle,
 }: {
   title: string;
   badge?: string;
   action?: React.ReactNode;
   children: React.ReactNode;
+  collapsible?: boolean;
+  expanded?: boolean;
+  onToggle?: () => void;
 }) {
   return (
     <div className="space-y-3 rounded-2xl bg-white p-3.5 shadow-[0_6px_22px_-12px_rgba(17,46,77,0.16)] ring-1 ring-[#112E4D]/[0.06]">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <button
+          type="button"
+          disabled={!collapsible}
+          onClick={collapsible ? onToggle : undefined}
+          className={`flex min-w-0 items-center gap-2 text-start ${
+            collapsible ? "cursor-pointer rounded-lg hover:opacity-90" : ""
+          }`}
+        >
+          {collapsible ? (
+            <ChevronDown
+              size={14}
+              className={`shrink-0 text-[#2E7F8C] transition-transform ${expanded ? "rotate-0" : "-rotate-90"}`}
+            />
+          ) : null}
           <span className="text-[11px] font-black uppercase tracking-[0.08em] text-[#112E4D]">
             {title}
           </span>
@@ -194,10 +214,10 @@ function CardBlock({
               {badge}
             </span>
           ) : null}
-        </div>
+        </button>
         {action}
       </div>
-      {children}
+      {expanded ? children : null}
     </div>
   );
 }
@@ -273,6 +293,8 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
     resetSection,
     resetAll,
     importConfig,
+    serverPersistStatus,
+    flushServerPersist,
   } = useStoreCustomizer();
 
   const router = useRouter();
@@ -305,6 +327,9 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
   const [newMatrixRowText, setNewMatrixRowText] = useState("");
   const [confirmAction, setConfirmAction] = useState<null | "reset" | "signout">(null);
   const [heroSlideTab, setHeroSlideTab] = useState<keyof HeroSlidesConfig>("slider1");
+  const [sectionStyleExpanded, setSectionStyleExpanded] = useState(true);
+  const [sectionListExpanded, setSectionListExpanded] = useState(true);
+  const [expandedStyleSections, setExpandedStyleSections] = useState<Partial<Record<SectionId, boolean>>>({});
 
   const importFileRef = useRef<HTMLInputElement>(null);
   const logoFileRef = useRef<HTMLInputElement>(null);
@@ -333,6 +358,15 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
 
   const currentSec = config.sections[selectedSection];
   const currentMeta = SECTION_META.find((m) => m.id === selectedSection) ?? SECTION_META[0];
+
+  useEffect(() => {
+    setSectionStyleExpanded(true);
+    setExpandedStyleSections((prev) => ({ ...prev, [selectedSection]: true }));
+  }, [selectedSection]);
+
+  function toggleSectionStyleRow(id: SectionId) {
+    setExpandedStyleSections((prev) => ({ ...prev, [id]: !prev[id] }));
+  }
 
   async function handleUploadDataUrl(
     e: ChangeEvent<HTMLInputElement>,
@@ -1447,8 +1481,8 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                           </button>
                         </div>
 
-                        {/* Arrange Up / Down / Duplicate / Copy & Paste Style */}
-                        <div className="grid grid-cols-5 gap-1.5">
+                        {/* Arrange Up / Down / Dup / Copy / Paste / Style / Remove */}
+                        <div className="grid grid-cols-7 gap-1">
                           <button
                             type="button"
                             disabled={selectedSection === "footer"}
@@ -1456,7 +1490,7 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                               moveSectionUp(selectedSection);
                               notify(isAr ? "تم رفع القسم للأعلى" : "Section moved up", "success");
                             }}
-                            className="flex flex-col items-center gap-0.5 rounded-xl bg-[#F4F8FA] py-2 text-[9.5px] font-bold text-[#112E4D] transition hover:bg-[#E7F2F5] disabled:opacity-35"
+                            className="flex flex-col items-center gap-0.5 rounded-xl bg-[#F4F8FA] py-2 text-[9px] font-bold text-[#112E4D] transition hover:bg-[#E7F2F5] disabled:opacity-35"
                           >
                             <ArrowUp size={13} />
                             <span>{isAr ? "أعلى" : "Up"}</span>
@@ -1468,7 +1502,7 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                               moveSectionDown(selectedSection);
                               notify(isAr ? "تم إنزال القسم للأسفل" : "Section moved down", "success");
                             }}
-                            className="flex flex-col items-center gap-0.5 rounded-xl bg-[#F4F8FA] py-2 text-[9.5px] font-bold text-[#112E4D] transition hover:bg-[#E7F2F5] disabled:opacity-35"
+                            className="flex flex-col items-center gap-0.5 rounded-xl bg-[#F4F8FA] py-2 text-[9px] font-bold text-[#112E4D] transition hover:bg-[#E7F2F5] disabled:opacity-35"
                           >
                             <ArrowDown size={13} />
                             <span>{isAr ? "أسفل" : "Down"}</span>
@@ -1480,7 +1514,7 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                               duplicateSectionBlock(selectedSection);
                               notify(isAr ? "تم تكرار القسم" : "Section duplicated", "success");
                             }}
-                            className="flex flex-col items-center gap-0.5 rounded-xl bg-[#F4F8FA] py-2 text-[9.5px] font-bold text-[#112E4D] transition hover:bg-[#E7F2F5] disabled:opacity-35"
+                            className="flex flex-col items-center gap-0.5 rounded-xl bg-[#F4F8FA] py-2 text-[9px] font-bold text-[#112E4D] transition hover:bg-[#E7F2F5] disabled:opacity-35"
                           >
                             <Layers size={13} />
                             <span>{isAr ? "تكرار" : "Dup"}</span>
@@ -1491,7 +1525,7 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                               copySectionStyle(selectedSection);
                               notify(isAr ? "تم نسخ تنسيق القسم" : "Section style copied", "info");
                             }}
-                            className="flex flex-col items-center gap-0.5 rounded-xl bg-[#F4F8FA] py-2 text-[9.5px] font-bold text-[#112E4D] transition hover:bg-[#E7F2F5]"
+                            className="flex flex-col items-center gap-0.5 rounded-xl bg-[#F4F8FA] py-2 text-[9px] font-bold text-[#112E4D] transition hover:bg-[#E7F2F5]"
                           >
                             <Copy size={13} />
                             <span>{isAr ? "نسخ" : "Copy"}</span>
@@ -1503,11 +1537,264 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                               pasteSectionStyle(selectedSection);
                               notify(isAr ? "تم لصق التنسيق على القسم" : "Style pasted to section", "success");
                             }}
-                            className="flex flex-col items-center gap-0.5 rounded-xl bg-[#F4F8FA] py-2 text-[9.5px] font-bold text-[#112E4D] transition hover:bg-[#E7F2F5] disabled:opacity-35"
+                            className="flex flex-col items-center gap-0.5 rounded-xl bg-[#F4F8FA] py-2 text-[9px] font-bold text-[#112E4D] transition hover:bg-[#E7F2F5] disabled:opacity-35"
                           >
                             <ClipboardPaste size={13} />
                             <span>{isAr ? "لصق" : "Paste"}</span>
                           </button>
+                          <button
+                            type="button"
+                            onClick={() => setSectionStyleExpanded((v) => !v)}
+                            className={`flex flex-col items-center gap-0.5 rounded-xl py-2 text-[9px] font-bold transition ${
+                              sectionStyleExpanded
+                                ? "bg-[#112E4D] text-white"
+                                : "bg-[#F4F8FA] text-[#112E4D] hover:bg-[#E7F2F5]"
+                            }`}
+                            title={isAr ? "توسيع تنسيق القسم" : "Expand section style"}
+                          >
+                            <SlidersHorizontal size={13} />
+                            <span>{isAr ? "تنسيق" : "Style"}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              resetSection(selectedSection);
+                              notify(
+                                isAr ? "تمت إزالة تنسيق القسم" : "Section style removed / reset",
+                                "info",
+                              );
+                            }}
+                            className="flex flex-col items-center gap-0.5 rounded-xl bg-[#FEE2E2] py-2 text-[9px] font-bold text-[#DC2626] transition hover:bg-[#FECACA]"
+                            title={isAr ? "إزالة / استعادة" : "Remove / Reset style"}
+                          >
+                            <Trash2 size={13} />
+                            <span>{isAr ? "حذف" : "Remove"}</span>
+                          </button>
+                        </div>
+                      </CardBlock>
+
+                      <CardBlock
+                        title={isAr ? "تنسيق كل الأقسام" : "All Sections Styles"}
+                        badge={`${SECTION_META.length}`}
+                        collapsible
+                        expanded={sectionListExpanded}
+                        onToggle={() => setSectionListExpanded((v) => !v)}
+                      >
+                        <p className="text-[10.5px] font-medium leading-relaxed text-[#5A758D]">
+                          {isAr
+                            ? "افتح أي قسم وعدّل لون الخلفية، الظل، الاستدارة، والنص مباشرة."
+                            : "Expand any section to edit BG color, shadow, radius, and text live."}
+                        </p>
+                        <div className="space-y-1.5">
+                          {SECTION_META.map((m) => {
+                            const sec = config.sections[m.id];
+                            const open = Boolean(expandedStyleSections[m.id]);
+                            return (
+                              <div
+                                key={`style-row-${m.id}`}
+                                className={`overflow-hidden rounded-xl ring-1 transition ${
+                                  selectedSection === m.id
+                                    ? "ring-[#C5A86E]/70"
+                                    : "ring-[#112E4D]/10"
+                                }`}
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedSection(m.id);
+                                    toggleSectionStyleRow(m.id);
+                                  }}
+                                  className="flex w-full items-center gap-2 bg-[#F4F8FA] px-2.5 py-2 text-start"
+                                >
+                                  <ChevronDown
+                                    size={13}
+                                    className={`shrink-0 text-[#2E7F8C] transition-transform ${
+                                      open ? "rotate-0" : "-rotate-90"
+                                    }`}
+                                  />
+                                  <span className="min-w-0 flex-1 truncate text-[11px] font-extrabold text-[#112E4D]">
+                                    {isAr ? m.nameAr : m.nameEn}
+                                  </span>
+                                  <span
+                                    className="h-3.5 w-3.5 shrink-0 rounded-full ring-1 ring-[#112E4D]/20"
+                                    style={{ background: sec.bgColor || "#FFFFFF" }}
+                                  />
+                                  <span
+                                    role="button"
+                                    tabIndex={0}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      updateSection(m.id, { visible: !sec.visible });
+                                    }}
+                                    onKeyDown={(e) => {
+                                      if (e.key === "Enter" || e.key === " ") {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        updateSection(m.id, { visible: !sec.visible });
+                                      }
+                                    }}
+                                    className={`rounded-md p-1 ${
+                                      sec.visible ? "text-[#0E7A4B]" : "text-[#DC2626]"
+                                    }`}
+                                  >
+                                    {sec.visible ? <Eye size={12} /> : <EyeOff size={12} />}
+                                  </span>
+                                </button>
+                                {open ? (
+                                  <div className="space-y-2 bg-white px-2.5 py-2.5">
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                      {QUICK_BG_SWATCHES.slice(0, 6).map((swatch, idx) => (
+                                        <button
+                                          key={`row-bg-${m.id}-${idx}`}
+                                          type="button"
+                                          onClick={() => {
+                                            setSelectedSection(m.id);
+                                            updateSection(m.id, { bgColor: swatch });
+                                          }}
+                                          className={`h-6 w-6 rounded-full ring-1 ring-[#112E4D]/15 ${
+                                            sec.bgColor === swatch
+                                              ? "ring-2 ring-[#C5A86E] ring-offset-1"
+                                              : ""
+                                          }`}
+                                          style={{
+                                            background:
+                                              swatch ||
+                                              "linear-gradient(135deg, #FFFFFF 50%, #7CC8CE 50%)",
+                                          }}
+                                        />
+                                      ))}
+                                      <label className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#F4F8FA] px-2 py-1 text-[10px] font-bold text-[#112E4D]">
+                                        <input
+                                          type="color"
+                                          value={
+                                            sec.bgColor?.startsWith("#") ? sec.bgColor : "#112E4D"
+                                          }
+                                          onChange={(e) => {
+                                            setSelectedSection(m.id);
+                                            updateSection(m.id, { bgColor: e.target.value });
+                                          }}
+                                          className="h-3.5 w-3.5 cursor-pointer border-0 bg-transparent p-0"
+                                        />
+                                        BG
+                                      </label>
+                                      <label className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#F4F8FA] px-2 py-1 text-[10px] font-bold text-[#112E4D]">
+                                        <input
+                                          type="color"
+                                          value={sec.textColor || "#0B1F35"}
+                                          onChange={(e) => {
+                                            setSelectedSection(m.id);
+                                            updateSection(m.id, { textColor: e.target.value });
+                                          }}
+                                          className="h-3.5 w-3.5 cursor-pointer border-0 bg-transparent p-0"
+                                        />
+                                        Text
+                                      </label>
+                                    </div>
+                                    <div className="grid grid-cols-3 gap-1">
+                                      {(["inherit", "off", "custom"] as const).map((mode) => (
+                                        <button
+                                          key={`sh-${m.id}-${mode}`}
+                                          type="button"
+                                          onClick={() => {
+                                            setSelectedSection(m.id);
+                                            updateSection(m.id, { shadowMode: mode });
+                                          }}
+                                          className={`rounded-lg py-1 text-[9.5px] font-extrabold ${
+                                            sec.shadowMode === mode
+                                              ? "bg-[#112E4D] text-white"
+                                              : "bg-[#F4F8FA] text-[#112E4D]"
+                                          }`}
+                                        >
+                                          {mode === "inherit"
+                                            ? "Shadow"
+                                            : mode === "off"
+                                              ? "Off"
+                                              : "Custom"}
+                                        </button>
+                                      ))}
+                                    </div>
+                                    {sec.shadowMode === "custom" ? (
+                                      <label className="flex items-center justify-between rounded-lg bg-[#F4F8FA] px-2 py-1.5 text-[10px] font-bold text-[#112E4D]">
+                                        <span>{isAr ? "لون الظل" : "Shadow Color"}</span>
+                                        <input
+                                          type="color"
+                                          value={sec.shadowColor || "#0B1F35"}
+                                          onChange={(e) => {
+                                            setSelectedSection(m.id);
+                                            updateSection(m.id, { shadowColor: e.target.value });
+                                          }}
+                                          className="h-5 w-6 cursor-pointer border-0 bg-transparent"
+                                        />
+                                      </label>
+                                    ) : null}
+                                    <div className="grid grid-cols-3 gap-1">
+                                      {(["inherit", "off", "custom"] as const).map((mode) => (
+                                        <button
+                                          key={`rd-${m.id}-${mode}`}
+                                          type="button"
+                                          onClick={() => {
+                                            setSelectedSection(m.id);
+                                            updateSection(m.id, { roundedMode: mode });
+                                          }}
+                                          className={`rounded-lg py-1 text-[9.5px] font-extrabold ${
+                                            sec.roundedMode === mode
+                                              ? "bg-[#112E4D] text-white"
+                                              : "bg-[#F4F8FA] text-[#112E4D]"
+                                          }`}
+                                        >
+                                          {mode === "inherit"
+                                            ? "Radius"
+                                            : mode === "off"
+                                              ? "Sharp"
+                                              : "Custom"}
+                                        </button>
+                                      ))}
+                                    </div>
+                                    {sec.roundedMode === "custom" ? (
+                                      <div>
+                                        <div className="mb-1 flex justify-between text-[10px] font-bold text-[#5A758D]">
+                                          <span>{isAr ? "نصف القطر" : "Border Radius"}</span>
+                                          <span className="font-mono">{sec.borderRadiusPx}px</span>
+                                        </div>
+                                        <input
+                                          type="range"
+                                          min={0}
+                                          max={48}
+                                          value={sec.borderRadiusPx}
+                                          onChange={(e) => {
+                                            setSelectedSection(m.id);
+                                            updateSection(m.id, {
+                                              borderRadiusPx: Number(e.target.value),
+                                            });
+                                          }}
+                                          className="h-1.5 w-full accent-[#112E4D]"
+                                        />
+                                      </div>
+                                    ) : null}
+                                    <div className="grid grid-cols-3 gap-1">
+                                      {(["inherit", "off", "on"] as const).map((ov) => (
+                                        <button
+                                          key={`ov-row-${m.id}-${ov}`}
+                                          type="button"
+                                          onClick={() => {
+                                            setSelectedSection(m.id);
+                                            updateSection(m.id, { overlayMode: ov });
+                                          }}
+                                          className={`rounded-lg py-1 text-[9.5px] font-extrabold ${
+                                            sec.overlayMode === ov
+                                              ? "bg-[#112E4D] text-white"
+                                              : "bg-[#F4F8FA] text-[#112E4D]"
+                                          }`}
+                                        >
+                                          {ov === "inherit" ? "Scrim" : ov === "off" ? "Off" : "On"}
+                                        </button>
+                                      ))}
+                                    </div>
+                                  </div>
+                                ) : null}
+                              </div>
+                            );
+                          })}
                         </div>
                       </CardBlock>
 
@@ -2350,9 +2637,17 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                         </div>
                       </CardBlock>
 
-                      {/* Section Background: Solid + Gradient + Image (with Size / Position / Repeat!) */}
+                      {/* Section Background + Colors + Shadow + Radius (expand via Style toggle) */}
                       <CardBlock
-                        title={isAr ? "خلفية القسم (لون / تدرج / صورة)" : "Section Background"}
+                        title={
+                          isAr
+                            ? "تنسيق القسم (خلفية / ظل / استدارة)"
+                            : "Section Style (BG / Shadow / Radius)"
+                        }
+                        badge={isAr ? "مباشر" : "Live"}
+                        collapsible
+                        expanded={sectionStyleExpanded}
+                        onToggle={() => setSectionStyleExpanded((v) => !v)}
                         action={
                           <button
                             type="button"
@@ -2362,6 +2657,11 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                                 bgImage: "",
                                 textColor: "",
                                 accentColor: "",
+                                shadowMode: "inherit",
+                                shadowColor: "#0B1F35",
+                                roundedMode: "inherit",
+                                borderRadiusPx: 24,
+                                overlayMode: "inherit",
                               })
                             }
                             className="text-[10.5px] font-bold text-[#2E7F8C] hover:underline"
@@ -4906,15 +5206,56 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
 
                 {/* STICKY FOOTER BAR */}
                 <div className="flex shrink-0 items-center justify-between gap-2 bg-white px-4 py-2.5 shadow-[0_-4px_18px_-10px_rgba(17,46,77,0.14)]">
-                  <span className="flex items-center gap-1.5 text-[11px] font-bold text-[#0E7A4B]">
-                    <span className="h-2 w-2 rounded-full bg-[#10B981]" />
-                    {isAr ? "محفوظ تلقائياً" : "Auto-saved live"}
+                  <span
+                    className={`flex items-center gap-1.5 text-[11px] font-bold ${
+                      serverPersistStatus === "error"
+                        ? "text-[#B42318]"
+                        : serverPersistStatus === "saving"
+                          ? "text-[#9A6B00]"
+                          : "text-[#0E7A4B]"
+                    }`}
+                  >
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        serverPersistStatus === "error"
+                          ? "bg-[#F04438]"
+                          : serverPersistStatus === "saving"
+                            ? "bg-[#FDB022]"
+                            : "bg-[#10B981]"
+                      }`}
+                    />
+                    {serverPersistStatus === "error"
+                      ? isAr
+                        ? "فشل الحفظ على السيرفر"
+                        : "Server save failed"
+                      : serverPersistStatus === "saving"
+                        ? isAr
+                          ? "جاري الحفظ على السيرفر…"
+                          : "Saving to server…"
+                        : isAr
+                          ? "محفوظ على السيرفر"
+                          : "Saved on server"}
                   </span>
                   <button
                     type="button"
                     onClick={() => {
-                      notify(isAr ? "تم حفظ جميع التعديلات بنجاح" : "All customizations saved", "success");
-                      setDrawerOpen(false);
+                      void (async () => {
+                        const ok = await flushServerPersist();
+                        if (ok) {
+                          notify(
+                            isAr ? "تم حفظ جميع التعديلات بنجاح" : "All customizations saved",
+                            "success",
+                          );
+                          setDrawerOpen(false);
+                        } else {
+                          notify(
+                            isAr
+                              ? "تعذر الحفظ على السيرفر — حاول مرة أخرى"
+                              : "Could not save to server — try again",
+                            "alert",
+                          );
+                        }
+                      })();
                     }}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-[#112E4D] px-4 py-2 text-xs font-black text-white shadow-sm transition hover:bg-[#193F68]"
                   >

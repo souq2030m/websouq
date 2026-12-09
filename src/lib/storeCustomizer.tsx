@@ -1198,6 +1198,8 @@ type CopiedSectionStyle = Pick<
   | "overlayMode"
 >;
 
+export type ServerPersistStatus = "idle" | "saving" | "saved" | "error";
+
 type CustomizerContextValue = {
   config: StoreCustomizerConfig;
   adminMode: boolean;
@@ -1206,6 +1208,8 @@ type CustomizerContextValue = {
   customizerBtnVisible: boolean;
   setCustomizerBtnVisible: (v: boolean) => void;
   logoutSuperAdmin: () => Promise<void>;
+  serverPersistStatus: ServerPersistStatus;
+  flushServerPersist: () => Promise<boolean>;
   toast: ToastNotice | null;
   notify: (message: string, type?: ToastNotice["type"]) => void;
   dismissToast: () => void;
@@ -1805,6 +1809,7 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
   const [adminMode, setAdminModeState] = useState(false);
   const [adminEmail, setAdminEmail] = useState<string | null>(null);
   const [customizerBtnVisible, setCustomizerBtnVisibleState] = useState(true);
+  const [serverPersistStatus, setServerPersistStatus] = useState<ServerPersistStatus>("idle");
   const [toast, setToast] = useState<ToastNotice | null>(null);
   const [popupPreviewOpen, setPopupPreviewOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -1818,11 +1823,56 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
   const [supportChatTab, setSupportChatTab] = useState<"chat" | "inbox" | "faqs">("chat");
   const skipNextServerSaveRef = useRef(true);
   const serverSaveTimerRef = useRef<number | null>(null);
+  const pendingConfigRef = useRef<StoreCustomizerConfig | null>(null);
+  const migrateLocalToServerRef = useRef(false);
+  const lastServerJsonRef = useRef("");
 
   const openSupportChat = useCallback((tab: "chat" | "inbox" | "faqs" = "chat") => {
     setSupportChatTab(tab);
     setSupportChatOpen(true);
   }, []);
+
+  const persistConfigToServer = useCallback(async (next: StoreCustomizerConfig): Promise<boolean> => {
+    const payload = JSON.stringify(next);
+    if (payload === lastServerJsonRef.current) {
+      setServerPersistStatus("saved");
+      return true;
+    }
+    pendingConfigRef.current = next;
+    setServerPersistStatus("saving");
+    try {
+      const res = await fetch("/api/site-config", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Requested-With": "XMLHttpRequest",
+        },
+        credentials: "include",
+        body: JSON.stringify({ config: next }),
+      });
+      if (!res.ok) {
+        setServerPersistStatus("error");
+        return false;
+      }
+      lastServerJsonRef.current = payload;
+      pendingConfigRef.current = null;
+      setServerPersistStatus("saved");
+      return true;
+    } catch {
+      setServerPersistStatus("error");
+      return false;
+    }
+  }, []);
+
+  const flushServerPersist = useCallback(async (): Promise<boolean> => {
+    if (serverSaveTimerRef.current !== null) {
+      window.clearTimeout(serverSaveTimerRef.current);
+      serverSaveTimerRef.current = null;
+    }
+    if (!adminMode) return true;
+    const next = pendingConfigRef.current ?? config;
+    return persistConfigToServer(next);
+  }, [adminMode, config, persistConfigToServer]);
 
   const notify = useCallback((message: string, type: ToastNotice["type"] = "success") => {
     const id = Date.now();
@@ -1869,12 +1919,14 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    const hadLocalRef = { current: false };
 
     // Load local cache first for zero-flicker, then hydrate authoritative live config from server (/api/site-config)
     const timer = window.setTimeout(() => {
       try {
         const saved = window.localStorage.getItem(STORAGE_KEY);
         if (saved) {
+          hadLocalRef.current = true;
           skipNextServerSaveRef.current = true;
           setConfig(mergeStoredConfig(JSON.parse(saved)));
         }
@@ -1894,7 +1946,18 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
         if (!active) return;
         if (data?.ok && data.config && typeof data.config === "object") {
           skipNextServerSaveRef.current = true;
-          setConfig(mergeStoredConfig(data.config));
+          const merged = mergeStoredConfig(data.config);
+          lastServerJsonRef.current = JSON.stringify(merged);
+          setConfig(merged);
+          setServerPersistStatus("saved");
+          try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+          } catch {
+            // ignore quota
+          }
+        } else if (hadLocalRef.current) {
+          // First time server is empty: push local draft once SuperAdmin is signed in
+          migrateLocalToServerRef.current = true;
         }
       })
       .catch(() => {
@@ -1919,8 +1982,19 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
       window.clearTimeout(timer);
+      if (serverSaveTimerRef.current !== null) {
+        window.clearTimeout(serverSaveTimerRef.current);
+        serverSaveTimerRef.current = null;
+      }
     };
   }, []);
+
+  useEffect(() => {
+    if (!hydrated || !adminMode) return;
+    if (!migrateLocalToServerRef.current) return;
+    migrateLocalToServerRef.current = false;
+    void persistConfigToServer(config);
+  }, [hydrated, adminMode, config, persistConfigToServer]);
 
   useEffect(() => {
     const theme = buildThemeFromPalette(config.palette, config.radiusStyle);
@@ -2114,26 +2188,17 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
         if (skipNextServerSaveRef.current) {
           skipNextServerSaveRef.current = false;
         } else {
+          pendingConfigRef.current = config;
           if (serverSaveTimerRef.current !== null) {
             window.clearTimeout(serverSaveTimerRef.current);
           }
           serverSaveTimerRef.current = window.setTimeout(() => {
-            fetch("/api/site-config", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "X-Requested-With": "XMLHttpRequest",
-              },
-              credentials: "include",
-              body: JSON.stringify({ config }),
-            }).catch(() => {
-              // ignore network errors; localStorage still holds the draft
-            });
-          }, 450);
+            void persistConfigToServer(config);
+          }, 300);
         }
       }
     }
-  }, [config, hydrated, adminMode]);
+  }, [config, hydrated, adminMode, persistConfigToServer]);
 
   const openSectionEditor = useCallback((id: SectionId, scrollToSection = false) => {
     setSelectedSection(id);
@@ -3166,6 +3231,8 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
   const resetAll = useCallback(() => {
     setConfig(DEFAULT_CUSTOMIZER_CONFIG);
     setDevice("desktop");
+    lastServerJsonRef.current = "";
+    pendingConfigRef.current = null;
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -3175,9 +3242,13 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       method: "DELETE",
       headers: { "X-Requested-With": "XMLHttpRequest" },
       credentials: "include",
-    }).catch(() => {
-      // ignore
-    });
+    })
+      .then((res) => {
+        setServerPersistStatus(res.ok ? "saved" : "error");
+      })
+      .catch(() => {
+        setServerPersistStatus("error");
+      });
   }, []);
 
   const importConfig = useCallback((raw: Partial<StoreCustomizerConfig>) => {
@@ -3193,6 +3264,8 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       customizerBtnVisible,
       setCustomizerBtnVisible,
       logoutSuperAdmin,
+      serverPersistStatus,
+      flushServerPersist,
       toast,
       notify,
       dismissToast,
@@ -3295,6 +3368,8 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       customizerBtnVisible,
       setCustomizerBtnVisible,
       logoutSuperAdmin,
+      serverPersistStatus,
+      flushServerPersist,
       toast,
       notify,
       dismissToast,

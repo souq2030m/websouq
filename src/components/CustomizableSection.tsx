@@ -61,11 +61,14 @@ export function CustomizableSection({
     selectedSection,
     setSelectedSection,
     setActiveTab,
+    setDrawerOpen,
     moveSectionUp,
     moveSectionDown,
     duplicateSectionBlock,
     removeDuplicateBlock,
     removeSectionItem,
+    resetSection,
+    updateSection,
   } = useStoreCustomizer();
   const meta = SECTION_META.find((m) => m.id === sectionId);
   const isAr = locale === "ar";
@@ -274,6 +277,21 @@ export function CustomizableSection({
             </>
           ) : null}
 
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedSection(sectionId);
+              setActiveTab("sections");
+              setDrawerOpen(true);
+            }}
+            className="rounded p-0.5 text-[color:var(--souq-gold-soft)] transition hover:bg-white/15"
+            title={isAr ? "تنسيق القسم" : "Section style"}
+            aria-label={isAr ? "تنسيق" : "Style"}
+          >
+            <SlidersHorizontal size={12} />
+          </button>
+
           {isDuplicate && blockKey ? (
             <button
               type="button"
@@ -286,9 +304,34 @@ export function CustomizableSection({
             >
               <Trash2 size={12} />
             </button>
-          ) : null}
+          ) : (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                resetSection(sectionId);
+              }}
+              className="rounded p-0.5 text-rose-300 transition hover:bg-rose-500/30"
+              title={isAr ? "إعادة ضبط التنسيق" : "Reset section style"}
+            >
+              <Trash2 size={12} />
+            </button>
+          )}
 
           <span className="h-3 w-px bg-white/25" aria-hidden />
+          <label
+            className="inline-flex cursor-pointer items-center gap-1 rounded px-1 py-0.5 text-[10px] font-bold text-white/90 transition hover:bg-white/15"
+            title={isAr ? "لون خلفية القسم" : "Section BG color"}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <input
+              type="color"
+              value={section.bgColor?.startsWith("#") ? section.bgColor : "#112E4D"}
+              onChange={(e) => updateSection(sectionId, { bgColor: e.target.value })}
+              className="h-3.5 w-3.5 cursor-pointer border-0 bg-transparent p-0"
+            />
+            <span>BG</span>
+          </label>
           <button
             type="button"
             onClick={(e) => {
