@@ -1605,7 +1605,7 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                               label={isAr ? "استخدام فيديو خلفية في الشريحة 01" : "Use Pure Video on Slide 01"}
                               hint={isAr ? "بدلاً من الصورة بدون تداخل" : "Replaces Slide 01 photo cleanly"}
                             />
-                            {config.heroVideoEnabled ? (
+                            {config.heroVideoEnabled || currentSec.layout === "layout2" ? (
                               <div className="flex items-center gap-2 rounded-xl bg-[#F4F8FA] px-2.5 py-2">
                                 <Film size={14} className="shrink-0 text-[#5A758D]" />
                                 <input
@@ -1732,9 +1732,9 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                               <div className="grid grid-cols-3 gap-1">
                                 {(
                                   [
-                                    { id: "slider1", ar: "سلايدر 1 (4 شرائح)", en: "Slider 1 (4)" },
-                                    { id: "slider2", ar: "سلايدر 2 (3 شرائح)", en: "Slider 2 (3)" },
-                                    { id: "slider3", ar: "سلايدر 3 (3 شرائح)", en: "Slider 3 (3)" },
+                                    { id: "slider1", ar: "سلايدر 1 (بارالاكس)", en: "Slider 1 (4)" },
+                                    { id: "slider2", ar: "سلايدر 2 (فيديو)", en: "Slider 2 · Video" },
+                                    { id: "slider3", ar: "سلايدر 3 (أشكال)", en: "Slider 3 · Shapes" },
                                   ] as const
                                 ).map((st) => (
                                   <button

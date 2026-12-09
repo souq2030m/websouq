@@ -25,6 +25,8 @@ import { onboardingUrl } from "@/lib/env";
 import { easeOutExpo } from "@/lib/motion";
 import { useSectionConfig, useStoreCustomizer } from "@/lib/storeCustomizer";
 import { CustomizableSection } from "./CustomizableSection";
+import { HeroCinemaVideoSlider } from "./HeroCinemaVideoSlider";
+import { HeroModernShapesSlider } from "./HeroModernShapesSlider";
 
 /* ==========================================================================
    DATA: SLIDER 01 (4-CHAPTER VERTICAL SCROLL PARALLAX)
@@ -2052,26 +2054,25 @@ export function Hero({ locale }: { locale: Locale }) {
     el?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  // SLIDER 02: Minimal Typography Website Slider
+  // SLIDER 02: Fullscreen Cinema Video Hero (with Transparent Top Navbar)
   if (section.layout === "layout2") {
     return (
       <CustomizableSection sectionId="hero" locale={locale}>
-        <MinimalTypographyHero
+        <HeroCinemaVideoSlider
           locale={locale}
           installHref={installHref}
           overrideTitle={section.customTitle || undefined}
           overrideSubtitle={section.customSubtitle || undefined}
-          overrideImage={section.image || undefined}
         />
       </CustomizableSection>
     );
   }
 
-  // SLIDER 03: Animated Charts & Graphs Presentation Slider
+  // SLIDER 03: Modern Geometric Shapes & 3 Full-Bleed BG Images Slider
   if (section.layout === "layout3") {
     return (
       <CustomizableSection sectionId="hero" locale={locale}>
-        <ChartsGraphsHero
+        <HeroModernShapesSlider
           locale={locale}
           installHref={installHref}
           overrideTitle={section.customTitle || undefined}

@@ -536,9 +536,13 @@ export const DEFAULT_HERO_SLIDES: HeroSlidesConfig = {
   slider2: [
     "/images/souq-parallax-launch.jpg",
     "/images/souq-parallax-aistudio.jpg",
+    "/images/souq-parallax-scale.jpg",
+  ],
+  slider3: [
+    "/images/souq-parallax-launch.jpg",
+    "/images/souq-parallax-aistudio.jpg",
     "/images/souq-parallax-growth.jpg",
   ],
-  slider3: ["", "", ""],
 };
 
 export type SectionImageSlotMeta = {
@@ -713,8 +717,8 @@ export const SECTION_META: SectionMeta[] = [
     supportsImage: true,
     layouts: {
       layout1: { ar: "سلايدر ١ · بارالاكس رباعي", en: "Slider 01 · 4-Parallax" },
-      layout2: { ar: "سلايدر ٢ · تيبوغرافيا عصري", en: "Slider 02 · Minimal Type" },
-      layout3: { ar: "سلايدر ٣ · الرسوم والبيانات", en: "Slider 03 · Charts & Graphs" },
+      layout2: { ar: "سلايدر ٢ · فيديو سينمائي", en: "Slider 02 · Cinema Video" },
+      layout3: { ar: "سلايدر ٣ · أشكال عصرية", en: "Slider 03 · Modern Shapes" },
     },
   },
   {
@@ -1502,7 +1506,7 @@ function mergeStoredConfig(raw: unknown): StoreCustomizerConfig {
       }),
       slider3: DEFAULT_HERO_SLIDES.slider3.map((def, i) => {
         const val = parsed.heroSlides?.slider3?.[i];
-        return typeof val === "string" ? sanitizeMediaUrl(val) : def;
+        return typeof val === "string" && sanitizeMediaUrl(val) ? sanitizeMediaUrl(val) : def;
       }),
     },
     heroSlidesMobile: {
@@ -1858,6 +1862,8 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
     root.dataset.globalAlign = config.globalAlign;
     root.dataset.buttonShape = config.buttonShape;
     root.dataset.animations = config.animationsEnabled ? "on" : "off";
+    root.dataset.heroTransparentNav =
+      config.sections.hero?.layout === "layout2" ? "true" : "false";
 
     // Live Typography Scale (Desktop + Dedicated Mobile Scales)
     root.style.fontSize = `${Math.max(75, Math.min(135, config.fontScale))}%`;
