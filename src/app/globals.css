@@ -5017,7 +5017,9 @@ html[data-has-page-bg-image="true"] .souq-section:not(.hero-modern) {
   inset-inline-end: auto;
   z-index: 75;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
   pointer-events: none;
 }
 

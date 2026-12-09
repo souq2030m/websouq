@@ -184,10 +184,13 @@ export function StoreCustomizerStudio({ locale }: { locale: Locale }) {
       {/* 4. SUPERADMIN-ONLY FLOATING TRIGGER + LAZY-LOADED PRO DRAWER */}
       <LiveInlineTextEditor locale={locale} />
       {adminMode && customizerBtnVisible && !drawerOpen ? (
-        <div className="customizer-fab-dock flex items-center gap-2">
+        <div
+          data-customizer-ui="true"
+          className="customizer-fab-dock flex flex-col items-start gap-2"
+        >
           <span
             data-inline-editor-ui="true"
-            className="hidden items-center gap-1.5 rounded-full bg-[#0B1F35]/90 px-3 py-2 text-[10.5px] font-extrabold text-[#DFC388] shadow-lg ring-1 ring-[#DFC388]/40 backdrop-blur-md sm:inline-flex"
+            className="pointer-events-auto hidden items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0B1F35]/92 px-3 py-1.5 text-[10.5px] font-extrabold text-[#DFC388] shadow-lg ring-1 ring-[#DFC388]/40 sm:inline-flex"
           >
             <span>
               {isAr
@@ -198,7 +201,7 @@ export function StoreCustomizerStudio({ locale }: { locale: Locale }) {
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="customizer-fab inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-black shadow-2xl transition hover:scale-[1.03]"
+            className="customizer-fab pointer-events-auto inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-xs font-black shadow-2xl transition hover:scale-[1.03]"
           >
             <Wand2 size={15} className="text-[#DFC388]" />
             <span>{isAr ? "تخصيص المتجر" : "Customize Store"}</span>
