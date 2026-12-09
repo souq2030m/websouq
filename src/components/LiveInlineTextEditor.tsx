@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, PencilLine, RotateCcw, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, PencilLine, RotateCcw, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Locale } from "@/i18n/config";
@@ -253,6 +253,9 @@ type ActiveEditState = {
   fontSizePx: number;
   hadFontOverride: boolean;
   previousFontOverride?: number;
+  offsetYPx: number;
+  hadOffsetYOverride: boolean;
+  previousOffsetYOverride?: number;
   rect: { top: number; left: number };
 };
 
@@ -267,6 +270,8 @@ export function LiveInlineTextEditor({ locale }: { locale: Locale }) {
     removeInlineTextOverride,
     setInlineFontSizeOverride,
     removeInlineFontSizeOverride,
+    setInlineOffsetYOverride,
+    removeInlineOffsetYOverride,
     notify,
   } = useStoreCustomizer();
 
@@ -276,27 +281,34 @@ export function LiveInlineTextEditor({ locale }: { locale: Locale }) {
 
   const overrides = config.inlineTextOverrides ?? {};
   const fontOverrides = config.inlineFontSizeOverrides ?? {};
+  const offsetYOverrides = config.inlineOffsetYOverrides ?? {};
   const overridesRef = useRef(overrides);
   const fontOverridesRef = useRef(fontOverrides);
+  const offsetYOverridesRef = useRef(offsetYOverrides);
   useEffect(() => {
     overridesRef.current = overrides;
   }, [overrides]);
   useEffect(() => {
     fontOverridesRef.current = fontOverrides;
   }, [fontOverrides]);
+  useEffect(() => {
+    offsetYOverridesRef.current = offsetYOverrides;
+  }, [offsetYOverrides]);
 
   useEffect(() => {
     activeEditRef.current = activeEdit;
   }, [activeEdit]);
 
-  // Apply all saved text & font-size overrides for the current locale & route (runs for ALL visitors)
+  // Apply all saved text, font-size & vertical-offset overrides for the current locale & route (runs for ALL visitors)
   const applyOverridesToDom = useCallback(() => {
     if (applyingRef.current) return;
     const currentOverrides = overridesRef.current;
     const currentFontOverrides = fontOverridesRef.current;
+    const currentOffsetYOverrides = offsetYOverridesRef.current;
     const textEntries = Object.entries(currentOverrides);
     const fontEntries = Object.entries(currentFontOverrides);
-    if (textEntries.length === 0 && fontEntries.length === 0) return;
+    const offsetYEntries = Object.entries(currentOffsetYOverrides);
+    if (textEntries.length === 0 && fontEntries.length === 0 && offsetYEntries.length === 0) return;
 
     applyingRef.current = true;
     try {
@@ -319,6 +331,22 @@ export function LiveInlineTextEditor({ locale }: { locale: Locale }) {
         const targetSize = `${sizePx}px`;
         if (el.style.fontSize !== targetSize) {
           el.style.fontSize = targetSize;
+        }
+      }
+      for (const [key, offsetPx] of offsetYEntries) {
+        if (activeEditRef.current && activeEditRef.current.key === key) continue;
+        const el = resolveElementByKey(key, locale, pathname);
+        if (!el) continue;
+        if (el.dataset.souqOrigPos === undefined) {
+          el.dataset.souqOrigPos = el.style.position || "";
+          el.dataset.souqOrigTop = el.style.top || "";
+        }
+        if (window.getComputedStyle(el).position === "static") {
+          el.style.position = "relative";
+        }
+        const targetTop = `${offsetPx}px`;
+        if (el.style.top !== targetTop) {
+          el.style.top = targetTop;
         }
       }
     } finally {
@@ -351,7 +379,7 @@ export function LiveInlineTextEditor({ locale }: { locale: Locale }) {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       observer.disconnect();
     };
-  }, [applyOverridesToDom, overrides, fontOverrides, pathname]);
+  }, [applyOverridesToDom, overrides, fontOverrides, offsetYOverrides, pathname]);
 
   const cleanupEditingElement = useCallback((el: HTMLElement) => {
     el.contentEditable = "false";
@@ -404,6 +432,35 @@ export function LiveInlineTextEditor({ locale }: { locale: Locale }) {
     [setInlineFontSizeOverride],
   );
 
+  const adjustActiveOffsetY = useCallback(
+    (delta: number) => {
+      const current = activeEditRef.current;
+      if (!current) return;
+      if (current.el.dataset.souqOrigPos === undefined) {
+        current.el.dataset.souqOrigPos = current.el.style.position || "";
+        current.el.dataset.souqOrigTop = current.el.style.top || "";
+      }
+      if (window.getComputedStyle(current.el).position === "static") {
+        current.el.style.position = "relative";
+      }
+      const nextY = Math.max(-400, Math.min(400, Math.round(current.offsetYPx + delta)));
+      current.el.style.top = `${nextY}px`;
+      setInlineOffsetYOverride(current.key, nextY);
+      const rect = current.el.getBoundingClientRect();
+      const updated: ActiveEditState = {
+        ...current,
+        offsetYPx: nextY,
+        rect: {
+          top: Math.max(12, rect.top - 48),
+          left: Math.max(12, Math.min(window.innerWidth - 460, rect.left)),
+        },
+      };
+      activeEditRef.current = updated;
+      setActiveEdit(updated);
+    },
+    [setInlineOffsetYOverride],
+  );
+
   const cancelActiveEdit = useCallback(() => {
     const current = activeEditRef.current;
     if (!current) return;
@@ -415,10 +472,24 @@ export function LiveInlineTextEditor({ locale }: { locale: Locale }) {
       current.el.style.fontSize = current.el.dataset.souqOrigFontSize;
       removeInlineFontSizeOverride(current.key);
     }
+    if (current.hadOffsetYOverride && current.previousOffsetYOverride !== undefined) {
+      current.el.style.top = `${current.previousOffsetYOverride}px`;
+      setInlineOffsetYOverride(current.key, current.previousOffsetYOverride);
+    } else if (current.el.dataset.souqOrigPos !== undefined) {
+      current.el.style.position = current.el.dataset.souqOrigPos;
+      current.el.style.top = current.el.dataset.souqOrigTop || "";
+      removeInlineOffsetYOverride(current.key);
+    }
     cleanupEditingElement(current.el);
     activeEditRef.current = null;
     setActiveEdit(null);
-  }, [cleanupEditingElement, removeInlineFontSizeOverride, setInlineFontSizeOverride]);
+  }, [
+    cleanupEditingElement,
+    removeInlineFontSizeOverride,
+    removeInlineOffsetYOverride,
+    setInlineFontSizeOverride,
+    setInlineOffsetYOverride,
+  ]);
 
   const resetActiveEdit = useCallback(() => {
     const current = activeEditRef.current;
@@ -430,13 +501,28 @@ export function LiveInlineTextEditor({ locale }: { locale: Locale }) {
     if (current.el.dataset.souqOrigFontSize !== undefined) {
       current.el.style.fontSize = current.el.dataset.souqOrigFontSize;
     }
+    if (current.el.dataset.souqOrigPos !== undefined) {
+      current.el.style.position = current.el.dataset.souqOrigPos;
+      current.el.style.top = current.el.dataset.souqOrigTop || "";
+    }
     cleanupEditingElement(current.el);
     removeInlineTextOverride(current.key);
     removeInlineFontSizeOverride(current.key);
+    removeInlineOffsetYOverride(current.key);
     activeEditRef.current = null;
     setActiveEdit(null);
-    notify(isAr ? "تمت استعادة النص وحجم الخط الأصلي" : "Original text & size restored", "info");
-  }, [cleanupEditingElement, isAr, notify, removeInlineFontSizeOverride, removeInlineTextOverride]);
+    notify(
+      isAr ? "تمت استعادة النص والحجم والموضع الأصلي" : "Original text, size & position restored",
+      "info",
+    );
+  }, [
+    cleanupEditingElement,
+    isAr,
+    notify,
+    removeInlineFontSizeOverride,
+    removeInlineOffsetYOverride,
+    removeInlineTextOverride,
+  ]);
 
   // Attach double-click inline editor ONLY for authenticated SuperAdmin
   useEffect(() => {
@@ -490,9 +576,10 @@ export function LiveInlineTextEditor({ locale }: { locale: Locale }) {
 
       const rect = targetEl.getBoundingClientRect();
       const top = Math.max(12, rect.top - 48);
-      const left = Math.max(12, Math.min(window.innerWidth - 360, rect.left));
+      const left = Math.max(12, Math.min(window.innerWidth - 460, rect.left));
       const computedSize = Math.round(parseFloat(window.getComputedStyle(targetEl).fontSize) || 16);
       const existingFontOverride = fontOverridesRef.current[key];
+      const existingOffsetY = offsetYOverridesRef.current[key];
 
       const nextState: ActiveEditState = {
         el: targetEl,
@@ -501,6 +588,9 @@ export function LiveInlineTextEditor({ locale }: { locale: Locale }) {
         fontSizePx: existingFontOverride ?? computedSize,
         hadFontOverride: existingFontOverride !== undefined,
         previousFontOverride: existingFontOverride,
+        offsetYPx: existingOffsetY ?? 0,
+        hadOffsetYOverride: existingOffsetY !== undefined,
+        previousOffsetYOverride: existingOffsetY,
         rect: { top, left },
       };
       activeEditRef.current = nextState;
@@ -590,6 +680,30 @@ export function LiveInlineTextEditor({ locale }: { locale: Locale }) {
             </button>
           </div>
           <span className="h-3.5 w-px bg-white/20" aria-hidden />
+          <div className="inline-flex items-center gap-1">
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={(e) => adjustActiveOffsetY(e.shiftKey ? -20 : -8)}
+              className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+              title={isAr ? "تحريك النص للأعلى" : "Move text UP (Shift = 20px)"}
+            >
+              <ArrowUp size={12} />
+            </button>
+            <span className="min-w-[34px] text-center font-mono text-[10px] font-bold text-[#DFC388]">
+              {activeEdit.offsetYPx > 0 ? `+${activeEdit.offsetYPx}` : activeEdit.offsetYPx}px
+            </span>
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={(e) => adjustActiveOffsetY(e.shiftKey ? 20 : 8)}
+              className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+              title={isAr ? "تحريك النص للأسفل" : "Move text DOWN (Shift = 20px)"}
+            >
+              <ArrowDown size={12} />
+            </button>
+          </div>
+          <span className="h-3.5 w-px bg-white/20" aria-hidden />
           <button
             type="button"
             onClick={() => commitActiveEdit(true)}
@@ -606,7 +720,9 @@ export function LiveInlineTextEditor({ locale }: { locale: Locale }) {
           >
             <X size={12} />
           </button>
-          {overrides[activeEdit.key] !== undefined || fontOverrides[activeEdit.key] !== undefined ? (
+          {overrides[activeEdit.key] !== undefined ||
+          fontOverrides[activeEdit.key] !== undefined ||
+          offsetYOverrides[activeEdit.key] !== undefined ? (
             <button
               type="button"
               onClick={resetActiveEdit}

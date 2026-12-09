@@ -654,6 +654,7 @@ export type StoreCustomizerConfig = {
   heroSlideTexts: HeroSlideTextsConfig;
   inlineTextOverrides: Record<string, string>;
   inlineFontSizeOverrides: Record<string, number>;
+  inlineOffsetYOverrides: Record<string, number>;
   topbar: TopbarConfig;
   navbar: NavbarConfig;
   system: SystemConfig;
@@ -1018,6 +1019,7 @@ export const DEFAULT_CUSTOMIZER_CONFIG: StoreCustomizerConfig = {
   heroSlideTexts: DEFAULT_HERO_SLIDE_TEXTS,
   inlineTextOverrides: {},
   inlineFontSizeOverrides: {},
+  inlineOffsetYOverrides: {},
   topbar: {
     visible: true,
     bgColor: "",
@@ -1186,6 +1188,8 @@ type CustomizerContextValue = {
   removeInlineTextOverride: (key: string) => void;
   setInlineFontSizeOverride: (key: string, sizePx: number) => void;
   removeInlineFontSizeOverride: (key: string) => void;
+  setInlineOffsetYOverride: (key: string, offsetPx: number) => void;
+  removeInlineOffsetYOverride: (key: string) => void;
   resetAllInlineTextOverrides: () => void;
   copiedStyle: CopiedSectionStyle | null;
   copySectionStyle: (id: SectionId) => void;
@@ -1489,6 +1493,14 @@ function mergeStoredConfig(raw: unknown): StoreCustomizerConfig {
         ? Object.fromEntries(
             Object.entries(parsed.inlineFontSizeOverrides).filter(
               ([k, v]) => typeof k === "string" && typeof v === "number" && v >= 10 && v <= 260,
+            ),
+          )
+        : {},
+    inlineOffsetYOverrides:
+      parsed.inlineOffsetYOverrides && typeof parsed.inlineOffsetYOverrides === "object"
+        ? Object.fromEntries(
+            Object.entries(parsed.inlineOffsetYOverrides).filter(
+              ([k, v]) => typeof k === "string" && typeof v === "number" && v >= -400 && v <= 400,
             ),
           )
         : {},
@@ -2853,11 +2865,35 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const setInlineOffsetYOverride = useCallback((key: string, offsetPx: number) => {
+    if (!key) return;
+    const clamped = Math.max(-400, Math.min(400, Math.round(offsetPx)));
+    setConfig((prev) => ({
+      ...prev,
+      inlineOffsetYOverrides: {
+        ...(prev.inlineOffsetYOverrides ?? {}),
+        [key]: clamped,
+      },
+    }));
+  }, []);
+
+  const removeInlineOffsetYOverride = useCallback((key: string) => {
+    setConfig((prev) => {
+      const next = { ...(prev.inlineOffsetYOverrides ?? {}) };
+      delete next[key];
+      return {
+        ...prev,
+        inlineOffsetYOverrides: next,
+      };
+    });
+  }, []);
+
   const resetAllInlineTextOverrides = useCallback(() => {
     setConfig((prev) => ({
       ...prev,
       inlineTextOverrides: {},
       inlineFontSizeOverrides: {},
+      inlineOffsetYOverrides: {},
     }));
   }, []);
 
@@ -2927,6 +2963,8 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       removeInlineTextOverride,
       setInlineFontSizeOverride,
       removeInlineFontSizeOverride,
+      setInlineOffsetYOverride,
+      removeInlineOffsetYOverride,
       resetAllInlineTextOverrides,
       copiedStyle,
       copySectionStyle,
@@ -3017,6 +3055,8 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       removeInlineTextOverride,
       setInlineFontSizeOverride,
       removeInlineFontSizeOverride,
+      setInlineOffsetYOverride,
+      removeInlineOffsetYOverride,
       resetAllInlineTextOverrides,
       copiedStyle,
       copySectionStyle,
