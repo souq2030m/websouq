@@ -5167,10 +5167,13 @@ html[data-global-align="end"] .souq-section {
   text-align: end;
 }
 
-.souq-section h1,
-.souq-section h2,
-.souq-section .souq-title {
-  font-size: calc(1em * var(--souq-heading-scale, 1));
+html[data-has-heading-scale="true"] .souq-section h1,
+html[data-has-heading-scale="true"] .souq-section h2,
+html[data-has-heading-scale="true"] .souq-section .souq-title {
+  font-size: calc(clamp(1.65rem, 3.2vw, 2.75rem) * var(--souq-heading-scale, 1)) !important;
+}
+html[data-has-heading-scale="true"] .souq-section h3 {
+  font-size: calc(1.25rem * var(--souq-heading-scale, 1)) !important;
 }
 
 /* Global Button Shape (Pill / Rounded / Sharp) */

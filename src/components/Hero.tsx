@@ -534,20 +534,37 @@ function ChartsGraphsHero({
     "M 48 164 C 72 186, 86 206, 104 202 C 122 198, 134 182, 154 186 C 174 190, 184 152, 198 156 C 212 160, 220 206, 238 202 C 256 198, 266 184, 294 186 C 322 188, 336 182, 354 194 C 372 206, 386 202, 404 186 C 422 170, 444 184, 478 184";
   const emeraldBotArea = `${emeraldBotLine} L 478 238 L 48 238 Z`;
 
-  const titleLine1 =
-    activeIdx === 0 && overrideTitle
+  const slide3TextOverride = customizerConfig.heroSlideTexts?.slider3?.[activeIdx];
+  const customSlide3Title = (
+    isAr ? slide3TextOverride?.titleAr : slide3TextOverride?.titleEn
+  )?.trim();
+  const customSlide3Parts = customSlide3Title
+    ? customSlide3Title
+        .split(/\s*\/\s*|\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : null;
+  const customSlide3Sub = (
+    isAr ? slide3TextOverride?.subtitleAr : slide3TextOverride?.subtitleEn
+  )?.trim();
+
+  const titleLine1 = customSlide3Parts
+    ? customSlide3Parts[0]
+    : activeIdx === 0 && overrideTitle
       ? overrideTitle
       : isAr
         ? slide.titleLine1Ar
         : slide.titleLine1En;
-  const titleLine2 =
-    activeIdx === 0 && overrideTitle
+  const titleLine2 = customSlide3Parts
+    ? customSlide3Parts.slice(1).join(" ")
+    : activeIdx === 0 && overrideTitle
       ? ""
       : isAr
         ? slide.titleLine2Ar
         : slide.titleLine2En;
-  const desc =
-    activeIdx === 0 && overrideSubtitle
+  const desc = customSlide3Sub
+    ? customSlide3Sub
+    : activeIdx === 0 && overrideSubtitle
       ? overrideSubtitle
       : isAr
         ? slide.descAr
@@ -737,7 +754,12 @@ function ChartsGraphsHero({
                 {isAr ? slide.tagAr : slide.tagEn}
               </motion.span>
 
-              <h1 className="font-display mt-5 text-[clamp(2rem,3.4vw,3.25rem)] font-black leading-[1.06] tracking-tight text-white [text-wrap:balance]">
+              <h1
+                className="font-display mt-5 font-black leading-[1.06] tracking-tight text-white [text-wrap:balance]"
+                style={{
+                  fontSize: "calc(clamp(2rem, 3.4vw, 3.25rem) * var(--souq-hero-title-scale, 1))",
+                }}
+              >
                 <span className="block">{titleLine1}</span>
                 {titleLine2 ? <span className="block">{titleLine2}</span> : null}
               </h1>
@@ -1392,15 +1414,28 @@ function MinimalTypographyHero({
     setHovered(false);
   }
 
-  const lines =
-    idx === 0 && overrideTitle
+  const slide2TextOverride = customizerConfig.heroSlideTexts?.slider2?.[idx];
+  const customSlide2Title = (
+    isAr ? slide2TextOverride?.titleAr : slide2TextOverride?.titleEn
+  )?.trim();
+  const customSlide2Sub = (
+    isAr ? slide2TextOverride?.subtitleAr : slide2TextOverride?.subtitleEn
+  )?.trim();
+
+  const lines = customSlide2Title
+    ? customSlide2Title
+        .split(/\s*\/\s*|\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : idx === 0 && overrideTitle
       ? [overrideTitle]
       : isAr
         ? [slide.line1Ar, slide.line2Ar, slide.line3Ar]
         : [slide.line1En, slide.line2En, slide.line3En];
 
-  const bodyText =
-    idx === 0 && overrideSubtitle
+  const bodyText = customSlide2Sub
+    ? customSlide2Sub
+    : idx === 0 && overrideSubtitle
       ? overrideSubtitle
       : isAr
         ? slide.bodyAr
@@ -1467,7 +1502,12 @@ function MinimalTypographyHero({
         <div className="lg:col-span-6">
           <AnimatePresence mode="wait">
             <motion.div key={`type-${slide.id}-${locale}`} className="space-y-1">
-              <h1 className="font-display text-[clamp(2.35rem,5.4vw,5rem)] font-black leading-[1.02] tracking-[-0.03em] text-[#112E4D]">
+              <h1
+                className="font-display font-black leading-[1.02] tracking-[-0.03em] text-[#112E4D]"
+                style={{
+                  fontSize: "calc(clamp(2.35rem, 5.4vw, 5rem) * var(--souq-hero-title-scale, 1))",
+                }}
+              >
                 {lines.map((line, i) => (
                   <span key={`${slide.id}-l-${i}`} className="block overflow-hidden pb-1">
                     <motion.span
@@ -1665,6 +1705,8 @@ function ParallaxChapterSlide({
   locale,
   installHref,
   overrideImage,
+  overrideGiantWord,
+  nextGiantWord,
   overrideTitle,
   overrideSubtitle,
   usePureVideo,
@@ -1676,6 +1718,8 @@ function ParallaxChapterSlide({
   locale: Locale;
   installHref: string;
   overrideImage?: string;
+  overrideGiantWord?: string;
+  nextGiantWord?: string;
   overrideTitle?: string;
   overrideSubtitle?: string;
   usePureVideo: boolean;
@@ -1750,7 +1794,7 @@ function ParallaxChapterSlide({
   const imageSrc = overrideImage || chapter.image;
   const tagline = overrideTitle || (isAr ? chapter.taglineAr : chapter.taglineEn);
   const body = overrideSubtitle || (isAr ? chapter.bodyAr : chapter.bodyEn);
-  const giantWord = isAr ? chapter.giantWordAr : chapter.giantWordEn;
+  const giantWord = overrideGiantWord || (isAr ? chapter.giantWordAr : chapter.giantWordEn);
   const ctaLabel = isAr ? chapter.ctaAr : chapter.ctaEn;
 
   return (
@@ -1855,16 +1899,16 @@ function ParallaxChapterSlide({
       {/* PLANE 2: DEDICATED GIANT DISPLAY TYPOGRAPHY ROW — Zero overlap with bottom story! */}
       <motion.div
         style={{ x: wordMouseX, y: wordMouseY }}
-        className="pointer-events-none relative z-10 flex flex-1 items-center justify-center py-3 sm:py-5"
+        className="relative z-10 flex flex-1 items-center justify-center py-3 sm:py-5"
       >
         <motion.div
           style={{ y: wordY, opacity: wordOpacity }}
           className="w-full text-center will-change-transform"
         >
           <span
-            className="font-display block font-black uppercase leading-[0.9] tracking-[-0.03em] text-white"
+            className="font-display inline-block font-black uppercase leading-[0.9] tracking-[-0.03em] text-white"
             style={{
-              fontSize: "clamp(3rem, 13.5vw, 12.5rem)",
+              fontSize: "calc(clamp(3rem, 13.5vw, 12.5rem) * var(--souq-hero-title-scale, 1))",
               textShadow: "0 20px 60px rgba(6, 18, 32, 0.55)",
             }}
           >
@@ -1944,8 +1988,8 @@ function ParallaxChapterSlide({
           >
             <span>
               {isAr
-                ? `مرّر إلى ${PARALLAX_CHAPTERS[index + 1].giantWordAr}`
-                : `Scroll to ${PARALLAX_CHAPTERS[index + 1].giantWordEn}`}
+                ? `مرّر إلى ${nextGiantWord || PARALLAX_CHAPTERS[index + 1].giantWordAr}`
+                : `Scroll to ${nextGiantWord || PARALLAX_CHAPTERS[index + 1].giantWordEn}`}
             </span>
             <ArrowDown size={13} className="animate-bounce" />
           </button>
@@ -2068,30 +2112,45 @@ export function Hero({ locale }: { locale: Locale }) {
 
         {/* 4 FULL-VIEWPORT VERTICAL SCROLL PARALLAX CHAPTERS */}
         <div className="relative w-full">
-          {PARALLAX_CHAPTERS.map((chapter, idx) => (
-            <ParallaxChapterSlide
-              key={chapter.id}
-              chapter={chapter}
-              index={idx}
-              locale={locale}
-              installHref={installHref}
-              overrideImage={
-                config.heroSlides?.slider1?.[idx] ||
-                (idx === 0 &&
-                section.image &&
-                section.image !== "/images/souq-hero-flagship.jpg"
-                  ? section.image
-                  : undefined)
-              }
-              overrideTitle={idx === 0 && section.customTitle ? section.customTitle : undefined}
-              overrideSubtitle={
-                idx === 0 && section.customSubtitle ? section.customSubtitle : undefined
-              }
-              usePureVideo={usePureVideo}
-              videoUrl={config.heroVideoUrl}
-              onEnterView={setActiveChapterIdx}
-            />
-          ))}
+          {PARALLAX_CHAPTERS.map((chapter, idx) => {
+            const slideText = config.heroSlideTexts?.slider1?.[idx];
+            const nextSlideText = config.heroSlideTexts?.slider1?.[idx + 1];
+            const customGiant = (isAr ? slideText?.titleAr : slideText?.titleEn)?.trim();
+            const customTagline = (isAr ? slideText?.subtitleAr : slideText?.subtitleEn)?.trim();
+            const nextCustomGiant = (
+              isAr ? nextSlideText?.titleAr : nextSlideText?.titleEn
+            )?.trim();
+
+            return (
+              <ParallaxChapterSlide
+                key={chapter.id}
+                chapter={chapter}
+                index={idx}
+                locale={locale}
+                installHref={installHref}
+                overrideImage={
+                  config.heroSlides?.slider1?.[idx] ||
+                  (idx === 0 &&
+                  section.image &&
+                  section.image !== "/images/souq-hero-flagship.jpg"
+                    ? section.image
+                    : undefined)
+                }
+                overrideGiantWord={customGiant || undefined}
+                nextGiantWord={nextCustomGiant || undefined}
+                overrideTitle={
+                  customTagline ||
+                  (idx === 0 && section.customTitle ? section.customTitle : undefined)
+                }
+                overrideSubtitle={
+                  idx === 0 && section.customSubtitle ? section.customSubtitle : undefined
+                }
+                usePureVideo={usePureVideo}
+                videoUrl={config.heroVideoUrl}
+                onEnterView={setActiveChapterIdx}
+              />
+            );
+          })}
         </div>
 
         {/* FULLSCREEN FROSTED 4-CHAPTER OVERLAY MENU */}
@@ -2150,7 +2209,10 @@ export function Hero({ locale }: { locale: Locale }) {
                             : "text-white/80 group-hover:text-white"
                         }`}
                       >
-                        {isAr ? ch.giantWordAr : ch.giantWordEn}
+                        {(isAr
+                          ? config.heroSlideTexts?.slider1?.[idx]?.titleAr
+                          : config.heroSlideTexts?.slider1?.[idx]?.titleEn
+                        )?.trim() || (isAr ? ch.giantWordAr : ch.giantWordEn)}
                       </span>
                     </motion.button>
                   );

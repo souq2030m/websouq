@@ -47,7 +47,9 @@ import {
   COLOR_PRESETS,
   CURATED_IMAGES,
   DEFAULT_HERO_SLIDES,
+  DEFAULT_HERO_SLIDE_TEXTS,
   GRADIENT_PRESETS,
+  HERO_SLIDE_PLACEHOLDERS,
   INNER_PAGE_META,
   MANAGED_PAGE_META,
   PRICING_STYLE_PRESETS,
@@ -188,6 +190,7 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
     inlineEditEnabled,
     setInlineEditEnabled,
     updateHeroSlideImage,
+    updateHeroSlideText,
     resetHeroSlides,
     updateSectionGalleryImage,
     resetAllInlineTextOverrides,
@@ -911,21 +914,24 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                               </div>
                             ) : null}
 
-                            {/* ALL 3 HERO SLIDER DESIGNS — PER-SLIDE BACKGROUND IMAGE UPLOADER */}
+                            {/* ALL 3 HERO SLIDER DESIGNS — TITLES, FONT SIZE & BACKGROUND IMAGES */}
                             <div className="space-y-2.5 rounded-xl bg-[#F4F8FA] p-2.5 ring-1 ring-[#112E4D]/8">
                               <div className="flex items-center justify-between gap-2">
                                 <span className="flex items-center gap-1.5 text-[10.5px] font-black text-[#112E4D]">
-                                  <ImageIcon size={12} className="text-[#2E7F8C]" />
+                                  <Type size={12} className="text-[#2E7F8C]" />
                                   {isAr
-                                    ? "صور خلفيات السلايدر (كل التصاميم الـ 3)"
-                                    : "Slider Background Images (All 3 Designs)"}
+                                    ? "عناوين وحجم خط وصور السلايدر (الـ 3 تصاميم)"
+                                    : "Slider Big Titles, Font Size & Images (All 3)"}
                                 </span>
                                 <button
                                   type="button"
                                   onClick={() => {
                                     resetHeroSlides();
+                                    updateGlobalStyle({ heroTitleScale: 100 });
                                     notify(
-                                      isAr ? "تمت استعادة صور السلايدر" : "Slider images reset",
+                                      isAr
+                                        ? "تمت استعادة عناوين وصور السلايدر"
+                                        : "Slider titles & images reset",
                                       "info",
                                     );
                                   }}
@@ -935,12 +941,52 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                                 </button>
                               </div>
 
+                              {/* Hero Slider Big Title Font Size Control */}
+                              <div className="rounded-lg bg-white p-2 ring-1 ring-[#112E4D]/10">
+                                <div className="mb-1 flex items-center justify-between text-[10px] font-extrabold text-[#112E4D]">
+                                  <span>
+                                    {isAr
+                                      ? "حجم خط العنوان الكبير للسلايدر"
+                                      : "Slider Big Title Font Size"}
+                                  </span>
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="font-mono text-[#2E7F8C]">
+                                      {config.heroTitleScale ?? 100}%
+                                    </span>
+                                    {(config.heroTitleScale ?? 100) !== 100 ? (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          updateGlobalStyle({ heroTitleScale: 100 })
+                                        }
+                                        className="text-[9.5px] font-bold text-[#DC2626] hover:underline"
+                                      >
+                                        100%
+                                      </button>
+                                    ) : null}
+                                  </div>
+                                </div>
+                                <input
+                                  type="range"
+                                  min={40}
+                                  max={160}
+                                  step={2}
+                                  value={config.heroTitleScale ?? 100}
+                                  onChange={(e) =>
+                                    updateGlobalStyle({
+                                      heroTitleScale: Number(e.target.value),
+                                    })
+                                  }
+                                  className="h-1.5 w-full accent-[#112E4D]"
+                                />
+                              </div>
+
                               <div className="grid grid-cols-3 gap-1">
                                 {(
                                   [
-                                    { id: "slider1", ar: "سلايدر 1 (4 صور)", en: "Slider 1 (4 BG)" },
-                                    { id: "slider2", ar: "سلايدر 2 (3 صور)", en: "Slider 2 (3 BG)" },
-                                    { id: "slider3", ar: "سلايدر 3 (3 صور)", en: "Slider 3 (3 BG)" },
+                                    { id: "slider1", ar: "سلايدر 1 (4 شرائح)", en: "Slider 1 (4)" },
+                                    { id: "slider2", ar: "سلايدر 2 (3 شرائح)", en: "Slider 2 (3)" },
+                                    { id: "slider3", ar: "سلايدر 3 (3 شرائح)", en: "Slider 3 (3)" },
                                   ] as const
                                 ).map((st) => (
                                   <button
@@ -976,80 +1022,164 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                                 {(
                                   config.heroSlides?.[heroSlideTab] ??
                                   DEFAULT_HERO_SLIDES[heroSlideTab]
-                                ).map((imgSrc, slideIdx) => (
-                                  <div
-                                    key={`${heroSlideTab}-slide-${slideIdx}`}
-                                    className="flex items-center gap-2 rounded-xl bg-white p-2 ring-1 ring-[#112E4D]/10"
-                                  >
-                                    <div className="h-11 w-14 shrink-0 overflow-hidden rounded-lg bg-[#E9F1F5] ring-1 ring-[#112E4D]/10">
-                                      {imgSrc ? (
-                                        /* eslint-disable-next-line @next/next/no-img-element */
-                                        <img
-                                          src={imgSrc}
-                                          alt={`Slide ${slideIdx + 1}`}
-                                          className="h-full w-full object-cover"
-                                        />
-                                      ) : (
-                                        <div className="flex h-full w-full items-center justify-center text-[9px] font-bold text-[#5A758D]">
-                                          {isAr ? "لون" : "Color"}
-                                        </div>
-                                      )}
-                                    </div>
-                                    <div className="min-w-0 flex-1 space-y-1">
-                                      <div className="flex items-center justify-between gap-1">
-                                        <span className="text-[10px] font-black text-[#112E4D]">
-                                          {isAr
-                                            ? `شريحة 0${slideIdx + 1}`
-                                            : `Slide 0${slideIdx + 1}`}
-                                        </span>
-                                        <div className="flex items-center gap-1">
-                                          <button
-                                            type="button"
-                                            onClick={() => {
-                                              heroSlideUploadTargetRef.current = {
-                                                sliderKey: heroSlideTab,
-                                                index: slideIdx,
-                                              };
-                                              heroSlideFileRef.current?.click();
-                                            }}
-                                            className="inline-flex items-center gap-1 rounded-md bg-[#112E4D] px-2 py-0.5 text-[9.5px] font-extrabold text-white transition hover:bg-[#1E4466]"
-                                          >
-                                            <Upload size={10} />
-                                            <span>{isAr ? "رفع صورة" : "Upload"}</span>
-                                          </button>
+                                ).map((imgSrc, slideIdx) => {
+                                  const slideText =
+                                    config.heroSlideTexts?.[heroSlideTab]?.[slideIdx] ??
+                                    DEFAULT_HERO_SLIDE_TEXTS[heroSlideTab]?.[slideIdx] ??
+                                    {};
+                                  const placeholder =
+                                    HERO_SLIDE_PLACEHOLDERS[heroSlideTab]?.[slideIdx];
+                                  const titleVal = isAr
+                                    ? (slideText.titleAr ?? "")
+                                    : (slideText.titleEn ?? "");
+                                  const subVal = isAr
+                                    ? (slideText.subtitleAr ?? "")
+                                    : (slideText.subtitleEn ?? "");
+                                  return (
+                                    <div
+                                      key={`${heroSlideTab}-slide-${slideIdx}`}
+                                      className="space-y-2 rounded-xl bg-white p-2.5 ring-1 ring-[#112E4D]/10"
+                                    >
+                                      <div className="flex items-center gap-2">
+                                        <div className="h-11 w-14 shrink-0 overflow-hidden rounded-lg bg-[#E9F1F5] ring-1 ring-[#112E4D]/10">
                                           {imgSrc ? (
-                                            <button
-                                              type="button"
-                                              onClick={() =>
-                                                updateHeroSlideImage(heroSlideTab, slideIdx, "")
-                                              }
-                                              className="rounded-md bg-rose-50 px-1.5 py-0.5 text-[9.5px] font-bold text-rose-600 hover:bg-rose-100"
-                                              title={isAr ? "مسح / افتراضي" : "Clear / Default"}
-                                            >
-                                              ×
-                                            </button>
-                                          ) : null}
+                                            /* eslint-disable-next-line @next/next/no-img-element */
+                                            <img
+                                              src={imgSrc}
+                                              alt={`Slide ${slideIdx + 1}`}
+                                              className="h-full w-full object-cover"
+                                            />
+                                          ) : (
+                                            <div className="flex h-full w-full items-center justify-center text-[9px] font-bold text-[#5A758D]">
+                                              {isAr ? "لون" : "Color"}
+                                            </div>
+                                          )}
+                                        </div>
+                                        <div className="min-w-0 flex-1 space-y-1">
+                                          <div className="flex items-center justify-between gap-1">
+                                            <span className="text-[10px] font-black text-[#112E4D]">
+                                              {isAr
+                                                ? `شريحة 0${slideIdx + 1}`
+                                                : `Slide 0${slideIdx + 1}`}
+                                            </span>
+                                            <div className="flex items-center gap-1">
+                                              <button
+                                                type="button"
+                                                onClick={() => {
+                                                  heroSlideUploadTargetRef.current = {
+                                                    sliderKey: heroSlideTab,
+                                                    index: slideIdx,
+                                                  };
+                                                  heroSlideFileRef.current?.click();
+                                                }}
+                                                className="inline-flex items-center gap-1 rounded-md bg-[#112E4D] px-2 py-0.5 text-[9.5px] font-extrabold text-white transition hover:bg-[#1E4466]"
+                                              >
+                                                <Upload size={10} />
+                                                <span>{isAr ? "رفع صورة" : "Upload"}</span>
+                                              </button>
+                                              {imgSrc ? (
+                                                <button
+                                                  type="button"
+                                                  onClick={() =>
+                                                    updateHeroSlideImage(
+                                                      heroSlideTab,
+                                                      slideIdx,
+                                                      "",
+                                                    )
+                                                  }
+                                                  className="rounded-md bg-rose-50 px-1.5 py-0.5 text-[9.5px] font-bold text-rose-600 hover:bg-rose-100"
+                                                  title={isAr ? "مسح / افتراضي" : "Clear / Default"}
+                                                >
+                                                  ×
+                                                </button>
+                                              ) : null}
+                                            </div>
+                                          </div>
+                                          <input
+                                            type="text"
+                                            value={imgSrc}
+                                            onChange={(e) =>
+                                              updateHeroSlideImage(
+                                                heroSlideTab,
+                                                slideIdx,
+                                                e.target.value,
+                                              )
+                                            }
+                                            placeholder={
+                                              isAr
+                                                ? "رابط صورة الخلفية..."
+                                                : "Background image URL..."
+                                            }
+                                            dir="ltr"
+                                            className="w-full rounded-md bg-[#F4F8FA] px-2 py-1 text-[10px] font-medium text-[#112E4D] outline-none ring-1 ring-[#112E4D]/8"
+                                          />
                                         </div>
                                       </div>
-                                      <input
-                                        type="text"
-                                        value={imgSrc}
-                                        onChange={(e) =>
-                                          updateHeroSlideImage(
-                                            heroSlideTab,
-                                            slideIdx,
-                                            e.target.value,
-                                          )
-                                        }
-                                        placeholder={
-                                          isAr ? "رابط صورة الخلفية..." : "Background image URL..."
-                                        }
-                                        dir="ltr"
-                                        className="w-full rounded-md bg-[#F4F8FA] px-2 py-1 text-[10px] font-medium text-[#112E4D] outline-none ring-1 ring-[#112E4D]/8"
-                                      />
+
+                                      {/* Big Title + Subtitle inputs for this slide */}
+                                      <div className="space-y-1.5 border-t border-[#112E4D]/8 pt-2">
+                                        <div>
+                                          <span className="mb-0.5 block text-[9.5px] font-extrabold text-[#5A758D]">
+                                            {isAr
+                                              ? "العنوان الكبير (Big Title)"
+                                              : "Big Title"}
+                                          </span>
+                                          <input
+                                            type="text"
+                                            value={titleVal}
+                                            onChange={(e) =>
+                                              updateHeroSlideText(
+                                                heroSlideTab,
+                                                slideIdx,
+                                                isAr
+                                                  ? { titleAr: e.target.value }
+                                                  : { titleEn: e.target.value },
+                                              )
+                                            }
+                                            placeholder={
+                                              placeholder
+                                                ? isAr
+                                                  ? placeholder.titleAr
+                                                  : placeholder.titleEn
+                                                : isAr
+                                                  ? "العنوان الكبير..."
+                                                  : "Big title..."
+                                            }
+                                            className="w-full rounded-md bg-[#F4F8FA] px-2 py-1.5 text-[11px] font-extrabold text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10 focus:ring-[#2E7F8C]"
+                                          />
+                                        </div>
+                                        <div>
+                                          <span className="mb-0.5 block text-[9.5px] font-bold text-[#5A758D]">
+                                            {isAr ? "العنوان الفرعي / الوصف" : "Subtitle / Tagline"}
+                                          </span>
+                                          <input
+                                            type="text"
+                                            value={subVal}
+                                            onChange={(e) =>
+                                              updateHeroSlideText(
+                                                heroSlideTab,
+                                                slideIdx,
+                                                isAr
+                                                  ? { subtitleAr: e.target.value }
+                                                  : { subtitleEn: e.target.value },
+                                              )
+                                            }
+                                            placeholder={
+                                              placeholder
+                                                ? isAr
+                                                  ? placeholder.subtitleAr
+                                                  : placeholder.subtitleEn
+                                                : isAr
+                                                  ? "وصف الشريحة..."
+                                                  : "Slide subtitle..."
+                                            }
+                                            className="w-full rounded-md bg-[#F4F8FA] px-2 py-1 text-[10.5px] font-medium text-[#112E4D] outline-none ring-1 ring-[#112E4D]/8 focus:ring-[#2E7F8C]"
+                                          />
+                                        </div>
+                                      </div>
                                     </div>
-                                  </div>
-                                ))}
+                                  );
+                                })}
                               </div>
                             </div>
                           </div>
@@ -2207,7 +2337,11 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                           <button
                             type="button"
                             onClick={() =>
-                              updateGlobalStyle({ fontScale: 100, headingScale: 100 })
+                              updateGlobalStyle({
+                                fontScale: 100,
+                                headingScale: 100,
+                                heroTitleScale: 100,
+                              })
                             }
                             className="text-[10.5px] font-bold text-[#2E7F8C] hover:underline"
                           >
@@ -2220,14 +2354,37 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                             <div className="mb-1 flex items-center justify-between text-[11px] font-bold text-[#112E4D]">
                               <span className="flex items-center gap-1.5">
                                 <Type size={13} />
-                                {isAr ? "حجم الخط العام" : "Base Font Size"}
+                                {isAr ? "حجم العنوان الكبير للسلايدر" : "Slider Big Title Size"}
+                              </span>
+                              <span className="font-mono text-[#2E7F8C]">
+                                {config.heroTitleScale ?? 100}%
+                              </span>
+                            </div>
+                            <input
+                              type="range"
+                              min={40}
+                              max={160}
+                              step={2}
+                              value={config.heroTitleScale ?? 100}
+                              onChange={(e) =>
+                                updateGlobalStyle({ heroTitleScale: Number(e.target.value) })
+                              }
+                              className="h-1.5 w-full accent-[#112E4D]"
+                            />
+                          </div>
+
+                          <div>
+                            <div className="mb-1 flex items-center justify-between text-[11px] font-bold text-[#112E4D]">
+                              <span className="flex items-center gap-1.5">
+                                <Type size={13} />
+                                {isAr ? "حجم الخط العام (كل الموقع)" : "Base Font Size (All Site)"}
                               </span>
                               <span className="font-mono text-[#2E7F8C]">{config.fontScale}%</span>
                             </div>
                             <input
                               type="range"
-                              min={85}
-                              max={118}
+                              min={75}
+                              max={135}
                               value={config.fontScale}
                               onChange={(e) =>
                                 updateGlobalStyle({ fontScale: Number(e.target.value) })
@@ -2238,13 +2395,13 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
 
                           <div>
                             <div className="mb-1 flex items-center justify-between text-[11px] font-bold text-[#112E4D]">
-                              <span>{isAr ? "حجم العناوين" : "Heading Scale"}</span>
+                              <span>{isAr ? "حجم عناوين الأقسام" : "Section Headings Scale"}</span>
                               <span className="font-mono text-[#2E7F8C]">{config.headingScale}%</span>
                             </div>
                             <input
                               type="range"
-                              min={85}
-                              max={120}
+                              min={60}
+                              max={160}
                               value={config.headingScale}
                               onChange={(e) =>
                                 updateGlobalStyle({ headingScale: Number(e.target.value) })
@@ -2252,6 +2409,12 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                               className="h-1.5 w-full accent-[#112E4D]"
                             />
                           </div>
+
+                          <p className="rounded-lg bg-[#F4F8FA] px-2.5 py-1.5 text-[10px] font-semibold text-[#4A657D]">
+                            {isAr
+                              ? "تلميح: انقر نقراً مزدوجاً على أي نص في الموقع لتعديل النص وحجم خطه (A- / A+) مباشرة."
+                              : "Tip: Double-click any text on the page to edit its text & exact font size (A- / A+) live."}
+                          </p>
                         </div>
                       </CardBlock>
 

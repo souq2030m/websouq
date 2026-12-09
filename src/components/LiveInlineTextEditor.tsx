@@ -250,6 +250,9 @@ type ActiveEditState = {
   el: HTMLElement;
   key: string;
   previousText: string;
+  fontSizePx: number;
+  hadFontOverride: boolean;
+  previousFontOverride?: number;
   rect: { top: number; left: number };
 };
 
@@ -262,6 +265,8 @@ export function LiveInlineTextEditor({ locale }: { locale: Locale }) {
     inlineEditEnabled,
     setInlineTextOverride,
     removeInlineTextOverride,
+    setInlineFontSizeOverride,
+    removeInlineFontSizeOverride,
     notify,
   } = useStoreCustomizer();
 
@@ -270,25 +275,32 @@ export function LiveInlineTextEditor({ locale }: { locale: Locale }) {
   const applyingRef = useRef(false);
 
   const overrides = config.inlineTextOverrides ?? {};
+  const fontOverrides = config.inlineFontSizeOverrides ?? {};
   const overridesRef = useRef(overrides);
+  const fontOverridesRef = useRef(fontOverrides);
   useEffect(() => {
     overridesRef.current = overrides;
   }, [overrides]);
+  useEffect(() => {
+    fontOverridesRef.current = fontOverrides;
+  }, [fontOverrides]);
 
   useEffect(() => {
     activeEditRef.current = activeEdit;
   }, [activeEdit]);
 
-  // Apply all saved text overrides for the current locale & route (runs for ALL visitors)
+  // Apply all saved text & font-size overrides for the current locale & route (runs for ALL visitors)
   const applyOverridesToDom = useCallback(() => {
     if (applyingRef.current) return;
     const currentOverrides = overridesRef.current;
-    const entries = Object.entries(currentOverrides);
-    if (entries.length === 0) return;
+    const currentFontOverrides = fontOverridesRef.current;
+    const textEntries = Object.entries(currentOverrides);
+    const fontEntries = Object.entries(currentFontOverrides);
+    if (textEntries.length === 0 && fontEntries.length === 0) return;
 
     applyingRef.current = true;
     try {
-      for (const [key, value] of entries) {
+      for (const [key, value] of textEntries) {
         if (activeEditRef.current && activeEditRef.current.key === key) continue;
         const el = resolveElementByKey(key, locale, pathname);
         if (!el) continue;
@@ -296,6 +308,18 @@ export function LiveInlineTextEditor({ locale }: { locale: Locale }) {
           el.dataset.souqOrigText = readElementText(el);
         }
         writeElementText(el, value);
+      }
+      for (const [key, sizePx] of fontEntries) {
+        if (activeEditRef.current && activeEditRef.current.key === key) continue;
+        const el = resolveElementByKey(key, locale, pathname);
+        if (!el) continue;
+        if (el.dataset.souqOrigFontSize === undefined) {
+          el.dataset.souqOrigFontSize = el.style.fontSize || "";
+        }
+        const targetSize = `${sizePx}px`;
+        if (el.style.fontSize !== targetSize) {
+          el.style.fontSize = targetSize;
+        }
       }
     } finally {
       applyingRef.current = false;
@@ -327,7 +351,7 @@ export function LiveInlineTextEditor({ locale }: { locale: Locale }) {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       observer.disconnect();
     };
-  }, [applyOverridesToDom, overrides, pathname]);
+  }, [applyOverridesToDom, overrides, fontOverrides, pathname]);
 
   const cleanupEditingElement = useCallback((el: HTMLElement) => {
     el.contentEditable = "false";
@@ -362,14 +386,39 @@ export function LiveInlineTextEditor({ locale }: { locale: Locale }) {
     [cleanupEditingElement, isAr, notify, setInlineTextOverride],
   );
 
+  const adjustActiveFontSize = useCallback(
+    (delta: number) => {
+      const current = activeEditRef.current;
+      if (!current) return;
+      if (current.el.dataset.souqOrigFontSize === undefined) {
+        current.el.dataset.souqOrigFontSize = current.el.style.fontSize || "";
+      }
+      const step = current.fontSizePx >= 64 ? delta * 3 : delta;
+      const nextPx = Math.max(10, Math.min(260, Math.round(current.fontSizePx + step)));
+      current.el.style.fontSize = `${nextPx}px`;
+      setInlineFontSizeOverride(current.key, nextPx);
+      const updated: ActiveEditState = { ...current, fontSizePx: nextPx };
+      activeEditRef.current = updated;
+      setActiveEdit(updated);
+    },
+    [setInlineFontSizeOverride],
+  );
+
   const cancelActiveEdit = useCallback(() => {
     const current = activeEditRef.current;
     if (!current) return;
     writeElementText(current.el, current.previousText);
+    if (current.hadFontOverride && current.previousFontOverride !== undefined) {
+      current.el.style.fontSize = `${current.previousFontOverride}px`;
+      setInlineFontSizeOverride(current.key, current.previousFontOverride);
+    } else if (current.el.dataset.souqOrigFontSize !== undefined) {
+      current.el.style.fontSize = current.el.dataset.souqOrigFontSize;
+      removeInlineFontSizeOverride(current.key);
+    }
     cleanupEditingElement(current.el);
     activeEditRef.current = null;
     setActiveEdit(null);
-  }, [cleanupEditingElement]);
+  }, [cleanupEditingElement, removeInlineFontSizeOverride, setInlineFontSizeOverride]);
 
   const resetActiveEdit = useCallback(() => {
     const current = activeEditRef.current;
@@ -378,12 +427,16 @@ export function LiveInlineTextEditor({ locale }: { locale: Locale }) {
     if (orig !== undefined) {
       writeElementText(current.el, orig);
     }
+    if (current.el.dataset.souqOrigFontSize !== undefined) {
+      current.el.style.fontSize = current.el.dataset.souqOrigFontSize;
+    }
     cleanupEditingElement(current.el);
     removeInlineTextOverride(current.key);
+    removeInlineFontSizeOverride(current.key);
     activeEditRef.current = null;
     setActiveEdit(null);
-    notify(isAr ? "تمت استعادة النص الأصلي" : "Original text restored", "info");
-  }, [cleanupEditingElement, isAr, notify, removeInlineTextOverride]);
+    notify(isAr ? "تمت استعادة النص وحجم الخط الأصلي" : "Original text & size restored", "info");
+  }, [cleanupEditingElement, isAr, notify, removeInlineFontSizeOverride, removeInlineTextOverride]);
 
   // Attach double-click inline editor ONLY for authenticated SuperAdmin
   useEffect(() => {
@@ -436,13 +489,18 @@ export function LiveInlineTextEditor({ locale }: { locale: Locale }) {
       }
 
       const rect = targetEl.getBoundingClientRect();
-      const top = Math.max(12, rect.top - 44);
-      const left = Math.max(12, Math.min(window.innerWidth - 230, rect.left));
+      const top = Math.max(12, rect.top - 48);
+      const left = Math.max(12, Math.min(window.innerWidth - 360, rect.left));
+      const computedSize = Math.round(parseFloat(window.getComputedStyle(targetEl).fontSize) || 16);
+      const existingFontOverride = fontOverridesRef.current[key];
 
       const nextState: ActiveEditState = {
         el: targetEl,
         key,
         previousText,
+        fontSizePx: existingFontOverride ?? computedSize,
+        hadFontOverride: existingFontOverride !== undefined,
+        previousFontOverride: existingFontOverride,
         rect: { top, left },
       };
       activeEditRef.current = nextState;
@@ -507,6 +565,31 @@ export function LiveInlineTextEditor({ locale }: { locale: Locale }) {
             <PencilLine size={12} />
             <span>{isAr ? "تعديل مباشر" : "Live Edit"}</span>
           </span>
+          <span className="h-3.5 w-px bg-white/20" aria-hidden />
+          <div className="inline-flex items-center gap-1">
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => adjustActiveFontSize(-2)}
+              className="rounded-full bg-white/15 px-2 py-0.5 text-[10.5px] font-black text-white transition hover:bg-white/25"
+              title={isAr ? "تصغير الخط" : "Decrease font size"}
+            >
+              A-
+            </button>
+            <span className="min-w-[34px] text-center font-mono text-[10px] font-bold text-[#7CC8CE]">
+              {activeEdit.fontSizePx}px
+            </span>
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => adjustActiveFontSize(2)}
+              className="rounded-full bg-white/15 px-2 py-0.5 text-[10.5px] font-black text-white transition hover:bg-white/25"
+              title={isAr ? "تكبير الخط" : "Increase font size"}
+            >
+              A+
+            </button>
+          </div>
+          <span className="h-3.5 w-px bg-white/20" aria-hidden />
           <button
             type="button"
             onClick={() => commitActiveEdit(true)}
@@ -523,12 +606,12 @@ export function LiveInlineTextEditor({ locale }: { locale: Locale }) {
           >
             <X size={12} />
           </button>
-          {overrides[activeEdit.key] !== undefined ? (
+          {overrides[activeEdit.key] !== undefined || fontOverrides[activeEdit.key] !== undefined ? (
             <button
               type="button"
               onClick={resetActiveEdit}
               className="inline-flex items-center gap-1 rounded-full bg-rose-600/90 px-2 py-1 text-[10.5px] font-bold text-white transition hover:bg-rose-500"
-              title={isAr ? "استعادة النص الأصلي" : "Restore original text"}
+              title={isAr ? "استعادة الأصل" : "Restore original"}
             >
               <RotateCcw size={11} />
             </button>

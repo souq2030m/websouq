@@ -429,6 +429,97 @@ export type HeroSlidesConfig = {
   slider3: string[]; // Charts & Graphs (3 slides, optional background photos)
 };
 
+export type HeroSlideTextOverride = {
+  titleAr?: string;
+  titleEn?: string;
+  subtitleAr?: string;
+  subtitleEn?: string;
+};
+
+export type HeroSlideTextsConfig = {
+  slider1: HeroSlideTextOverride[]; // 4 chapters (Giant Word + Tagline)
+  slider2: HeroSlideTextOverride[]; // 3 slides (Big Headline + Subtitle)
+  slider3: HeroSlideTextOverride[]; // 3 slides (Big Headline + Subtitle)
+};
+
+export const DEFAULT_HERO_SLIDE_TEXTS: HeroSlideTextsConfig = {
+  slider1: [{}, {}, {}, {}],
+  slider2: [{}, {}, {}],
+  slider3: [{}, {}, {}],
+};
+
+export const HERO_SLIDE_PLACEHOLDERS: Record<
+  keyof HeroSlidesConfig,
+  Array<{ titleEn: string; titleAr: string; subtitleEn: string; subtitleAr: string }>
+> = {
+  slider1: [
+    {
+      titleEn: "LAUNCH",
+      titleAr: "التأسيس",
+      subtitleEn: "Launch Your Saudi Store in Minutes — Zero Code.",
+      subtitleAr: "أطلق متجرك في السعودية بدقائق — بدون برمجة.",
+    },
+    {
+      titleEn: "AI STUDIO",
+      titleAr: "الذكاء",
+      subtitleEn: "Turn Every Click Into a Real Sale.",
+      subtitleAr: "ليس مجرد متجر — حوّل كل زيارة إلى مبيعة فعلية.",
+    },
+    {
+      titleEn: "CONTROL",
+      titleAr: "التحكم",
+      subtitleEn: "One Dashboard. Unlimited Growth.",
+      subtitleAr: "لوحة تحكم واحدة. نمو بلا حدود.",
+    },
+    {
+      titleEn: "SCALE",
+      titleAr: "التوسّع",
+      subtitleEn: "Built for Ramadan & National Day Peaks.",
+      subtitleAr: "جاهز لرمضان واليوم الوطني بدون توقف.",
+    },
+  ],
+  slider2: [
+    {
+      titleEn: "Launch Your / Saudi Store / Zero Code.",
+      titleAr: "أطلق متجرك / في السعودية / بدون برمجة.",
+      subtitleEn: "Mada, Apple Pay, Tabby, Tamara & local shipping pre-connected.",
+      subtitleAr: "مدى، Apple Pay، تابي، تمارا وشركات الشحن مربوطة وجاهزة.",
+    },
+    {
+      titleEn: "Turn Every / Single Click / Into a Sale.",
+      titleAr: "حوّل كل / زيارة فوراً / إلى مبيعة.",
+      subtitleEn: "Built-in AI product creatives, WhatsApp ordering & social links.",
+      subtitleAr: "استوديو تصميم بالذكاء الاصطناعي وطلبات واتساب مباشرة.",
+    },
+    {
+      titleEn: "One Cockpit. / Unlimited / Growth.",
+      titleAr: "لوحة واحدة. / نمو سريع / بلا حدود.",
+      subtitleEn: "Manage multiple stores, inventory, coupons & reports.",
+      subtitleAr: "أدر متاجرك والمخزون والكوبونات والتقارير من لوحة واحدة.",
+    },
+  ],
+  slider3: [
+    {
+      titleEn: "Launch Your Store / In Minutes.",
+      titleAr: "أطلق متجرك / خلال دقائق.",
+      subtitleEn: "Mada, Apple Pay, Tabby, Tamara & local Saudi shipping ready.",
+      subtitleAr: "مدى، Apple Pay، تابي، تمارا وشركات الشحن السعودية جاهزة.",
+    },
+    {
+      titleEn: "Turn Every Click / Into a Sale.",
+      titleAr: "حوّل كل زيارة / إلى مبيعة.",
+      subtitleEn: "AI product creatives, WhatsApp ordering & Ramadan campaigns.",
+      subtitleAr: "تصاميم منتجات ذكية وطلبات واتساب وعروض رمضان بضغطة زر.",
+    },
+    {
+      titleEn: "One Dashboard. / Unlimited Growth.",
+      titleAr: "لوحة واحدة. / نمو بلا حدود.",
+      subtitleEn: "Manage stores, stock, coupons & ZATCA reports.",
+      subtitleAr: "أدر متاجرك والمخزون والكوبونات وتقارير الزكاة.",
+    },
+  ],
+};
+
 export const DEFAULT_HERO_SLIDES: HeroSlidesConfig = {
   slider1: [
     "/images/souq-parallax-launch.jpg",
@@ -540,6 +631,7 @@ export type StoreCustomizerConfig = {
   globalAlign: "start" | "center" | "end";
   fontScale: number;
   headingScale: number;
+  heroTitleScale: number;
   buttonShape: ButtonShape;
   buttonBgColor: string;
   buttonTextColor: string;
@@ -559,7 +651,9 @@ export type StoreCustomizerConfig = {
   heroVideoEnabled: boolean;
   heroVideoUrl: string;
   heroSlides: HeroSlidesConfig;
+  heroSlideTexts: HeroSlideTextsConfig;
   inlineTextOverrides: Record<string, string>;
+  inlineFontSizeOverrides: Record<string, number>;
   topbar: TopbarConfig;
   navbar: NavbarConfig;
   system: SystemConfig;
@@ -901,6 +995,7 @@ export const DEFAULT_CUSTOMIZER_CONFIG: StoreCustomizerConfig = {
   globalAlign: "start",
   fontScale: 100,
   headingScale: 100,
+  heroTitleScale: 100,
   buttonShape: "pill",
   buttonBgColor: "",
   buttonTextColor: "",
@@ -920,7 +1015,9 @@ export const DEFAULT_CUSTOMIZER_CONFIG: StoreCustomizerConfig = {
   heroVideoEnabled: false,
   heroVideoUrl: DEFAULT_HERO_VIDEO_URL,
   heroSlides: DEFAULT_HERO_SLIDES,
+  heroSlideTexts: DEFAULT_HERO_SLIDE_TEXTS,
   inlineTextOverrides: {},
+  inlineFontSizeOverrides: {},
   topbar: {
     visible: true,
     bgColor: "",
@@ -1078,10 +1175,17 @@ type CustomizerContextValue = {
     index: number,
     url: string,
   ) => void;
+  updateHeroSlideText: (
+    sliderKey: keyof HeroSlidesConfig,
+    index: number,
+    partial: Partial<HeroSlideTextOverride>,
+  ) => void;
   resetHeroSlides: () => void;
   updateSectionGalleryImage: (id: SectionId, index: number, url: string) => void;
   setInlineTextOverride: (key: string, text: string) => void;
   removeInlineTextOverride: (key: string) => void;
+  setInlineFontSizeOverride: (key: string, sizePx: number) => void;
+  removeInlineFontSizeOverride: (key: string) => void;
   resetAllInlineTextOverrides: () => void;
   copiedStyle: CopiedSectionStyle | null;
   copySectionStyle: (id: SectionId) => void;
@@ -1101,6 +1205,7 @@ type CustomizerContextValue = {
     globalAlign?: "start" | "center" | "end";
     fontScale?: number;
     headingScale?: number;
+    heroTitleScale?: number;
     buttonShape?: ButtonShape;
     buttonBgColor?: string;
     buttonTextColor?: string;
@@ -1305,6 +1410,10 @@ function mergeStoredConfig(raw: unknown): StoreCustomizerConfig {
       typeof parsed.headingScale === "number"
         ? parsed.headingScale
         : DEFAULT_CUSTOMIZER_CONFIG.headingScale,
+    heroTitleScale:
+      typeof parsed.heroTitleScale === "number"
+        ? parsed.heroTitleScale
+        : DEFAULT_CUSTOMIZER_CONFIG.heroTitleScale,
     buttonShape: parsed.buttonShape ?? DEFAULT_CUSTOMIZER_CONFIG.buttonShape,
     buttonBgColor: parsed.buttonBgColor ?? DEFAULT_CUSTOMIZER_CONFIG.buttonBgColor,
     buttonTextColor: parsed.buttonTextColor ?? DEFAULT_CUSTOMIZER_CONFIG.buttonTextColor,
@@ -1353,11 +1462,33 @@ function mergeStoredConfig(raw: unknown): StoreCustomizerConfig {
         return typeof val === "string" ? sanitizeMediaUrl(val) : def;
       }),
     },
+    heroSlideTexts: {
+      slider1: DEFAULT_HERO_SLIDE_TEXTS.slider1.map((_, i) => {
+        const val = parsed.heroSlideTexts?.slider1?.[i];
+        return val && typeof val === "object" ? { ...val } : {};
+      }),
+      slider2: DEFAULT_HERO_SLIDE_TEXTS.slider2.map((_, i) => {
+        const val = parsed.heroSlideTexts?.slider2?.[i];
+        return val && typeof val === "object" ? { ...val } : {};
+      }),
+      slider3: DEFAULT_HERO_SLIDE_TEXTS.slider3.map((_, i) => {
+        const val = parsed.heroSlideTexts?.slider3?.[i];
+        return val && typeof val === "object" ? { ...val } : {};
+      }),
+    },
     inlineTextOverrides:
       parsed.inlineTextOverrides && typeof parsed.inlineTextOverrides === "object"
         ? Object.fromEntries(
             Object.entries(parsed.inlineTextOverrides).filter(
               ([k, v]) => typeof k === "string" && typeof v === "string",
+            ),
+          )
+        : {},
+    inlineFontSizeOverrides:
+      parsed.inlineFontSizeOverrides && typeof parsed.inlineFontSizeOverrides === "object"
+        ? Object.fromEntries(
+            Object.entries(parsed.inlineFontSizeOverrides).filter(
+              ([k, v]) => typeof k === "string" && typeof v === "number" && v >= 10 && v <= 260,
             ),
           )
         : {},
@@ -1664,8 +1795,20 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
     root.dataset.animations = config.animationsEnabled ? "on" : "off";
 
     // Live Typography Scale
-    root.style.fontSize = `${Math.max(85, Math.min(118, config.fontScale))}%`;
-    root.style.setProperty("--souq-heading-scale", String(config.headingScale / 100));
+    root.style.fontSize = `${Math.max(75, Math.min(135, config.fontScale))}%`;
+    root.style.setProperty(
+      "--souq-heading-scale",
+      String(Math.max(60, Math.min(160, config.headingScale)) / 100),
+    );
+    root.style.setProperty(
+      "--souq-hero-title-scale",
+      String(Math.max(40, Math.min(160, config.heroTitleScale ?? 100)) / 100),
+    );
+    if (config.headingScale !== 100) {
+      root.dataset.hasHeadingScale = "true";
+    } else {
+      delete root.dataset.hasHeadingScale;
+    }
 
     // Live Global Button & Hover Colors
     if (config.buttonBgColor) {
@@ -1914,6 +2057,7 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       globalAlign?: "start" | "center" | "end";
       fontScale?: number;
       headingScale?: number;
+      heroTitleScale?: number;
       buttonShape?: ButtonShape;
       buttonBgColor?: string;
       buttonTextColor?: string;
@@ -2599,6 +2743,33 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const updateHeroSlideText = useCallback(
+    (
+      sliderKey: keyof HeroSlidesConfig,
+      index: number,
+      partial: Partial<HeroSlideTextOverride>,
+    ) => {
+      setConfig((prev) => {
+        const currentArr = [
+          ...(prev.heroSlideTexts?.[sliderKey] ?? DEFAULT_HERO_SLIDE_TEXTS[sliderKey]),
+        ];
+        if (index < 0 || index >= currentArr.length) return prev;
+        currentArr[index] = {
+          ...(currentArr[index] ?? {}),
+          ...partial,
+        };
+        return {
+          ...prev,
+          heroSlideTexts: {
+            ...(prev.heroSlideTexts ?? DEFAULT_HERO_SLIDE_TEXTS),
+            [sliderKey]: currentArr,
+          },
+        };
+      });
+    },
+    [],
+  );
+
   const resetHeroSlides = useCallback(() => {
     setConfig((prev) => ({
       ...prev,
@@ -2606,6 +2777,11 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
         slider1: [...DEFAULT_HERO_SLIDES.slider1],
         slider2: [...DEFAULT_HERO_SLIDES.slider2],
         slider3: [...DEFAULT_HERO_SLIDES.slider3],
+      },
+      heroSlideTexts: {
+        slider1: [{}, {}, {}, {}],
+        slider2: [{}, {}, {}],
+        slider3: [{}, {}, {}],
       },
     }));
   }, []);
@@ -2654,10 +2830,34 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const setInlineFontSizeOverride = useCallback((key: string, sizePx: number) => {
+    if (!key) return;
+    const clamped = Math.max(10, Math.min(260, Math.round(sizePx)));
+    setConfig((prev) => ({
+      ...prev,
+      inlineFontSizeOverrides: {
+        ...(prev.inlineFontSizeOverrides ?? {}),
+        [key]: clamped,
+      },
+    }));
+  }, []);
+
+  const removeInlineFontSizeOverride = useCallback((key: string) => {
+    setConfig((prev) => {
+      const next = { ...(prev.inlineFontSizeOverrides ?? {}) };
+      delete next[key];
+      return {
+        ...prev,
+        inlineFontSizeOverrides: next,
+      };
+    });
+  }, []);
+
   const resetAllInlineTextOverrides = useCallback(() => {
     setConfig((prev) => ({
       ...prev,
       inlineTextOverrides: {},
+      inlineFontSizeOverrides: {},
     }));
   }, []);
 
@@ -2720,10 +2920,13 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       inlineEditEnabled,
       setInlineEditEnabled,
       updateHeroSlideImage,
+      updateHeroSlideText,
       resetHeroSlides,
       updateSectionGalleryImage,
       setInlineTextOverride,
       removeInlineTextOverride,
+      setInlineFontSizeOverride,
+      removeInlineFontSizeOverride,
       resetAllInlineTextOverrides,
       copiedStyle,
       copySectionStyle,
@@ -2807,10 +3010,13 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       editOverlay,
       inlineEditEnabled,
       updateHeroSlideImage,
+      updateHeroSlideText,
       resetHeroSlides,
       updateSectionGalleryImage,
       setInlineTextOverride,
       removeInlineTextOverride,
+      setInlineFontSizeOverride,
+      removeInlineFontSizeOverride,
       resetAllInlineTextOverrides,
       copiedStyle,
       copySectionStyle,
