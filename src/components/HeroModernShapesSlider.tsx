@@ -161,6 +161,20 @@ export function HeroModernShapesSlider({
   const showSecondary = config.heroShowSecondaryBtn ?? true;
   const secondaryHref = config.heroSecondaryBtnUrl?.trim() || `/${locale}/themes`;
 
+  const heroAlign = config.sections.hero?.align ?? "inherit";
+  const copyAlignClass =
+    heroAlign === "center"
+      ? "text-center flex flex-col items-center"
+      : heroAlign === "end"
+        ? "text-end flex flex-col items-end"
+        : "text-start";
+  const btnAlignClass =
+    heroAlign === "center"
+      ? "justify-center"
+      : heroAlign === "end"
+        ? "justify-end"
+        : "justify-start";
+
   return (
     <section
       id="hero"
@@ -210,6 +224,7 @@ export function HeroModernShapesSlider({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.45, ease: easeOutExpo }}
+              className={copyAlignClass}
             >
               <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 ring-1 ring-white/15">
                 <Sparkles size={12} style={{ color: slide.accent }} />
@@ -244,7 +259,7 @@ export function HeroModernShapesSlider({
               </p>
 
               {showPrimary || showSecondary ? (
-                <div className="mt-7 flex flex-wrap items-center gap-3">
+                <div className={`mt-7 flex flex-wrap items-center gap-3 ${btnAlignClass}`}>
                   {showPrimary ? (
                     <a
                       href={primaryHref}

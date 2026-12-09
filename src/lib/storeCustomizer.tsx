@@ -676,6 +676,7 @@ export type StoreCustomizerConfig = {
   inlineTextOverrides: Record<string, string>;
   inlineFontSizeOverrides: Record<string, number>;
   inlineOffsetYOverrides: Record<string, number>;
+  inlineTextAlignOverrides: Record<string, "left" | "center" | "right">;
   topbar: TopbarConfig;
   navbar: NavbarConfig;
   system: SystemConfig;
@@ -1050,6 +1051,7 @@ export const DEFAULT_CUSTOMIZER_CONFIG: StoreCustomizerConfig = {
   inlineTextOverrides: {},
   inlineFontSizeOverrides: {},
   inlineOffsetYOverrides: {},
+  inlineTextAlignOverrides: {},
   topbar: {
     visible: true,
     bgColor: "",
@@ -1225,6 +1227,8 @@ type CustomizerContextValue = {
   removeInlineFontSizeOverride: (key: string) => void;
   setInlineOffsetYOverride: (key: string, offsetPx: number) => void;
   removeInlineOffsetYOverride: (key: string) => void;
+  setInlineTextAlignOverride: (key: string, align: "left" | "center" | "right") => void;
+  removeInlineTextAlignOverride: (key: string) => void;
   resetAllInlineTextOverrides: () => void;
   copiedStyle: CopiedSectionStyle | null;
   copySectionStyle: (id: SectionId) => void;
@@ -1587,6 +1591,15 @@ function mergeStoredConfig(raw: unknown): StoreCustomizerConfig {
         ? Object.fromEntries(
             Object.entries(parsed.inlineOffsetYOverrides).filter(
               ([k, v]) => typeof k === "string" && typeof v === "number" && v >= -400 && v <= 400,
+            ),
+          )
+        : {},
+    inlineTextAlignOverrides:
+      parsed.inlineTextAlignOverrides && typeof parsed.inlineTextAlignOverrides === "object"
+        ? Object.fromEntries(
+            Object.entries(parsed.inlineTextAlignOverrides).filter(
+              ([k, v]) =>
+                typeof k === "string" && (v === "left" || v === "center" || v === "right"),
             ),
           )
         : {},
@@ -3031,12 +3044,38 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const setInlineTextAlignOverride = useCallback(
+    (key: string, align: "left" | "center" | "right") => {
+      if (!key) return;
+      setConfig((prev) => ({
+        ...prev,
+        inlineTextAlignOverrides: {
+          ...(prev.inlineTextAlignOverrides ?? {}),
+          [key]: align,
+        },
+      }));
+    },
+    [],
+  );
+
+  const removeInlineTextAlignOverride = useCallback((key: string) => {
+    setConfig((prev) => {
+      const next = { ...(prev.inlineTextAlignOverrides ?? {}) };
+      delete next[key];
+      return {
+        ...prev,
+        inlineTextAlignOverrides: next,
+      };
+    });
+  }, []);
+
   const resetAllInlineTextOverrides = useCallback(() => {
     setConfig((prev) => ({
       ...prev,
       inlineTextOverrides: {},
       inlineFontSizeOverrides: {},
       inlineOffsetYOverrides: {},
+      inlineTextAlignOverrides: {},
     }));
   }, []);
 
@@ -3109,6 +3148,8 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       removeInlineFontSizeOverride,
       setInlineOffsetYOverride,
       removeInlineOffsetYOverride,
+      setInlineTextAlignOverride,
+      removeInlineTextAlignOverride,
       resetAllInlineTextOverrides,
       copiedStyle,
       copySectionStyle,
@@ -3202,6 +3243,8 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       removeInlineFontSizeOverride,
       setInlineOffsetYOverride,
       removeInlineOffsetYOverride,
+      setInlineTextAlignOverride,
+      removeInlineTextAlignOverride,
       resetAllInlineTextOverrides,
       copiedStyle,
       copySectionStyle,

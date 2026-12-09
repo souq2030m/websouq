@@ -1950,9 +1950,29 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
 
                                     <div className="space-y-1.5 border-t border-[#112E4D]/8 pt-2">
                                       <div>
-                                        <span className="mb-0.5 block text-[9.5px] font-extrabold text-[#5A758D]">
-                                          {isAr ? "العنوان الكبير (Big Title)" : "Hero Hook Big Title"}
-                                        </span>
+                                        <div className="mb-0.5 flex items-center justify-between">
+                                          <span className="text-[9.5px] font-extrabold text-[#5A758D]">
+                                            {isAr ? "العنوان الكبير (Big Title)" : "Hero Hook Big Title"}
+                                          </span>
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              const txt =
+                                                (isAr
+                                                  ? config.heroSlideTexts?.slider2?.[0]?.titleAr
+                                                  : config.heroSlideTexts?.slider2?.[0]?.titleEn) ||
+                                                (isAr
+                                                  ? "أطلق متجرك / بدون برمجة."
+                                                  : "Launch Your Store / Zero Code.");
+                                              void navigator.clipboard.writeText(txt);
+                                              notify(isAr ? "تم نسخ النص" : "Text copied!", "success");
+                                            }}
+                                            className="inline-flex items-center gap-1 rounded bg-[#F4F8FA] px-1.5 py-0.5 text-[9px] font-bold text-[#112E4D] hover:bg-[#E7F2F5]"
+                                          >
+                                            <Copy size={9} />
+                                            <span>{isAr ? "نسخ" : "Copy"}</span>
+                                          </button>
+                                        </div>
                                         <input
                                           type="text"
                                           value={
@@ -2170,11 +2190,33 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                                       {/* Big Title + Subtitle inputs for this slide */}
                                       <div className="space-y-1.5 border-t border-[#112E4D]/8 pt-2">
                                         <div>
-                                          <span className="mb-0.5 block text-[9.5px] font-extrabold text-[#5A758D]">
-                                            {isAr
-                                              ? "العنوان الكبير (Big Title)"
-                                              : "Big Title"}
-                                          </span>
+                                          <div className="mb-0.5 flex items-center justify-between">
+                                            <span className="text-[9.5px] font-extrabold text-[#5A758D]">
+                                              {isAr
+                                                ? "العنوان الكبير (Big Title)"
+                                                : "Big Title"}
+                                            </span>
+                                            <button
+                                              type="button"
+                                              onClick={() => {
+                                                const txt =
+                                                  titleVal ||
+                                                  (placeholder
+                                                    ? isAr
+                                                      ? placeholder.titleAr
+                                                      : placeholder.titleEn
+                                                    : "");
+                                                if (txt) {
+                                                  void navigator.clipboard.writeText(txt);
+                                                  notify(isAr ? "تم نسخ العنوان" : "Title copied!", "success");
+                                                }
+                                              }}
+                                              className="inline-flex items-center gap-1 rounded bg-[#F4F8FA] px-1.5 py-0.5 text-[9px] font-bold text-[#112E4D] hover:bg-[#E7F2F5]"
+                                            >
+                                              <Copy size={9} />
+                                              <span>{isAr ? "نسخ" : "Copy"}</span>
+                                            </button>
+                                          </div>
                                           <input
                                             type="text"
                                             value={titleVal}

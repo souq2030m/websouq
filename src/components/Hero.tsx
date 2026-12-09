@@ -1821,6 +1821,15 @@ function ParallaxChapterSlide({
   const primaryBtnHref = heroCfg.heroPrimaryBtnUrl?.trim() || installHref;
   const showSecondaryBtn = heroCfg.heroShowSecondaryBtn ?? true;
   const secondaryBtnHref = heroCfg.heroSecondaryBtnUrl?.trim() || `/${locale}/themes`;
+  const heroAlign = heroCfg.sections.hero?.align ?? "inherit";
+  const heroWordAlignClass =
+    heroAlign === "start" ? "text-start" : heroAlign === "end" ? "text-end" : "text-center";
+  const heroStoryAlignClass =
+    heroAlign === "start"
+      ? "items-start text-start"
+      : heroAlign === "end"
+        ? "items-end text-end"
+        : "items-center text-center";
 
   const imageSrc = overrideImage || chapter.image;
   const tagline = overrideTitle || (isAr ? chapter.taglineAr : chapter.taglineEn);
@@ -1939,7 +1948,7 @@ function ParallaxChapterSlide({
       >
         <motion.div
           style={{ y: wordY, opacity: wordOpacity }}
-          className="w-full text-center will-change-transform"
+          className={`w-full will-change-transform ${heroWordAlignClass}`}
         >
           <span
             className="font-display inline-block font-black uppercase leading-[0.9] tracking-[-0.03em] text-white"
@@ -1956,7 +1965,7 @@ function ParallaxChapterSlide({
       {/* PLANE 4: DEDICATED BOTTOM-CENTER EDITORIAL STORY BLOCK — Strictly below giant word! */}
       <motion.div
         style={{ y: contentY }}
-        className="relative z-20 mx-auto flex w-full max-w-2xl flex-col items-center pt-5 text-center will-change-transform"
+        className={`relative z-20 mx-auto flex w-full max-w-2xl flex-col pt-5 will-change-transform ${heroStoryAlignClass}`}
       >
         <span className="mb-2.5 text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#7CC8CE]">
           {isAr ? chapter.badgeAr : chapter.badgeEn}

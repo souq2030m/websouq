@@ -89,6 +89,20 @@ export function HeroCinemaVideoSlider({
   const showSecondary = config.heroShowSecondaryBtn ?? true;
   const secondaryHref = config.heroSecondaryBtnUrl?.trim() || `/${locale}/themes`;
 
+  const heroAlign = config.sections.hero?.align ?? "inherit";
+  const alignWrapperClass =
+    heroAlign === "start"
+      ? "items-start text-start"
+      : heroAlign === "end"
+        ? "items-end text-end"
+        : "items-center text-center";
+  const alignBtnClass =
+    heroAlign === "start"
+      ? "justify-start"
+      : heroAlign === "end"
+        ? "justify-end"
+        : "justify-center";
+
   return (
     <section
       id="hero"
@@ -143,12 +157,12 @@ export function HeroCinemaVideoSlider({
       ) : null}
 
       {/* SINGLE-SLIDE MINIMAL HOOK CONTENT */}
-      <div className="souq-container relative z-10 mx-auto flex max-w-4xl flex-col items-center text-center">
+      <div className={`souq-container relative z-10 mx-auto flex max-w-4xl flex-col ${alignWrapperClass}`}>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: easeOutExpo }}
-          className="flex flex-col items-center"
+          className={`flex w-full flex-col ${alignWrapperClass}`}
         >
           <h1
             className="font-display font-black leading-[1.02] tracking-[-0.03em] text-white [text-wrap:balance]"
@@ -173,7 +187,7 @@ export function HeroCinemaVideoSlider({
           </p>
 
           {showPrimary || showSecondary ? (
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+            <div className={`mt-8 flex flex-wrap items-center gap-3.5 ${alignBtnClass}`}>
               {showPrimary ? (
                 <a
                   href={primaryHref}
