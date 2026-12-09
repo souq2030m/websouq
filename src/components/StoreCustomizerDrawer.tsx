@@ -59,6 +59,8 @@ import {
   PRICING_STYLE_PRESETS,
   SECTION_GALLERY_SLOTS,
   SECTION_META,
+  TOP_GOOGLE_FONTS_AR,
+  TOP_GOOGLE_FONTS_EN,
   useStoreCustomizer,
   type BgImagePosition,
   type BgImageRepeat,
@@ -3578,6 +3580,119 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                               </button>
                             );
                           })}
+                        </div>
+                      </CardBlock>
+
+                      {/* Global Google Fonts Picker (Top 5 Arabic + Top 5 English + Any Custom Google Font) */}
+                      <CardBlock
+                        title={
+                          isAr
+                            ? "خطوط الموقع (Google Fonts عربي وإنجليزي)"
+                            : "Global Google Fonts (AR & EN)"
+                        }
+                        action={
+                          config.fontFamilyEn || config.fontFamilyAr ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                updateGlobalStyle({ fontFamilyEn: "", fontFamilyAr: "" });
+                                notify(
+                                  isAr ? "تمت استعادة الخطوط الافتراضية" : "Default fonts restored",
+                                  "info",
+                                );
+                              }}
+                              className="text-[10.5px] font-bold text-[#DC2626] hover:underline"
+                            >
+                              {isAr ? "افتراضي" : "Reset"}
+                            </button>
+                          ) : null
+                        }
+                      >
+                        <div className="space-y-3">
+                          {/* English Top 5 Google Fonts + Custom */}
+                          <div className="space-y-1.5 rounded-xl bg-[#F4F8FA] p-2.5">
+                            <span className="block text-[10px] font-black text-[#112E4D]">
+                              {isAr ? "خطوط الإنجليزية (أفضل 5 خطوط)" : "English Fonts (Top 5 Google Fonts)"}
+                            </span>
+                            <div className="flex flex-wrap gap-1">
+                              {TOP_GOOGLE_FONTS_EN.map((font) => {
+                                const active =
+                                  (config.fontFamilyEn || "Plus Jakarta Sans").toLowerCase() ===
+                                  font.toLowerCase();
+                                return (
+                                  <button
+                                    key={`en-f-${font}`}
+                                    type="button"
+                                    onClick={() => {
+                                      updateGlobalStyle({ fontFamilyEn: font });
+                                      notify(`English font: ${font}`, "success");
+                                    }}
+                                    className={`rounded-lg px-2 py-1 text-[10px] font-extrabold transition ${
+                                      active
+                                        ? "bg-[#112E4D] text-white"
+                                        : "bg-white text-[#112E4D] hover:bg-[#E7F2F5]"
+                                    }`}
+                                  >
+                                    {font}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            <input
+                              type="text"
+                              value={config.fontFamilyEn ?? ""}
+                              onChange={(e) =>
+                                updateGlobalStyle({ fontFamilyEn: e.target.value })
+                              }
+                              dir="ltr"
+                              placeholder="Or type any Google Font (e.g. DM Sans, Rubik)..."
+                              className="w-full rounded-lg bg-white px-2.5 py-1.5 text-[10.5px] font-semibold text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10 focus:ring-[#2E7F8C]"
+                            />
+                          </div>
+
+                          {/* Arabic Top 5 Google Fonts + Custom */}
+                          <div className="space-y-1.5 rounded-xl bg-[#F4F8FA] p-2.5">
+                            <span className="block text-[10px] font-black text-[#112E4D]">
+                              {isAr ? "خطوط العربية (أفضل 5 خطوط)" : "Arabic Fonts (Top 5 Google Fonts)"}
+                            </span>
+                            <div className="flex flex-wrap gap-1">
+                              {TOP_GOOGLE_FONTS_AR.map((font) => {
+                                const active =
+                                  (config.fontFamilyAr || "Cairo").toLowerCase() ===
+                                  font.toLowerCase();
+                                return (
+                                  <button
+                                    key={`ar-f-${font}`}
+                                    type="button"
+                                    onClick={() => {
+                                      updateGlobalStyle({ fontFamilyAr: font });
+                                      notify(
+                                        isAr ? `الخط العربي: ${font}` : `Arabic font: ${font}`,
+                                        "success",
+                                      );
+                                    }}
+                                    className={`rounded-lg px-2 py-1 text-[10px] font-extrabold transition ${
+                                      active
+                                        ? "bg-[#112E4D] text-white"
+                                        : "bg-white text-[#112E4D] hover:bg-[#E7F2F5]"
+                                    }`}
+                                  >
+                                    {font}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            <input
+                              type="text"
+                              value={config.fontFamilyAr ?? ""}
+                              onChange={(e) =>
+                                updateGlobalStyle({ fontFamilyAr: e.target.value })
+                              }
+                              dir="ltr"
+                              placeholder="Or type any Arabic Google Font (e.g. Readex Pro, Alexandria)..."
+                              className="w-full rounded-lg bg-white px-2.5 py-1.5 text-[10.5px] font-semibold text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10 focus:ring-[#2E7F8C]"
+                            />
+                          </div>
                         </div>
                       </CardBlock>
 

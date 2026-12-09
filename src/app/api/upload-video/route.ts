@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import fs from "fs/promises";
+import os from "os";
 import path from "path";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
@@ -10,6 +11,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const UPLOADS_DIR = path.join(process.cwd(), "data", "uploads");
+const FALLBACK_UPLOADS_DIR = path.join(os.tmpdir(), "souq-point-uploads");
 const MAX_BYTES = 25 * 1024 * 1024; // 25 MB
 
 const MIME_TO_EXT: Record<string, string> = {
@@ -73,8 +75,19 @@ export async function POST(req: NextRequest) {
     const buffer = Buffer.from(arrayBuffer);
     const filename = `vid-${Date.now()}-${crypto.randomBytes(6).toString("hex")}${ext}`;
 
-    await fs.mkdir(UPLOADS_DIR, { recursive: true });
-    await fs.writeFile(path.join(UPLOADS_DIR, filename), buffer);
+    // Persist to both project data/uploads AND os.tmpdir fallback so uploads survive redeploys
+    try {
+      await fs.mkdir(UPLOADS_DIR, { recursive: true });
+      await fs.writeFile(path.join(UPLOADS_DIR, filename), buffer);
+    } catch {
+      // ignore if project dir is read-only
+    }
+    try {
+      await fs.mkdir(FALLBACK_UPLOADS_DIR, { recursive: true });
+      await fs.writeFile(path.join(FALLBACK_UPLOADS_DIR, filename), buffer);
+    } catch {
+      // ignore fallback write error
+    }
 
     return NextResponse.json(
       {

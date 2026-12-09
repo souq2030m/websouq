@@ -131,6 +131,22 @@ export type LogoMode = "official" | "monogram" | "custom";
 export type ShadowStrength = "soft" | "medium" | "strong";
 export type HeroShapeStyle = "auto" | "arch" | "diagonal" | "organic" | "circle" | "hexagon";
 
+export const TOP_GOOGLE_FONTS_EN = [
+  "Plus Jakarta Sans",
+  "Inter",
+  "Poppins",
+  "Montserrat",
+  "Outfit",
+] as const;
+
+export const TOP_GOOGLE_FONTS_AR = [
+  "Cairo",
+  "Tajawal",
+  "IBM Plex Sans Arabic",
+  "Almarai",
+  "Changa",
+] as const;
+
 export type SectionId =
   | "hero"
   | "counters"
@@ -647,6 +663,8 @@ export type StoreCustomizerConfig = {
   mobileFontScale: number;
   mobileHeadingScale: number;
   mobileHeroTitleScale: number;
+  fontFamilyEn: string;
+  fontFamilyAr: string;
   buttonShape: ButtonShape;
   buttonBgColor: string;
   buttonTextColor: string;
@@ -1022,6 +1040,8 @@ export const DEFAULT_CUSTOMIZER_CONFIG: StoreCustomizerConfig = {
   mobileFontScale: 100,
   mobileHeadingScale: 100,
   mobileHeroTitleScale: 100,
+  fontFamilyEn: "",
+  fontFamilyAr: "",
   buttonShape: "pill",
   buttonBgColor: "",
   buttonTextColor: "",
@@ -1252,6 +1272,8 @@ type CustomizerContextValue = {
     mobileFontScale?: number;
     mobileHeadingScale?: number;
     mobileHeroTitleScale?: number;
+    fontFamilyEn?: string;
+    fontFamilyAr?: string;
     buttonShape?: ButtonShape;
     buttonBgColor?: string;
     buttonTextColor?: string;
@@ -1481,6 +1503,14 @@ function mergeStoredConfig(raw: unknown): StoreCustomizerConfig {
       typeof parsed.mobileHeroTitleScale === "number"
         ? parsed.mobileHeroTitleScale
         : DEFAULT_CUSTOMIZER_CONFIG.mobileHeroTitleScale,
+    fontFamilyEn:
+      typeof parsed.fontFamilyEn === "string"
+        ? parsed.fontFamilyEn.trim().slice(0, 60)
+        : DEFAULT_CUSTOMIZER_CONFIG.fontFamilyEn,
+    fontFamilyAr:
+      typeof parsed.fontFamilyAr === "string"
+        ? parsed.fontFamilyAr.trim().slice(0, 60)
+        : DEFAULT_CUSTOMIZER_CONFIG.fontFamilyAr,
     buttonShape: parsed.buttonShape ?? DEFAULT_CUSTOMIZER_CONFIG.buttonShape,
     buttonBgColor: parsed.buttonBgColor ?? DEFAULT_CUSTOMIZER_CONFIG.buttonBgColor,
     buttonTextColor: parsed.buttonTextColor ?? DEFAULT_CUSTOMIZER_CONFIG.buttonTextColor,
@@ -1936,6 +1966,48 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
     if (mobHero !== 100) root.dataset.hasMobileHeroTitleScale = "true";
     else delete root.dataset.hasMobileHeroTitleScale;
 
+    // Live Custom Google Fonts (English & Arabic)
+    const cleanFontEn = (config.fontFamilyEn || "").replace(/[^a-zA-Z0-9\s-]/g, "").trim();
+    const cleanFontAr = (config.fontFamilyAr || "").replace(/[^a-zA-Z0-9\s-]/g, "").trim();
+    const familiesToLoad: string[] = [];
+    if (cleanFontEn) {
+      familiesToLoad.push(
+        `family=${encodeURIComponent(cleanFontEn)}:wght@400;500;600;700;800;900`,
+      );
+      const stackEn = `"${cleanFontEn}", system-ui, -apple-system, sans-serif`;
+      root.style.setProperty("--font-body-en", stackEn);
+      root.style.setProperty("--font-display-en", stackEn);
+    } else {
+      root.style.removeProperty("--font-body-en");
+      root.style.removeProperty("--font-display-en");
+    }
+    if (cleanFontAr) {
+      familiesToLoad.push(
+        `family=${encodeURIComponent(cleanFontAr)}:wght@400;500;600;700;800;900`,
+      );
+      const stackAr = `"${cleanFontAr}", system-ui, -apple-system, sans-serif`;
+      root.style.setProperty("--font-body-ar", stackAr);
+      root.style.setProperty("--font-display-ar", stackAr);
+    } else {
+      root.style.removeProperty("--font-body-ar");
+      root.style.removeProperty("--font-display-ar");
+    }
+    const existingLink = document.getElementById("souq-dynamic-gfonts") as HTMLLinkElement | null;
+    if (familiesToLoad.length > 0) {
+      const href = `https://fonts.googleapis.com/css2?${familiesToLoad.join("&")}&display=swap`;
+      if (existingLink) {
+        if (existingLink.href !== href) existingLink.href = href;
+      } else {
+        const link = document.createElement("link");
+        link.id = "souq-dynamic-gfonts";
+        link.rel = "stylesheet";
+        link.href = href;
+        document.head.appendChild(link);
+      }
+    } else if (existingLink) {
+      existingLink.remove();
+    }
+
     // Live Global Button & Hover Colors
     if (config.buttonBgColor) {
       root.dataset.hasCustomBtnBg = "true";
@@ -2193,6 +2265,8 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       mobileFontScale?: number;
       mobileHeadingScale?: number;
       mobileHeroTitleScale?: number;
+      fontFamilyEn?: string;
+      fontFamilyAr?: string;
       buttonShape?: ButtonShape;
       buttonBgColor?: string;
       buttonTextColor?: string;

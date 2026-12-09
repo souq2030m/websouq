@@ -56,10 +56,22 @@ export function HeroCinemaVideoSlider({
   const isAr = locale === "ar";
   const { config } = useStoreCustomizer();
   const [muted, setMuted] = useState(true);
+  const [videoFailed, setVideoFailed] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const videoUrl = config.heroVideoUrl || DEFAULT_HERO_VIDEO_URL;
   const resolved = useMemo(() => resolveHeroVideoSource(videoUrl), [videoUrl]);
+
+  useEffect(() => {
+    setVideoFailed(false);
+  }, [videoUrl]);
+
+  const effectiveDirectSrc =
+    resolved.kind === "direct"
+      ? videoFailed && resolved.src !== DEFAULT_HERO_VIDEO_URL
+        ? DEFAULT_HERO_VIDEO_URL
+        : resolved.src
+      : DEFAULT_HERO_VIDEO_URL;
 
   useEffect(() => {
     if (videoRef.current) {
@@ -123,13 +135,16 @@ export function HeroCinemaVideoSlider({
         ) : (
           <video
             ref={videoRef}
-            key={resolved.src}
-            src={resolved.src}
+            key={effectiveDirectSrc}
+            src={effectiveDirectSrc}
             autoPlay
             loop
             muted={muted}
             playsInline
             preload="auto"
+            onError={() => {
+              if (!videoFailed) setVideoFailed(true);
+            }}
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
         )}

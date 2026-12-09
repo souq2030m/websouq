@@ -5032,7 +5032,8 @@ html[data-has-page-bg-image="true"] .souq-section:not(.hero-modern) {
   right: auto !important;
   bottom: auto !important;
   inset-inline: auto !important;
-  transform: none;
+  margin: 0 !important;
+  transform: none !important;
   pointer-events: auto;
   border: none !important;
   background: var(--souq-primary) !important;
