@@ -5240,6 +5240,24 @@ html[data-has-heading-scale="true"] .souq-section h3 {
   font-size: calc(1.25rem * var(--souq-heading-scale, 1)) !important;
 }
 
+/* Dedicated Mobile Device Typography Scales (only applies on mobile < 768px) */
+@media (max-width: 767px) {
+  html[data-has-mobile-font-scale="true"] {
+    font-size: var(--souq-mobile-font-scale, 100%) !important;
+  }
+  html[data-has-mobile-hero-title-scale="true"] {
+    --souq-hero-title-scale: var(--souq-mobile-hero-title-scale, 1);
+  }
+  html[data-has-mobile-heading-scale="true"] .souq-section h1,
+  html[data-has-mobile-heading-scale="true"] .souq-section h2,
+  html[data-has-mobile-heading-scale="true"] .souq-section .souq-title {
+    font-size: calc(clamp(1.45rem, 6vw, 2.25rem) * var(--souq-mobile-heading-scale, 1)) !important;
+  }
+  html[data-has-mobile-heading-scale="true"] .souq-section h3 {
+    font-size: calc(1.15rem * var(--souq-mobile-heading-scale, 1)) !important;
+  }
+}
+
 /* Global Button Shape (Pill / Rounded / Sharp) across Home, Hero, Header & Inner Pages */
 html[data-button-shape="pill"] .btn,
 html[data-button-shape="pill"] .header-btn,

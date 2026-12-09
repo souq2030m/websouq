@@ -442,6 +442,12 @@ export type HeroSlideTextsConfig = {
   slider3: HeroSlideTextOverride[]; // 3 slides (Big Headline + Subtitle)
 };
 
+export const DEFAULT_HERO_SLIDES_MOBILE: HeroSlidesConfig = {
+  slider1: ["", "", "", ""],
+  slider2: ["", "", ""],
+  slider3: ["", "", ""],
+};
+
 export const DEFAULT_HERO_SLIDE_TEXTS: HeroSlideTextsConfig = {
   slider1: [{}, {}, {}, {}],
   slider2: [{}, {}, {}],
@@ -593,6 +599,7 @@ export type SectionConfig = {
   layout: LayoutVariant;
   bgColor: string;
   bgImage: string;
+  mobileBgImage?: string;
   bgImageSize: BgImageSize;
   bgImagePosition: BgImagePosition;
   bgImageRepeat: BgImageRepeat;
@@ -632,6 +639,9 @@ export type StoreCustomizerConfig = {
   fontScale: number;
   headingScale: number;
   heroTitleScale: number;
+  mobileFontScale: number;
+  mobileHeadingScale: number;
+  mobileHeroTitleScale: number;
   buttonShape: ButtonShape;
   buttonBgColor: string;
   buttonTextColor: string;
@@ -651,6 +661,7 @@ export type StoreCustomizerConfig = {
   heroVideoEnabled: boolean;
   heroVideoUrl: string;
   heroSlides: HeroSlidesConfig;
+  heroSlidesMobile: HeroSlidesConfig;
   heroSlideTexts: HeroSlideTextsConfig;
   inlineTextOverrides: Record<string, string>;
   inlineFontSizeOverrides: Record<string, number>;
@@ -997,6 +1008,9 @@ export const DEFAULT_CUSTOMIZER_CONFIG: StoreCustomizerConfig = {
   fontScale: 100,
   headingScale: 100,
   heroTitleScale: 100,
+  mobileFontScale: 100,
+  mobileHeadingScale: 100,
+  mobileHeroTitleScale: 100,
   buttonShape: "pill",
   buttonBgColor: "",
   buttonTextColor: "",
@@ -1016,6 +1030,7 @@ export const DEFAULT_CUSTOMIZER_CONFIG: StoreCustomizerConfig = {
   heroVideoEnabled: false,
   heroVideoUrl: DEFAULT_HERO_VIDEO_URL,
   heroSlides: DEFAULT_HERO_SLIDES,
+  heroSlidesMobile: DEFAULT_HERO_SLIDES_MOBILE,
   heroSlideTexts: DEFAULT_HERO_SLIDE_TEXTS,
   inlineTextOverrides: {},
   inlineFontSizeOverrides: {},
@@ -1177,6 +1192,11 @@ type CustomizerContextValue = {
     index: number,
     url: string,
   ) => void;
+  updateHeroSlideMobileImage: (
+    sliderKey: keyof HeroSlidesConfig,
+    index: number,
+    url: string,
+  ) => void;
   updateHeroSlideText: (
     sliderKey: keyof HeroSlidesConfig,
     index: number,
@@ -1210,6 +1230,9 @@ type CustomizerContextValue = {
     fontScale?: number;
     headingScale?: number;
     heroTitleScale?: number;
+    mobileFontScale?: number;
+    mobileHeadingScale?: number;
+    mobileHeroTitleScale?: number;
     buttonShape?: ButtonShape;
     buttonBgColor?: string;
     buttonTextColor?: string;
@@ -1361,6 +1384,10 @@ function mergeStoredConfig(raw: unknown): StoreCustomizerConfig {
             incoming.bgImage !== undefined
               ? sanitizeMediaUrl(incoming.bgImage)
               : mergedSections[key].bgImage,
+          mobileBgImage:
+            incoming.mobileBgImage !== undefined
+              ? sanitizeMediaUrl(incoming.mobileBgImage)
+              : mergedSections[key].mobileBgImage,
           image:
             incoming.image !== undefined
               ? sanitizeMediaUrl(incoming.image)
@@ -1418,6 +1445,18 @@ function mergeStoredConfig(raw: unknown): StoreCustomizerConfig {
       typeof parsed.heroTitleScale === "number"
         ? parsed.heroTitleScale
         : DEFAULT_CUSTOMIZER_CONFIG.heroTitleScale,
+    mobileFontScale:
+      typeof parsed.mobileFontScale === "number"
+        ? parsed.mobileFontScale
+        : DEFAULT_CUSTOMIZER_CONFIG.mobileFontScale,
+    mobileHeadingScale:
+      typeof parsed.mobileHeadingScale === "number"
+        ? parsed.mobileHeadingScale
+        : DEFAULT_CUSTOMIZER_CONFIG.mobileHeadingScale,
+    mobileHeroTitleScale:
+      typeof parsed.mobileHeroTitleScale === "number"
+        ? parsed.mobileHeroTitleScale
+        : DEFAULT_CUSTOMIZER_CONFIG.mobileHeroTitleScale,
     buttonShape: parsed.buttonShape ?? DEFAULT_CUSTOMIZER_CONFIG.buttonShape,
     buttonBgColor: parsed.buttonBgColor ?? DEFAULT_CUSTOMIZER_CONFIG.buttonBgColor,
     buttonTextColor: parsed.buttonTextColor ?? DEFAULT_CUSTOMIZER_CONFIG.buttonTextColor,
@@ -1464,6 +1503,20 @@ function mergeStoredConfig(raw: unknown): StoreCustomizerConfig {
       slider3: DEFAULT_HERO_SLIDES.slider3.map((def, i) => {
         const val = parsed.heroSlides?.slider3?.[i];
         return typeof val === "string" ? sanitizeMediaUrl(val) : def;
+      }),
+    },
+    heroSlidesMobile: {
+      slider1: DEFAULT_HERO_SLIDES_MOBILE.slider1.map((_, i) => {
+        const val = parsed.heroSlidesMobile?.slider1?.[i];
+        return typeof val === "string" ? sanitizeMediaUrl(val) : "";
+      }),
+      slider2: DEFAULT_HERO_SLIDES_MOBILE.slider2.map((_, i) => {
+        const val = parsed.heroSlidesMobile?.slider2?.[i];
+        return typeof val === "string" ? sanitizeMediaUrl(val) : "";
+      }),
+      slider3: DEFAULT_HERO_SLIDES_MOBILE.slider3.map((_, i) => {
+        const val = parsed.heroSlidesMobile?.slider3?.[i];
+        return typeof val === "string" ? sanitizeMediaUrl(val) : "";
       }),
     },
     heroSlideTexts: {
@@ -1806,7 +1859,7 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
     root.dataset.buttonShape = config.buttonShape;
     root.dataset.animations = config.animationsEnabled ? "on" : "off";
 
-    // Live Typography Scale
+    // Live Typography Scale (Desktop + Dedicated Mobile Scales)
     root.style.fontSize = `${Math.max(75, Math.min(135, config.fontScale))}%`;
     root.style.setProperty(
       "--souq-heading-scale",
@@ -1821,6 +1874,19 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
     } else {
       delete root.dataset.hasHeadingScale;
     }
+
+    const mobFont = Math.max(70, Math.min(135, config.mobileFontScale ?? 100));
+    const mobHead = Math.max(55, Math.min(150, config.mobileHeadingScale ?? 100));
+    const mobHero = Math.max(35, Math.min(150, config.mobileHeroTitleScale ?? 100));
+    root.style.setProperty("--souq-mobile-font-scale", `${mobFont}%`);
+    root.style.setProperty("--souq-mobile-heading-scale", String(mobHead / 100));
+    root.style.setProperty("--souq-mobile-hero-title-scale", String(mobHero / 100));
+    if (mobFont !== 100) root.dataset.hasMobileFontScale = "true";
+    else delete root.dataset.hasMobileFontScale;
+    if (mobHead !== 100) root.dataset.hasMobileHeadingScale = "true";
+    else delete root.dataset.hasMobileHeadingScale;
+    if (mobHero !== 100) root.dataset.hasMobileHeroTitleScale = "true";
+    else delete root.dataset.hasMobileHeroTitleScale;
 
     // Live Global Button & Hover Colors
     if (config.buttonBgColor) {
@@ -2076,6 +2142,9 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       fontScale?: number;
       headingScale?: number;
       heroTitleScale?: number;
+      mobileFontScale?: number;
+      mobileHeadingScale?: number;
+      mobileHeroTitleScale?: number;
       buttonShape?: ButtonShape;
       buttonBgColor?: string;
       buttonTextColor?: string;
@@ -2141,6 +2210,8 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
   const updateSection = useCallback((id: SectionId, partial: Partial<SectionConfig>) => {
     const cleaned: Partial<SectionConfig> = { ...partial };
     if (cleaned.bgImage !== undefined) cleaned.bgImage = sanitizeMediaUrl(cleaned.bgImage);
+    if (cleaned.mobileBgImage !== undefined)
+      cleaned.mobileBgImage = sanitizeMediaUrl(cleaned.mobileBgImage);
     if (cleaned.image !== undefined) cleaned.image = sanitizeMediaUrl(cleaned.image);
     setConfig((prev) => ({
       ...prev,
@@ -2761,6 +2832,27 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const updateHeroSlideMobileImage = useCallback(
+    (sliderKey: keyof HeroSlidesConfig, index: number, url: string) => {
+      const cleaned = url.trim() ? sanitizeMediaUrl(url) : "";
+      setConfig((prev) => {
+        const currentArr = [
+          ...(prev.heroSlidesMobile?.[sliderKey] ?? DEFAULT_HERO_SLIDES_MOBILE[sliderKey]),
+        ];
+        if (index < 0 || index >= currentArr.length) return prev;
+        currentArr[index] = cleaned;
+        return {
+          ...prev,
+          heroSlidesMobile: {
+            ...(prev.heroSlidesMobile ?? DEFAULT_HERO_SLIDES_MOBILE),
+            [sliderKey]: currentArr,
+          },
+        };
+      });
+    },
+    [],
+  );
+
   const updateHeroSlideText = useCallback(
     (
       sliderKey: keyof HeroSlidesConfig,
@@ -2795,6 +2887,11 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
         slider1: [...DEFAULT_HERO_SLIDES.slider1],
         slider2: [...DEFAULT_HERO_SLIDES.slider2],
         slider3: [...DEFAULT_HERO_SLIDES.slider3],
+      },
+      heroSlidesMobile: {
+        slider1: ["", "", "", ""],
+        slider2: ["", "", ""],
+        slider3: ["", "", ""],
       },
       heroSlideTexts: {
         slider1: [{}, {}, {}, {}],
@@ -2962,6 +3059,7 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       inlineEditEnabled,
       setInlineEditEnabled,
       updateHeroSlideImage,
+      updateHeroSlideMobileImage,
       updateHeroSlideText,
       resetHeroSlides,
       updateSectionGalleryImage,
@@ -3054,6 +3152,7 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       editOverlay,
       inlineEditEnabled,
       updateHeroSlideImage,
+      updateHeroSlideMobileImage,
       updateHeroSlideText,
       resetHeroSlides,
       updateSectionGalleryImage,

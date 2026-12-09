@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Locale } from "@/i18n/config";
 import { BUILTIN_BLOG_ARTICLES, type BlogArticle } from "@/lib/catalogData";
 import { onboardingUrl } from "@/lib/env";
@@ -448,24 +449,29 @@ export function BlogSection({ locale }: { locale: Locale }) {
           )}
         </div>
 
-        {/* Interactive Full Article Reader Modal */}
-        <AnimatePresence>
-          {activePost && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[98] flex items-center justify-center bg-[#081526]/75 p-4 backdrop-blur-md"
-              onClick={() => setActivePost(null)}
-            >
-              <motion.article
-                initial={{ opacity: 0, scale: 0.94, y: 24 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                transition={{ duration: 0.34, ease: easeOutExpo }}
-                onClick={(e) => e.stopPropagation()}
-                className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white text-[color:var(--souq-primary)] shadow-[0_36px_110px_-24px_rgba(8,21,38,0.75)]"
-              >
+        {/* Interactive Full Article Reader Modal & Publisher Modal (Portaled above navbar & mobile-scrollable) */}
+        {typeof document !== "undefined"
+          ? createPortal(
+              <>
+                <AnimatePresence>
+                  {activePost && (
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      role="dialog"
+                      aria-modal="true"
+                      className="fixed inset-0 z-[220] flex items-center justify-center overflow-y-auto bg-[#081526]/75 p-3 sm:p-5 backdrop-blur-md"
+                      onClick={() => setActivePost(null)}
+                    >
+                      <motion.article
+                        initial={{ opacity: 0, scale: 0.94, y: 24 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.95, y: 20 }}
+                        transition={{ duration: 0.34, ease: easeOutExpo }}
+                        onClick={(e) => e.stopPropagation()}
+                        className="relative my-auto max-h-[90dvh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white text-[color:var(--souq-primary)] shadow-[0_36px_110px_-24px_rgba(8,21,38,0.75)]"
+                      >
                 <div className="relative h-64 w-full overflow-hidden sm:h-72">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -572,7 +578,9 @@ export function BlogSection({ locale }: { locale: Locale }) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[98] flex items-center justify-center bg-[#081526]/70 p-4 backdrop-blur-sm"
+              role="dialog"
+              aria-modal="true"
+              className="fixed inset-0 z-[220] flex items-center justify-center overflow-y-auto bg-[#081526]/75 p-3 sm:p-5 backdrop-blur-sm"
               onClick={() => setWriteOpen(false)}
             >
               <motion.div
@@ -581,7 +589,7 @@ export function BlogSection({ locale }: { locale: Locale }) {
                 exit={{ opacity: 0, scale: 0.94, y: 16 }}
                 transition={{ duration: 0.3, ease: easeOutExpo }}
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-lg rounded-3xl bg-white p-6 text-[color:var(--souq-primary)] shadow-[0_32px_90px_-20px_rgba(8,21,38,0.65)]"
+                className="my-auto max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-5 sm:p-6 text-[color:var(--souq-primary)] shadow-[0_32px_90px_-20px_rgba(8,21,38,0.65)]"
               >
                 <div className="mb-4 flex items-center justify-between">
                   <div>
@@ -707,6 +715,10 @@ export function BlogSection({ locale }: { locale: Locale }) {
             </motion.div>
           )}
         </AnimatePresence>
+              </>,
+              document.body,
+            )
+          : null}
       </section>
     </CustomizableSection>
   );

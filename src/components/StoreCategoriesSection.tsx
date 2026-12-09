@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpLeft, ArrowUpRight, Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import type { Locale } from "@/i18n/config";
 import { STORE_CATEGORY_THEMES, type StoreCategoryTheme } from "@/lib/catalogData";
 import { onboardingUrl } from "@/lib/env";
@@ -355,24 +356,28 @@ export function StoreCategoriesSection({ locale }: { locale: Locale }) {
           </div>
         </div>
 
-        {/* Runtime "+ Add Category / Theme" Modal */}
-        <AnimatePresence>
-          {addOpen && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[95] flex items-center justify-center bg-[#081526]/70 p-4 backdrop-blur-sm"
-              onClick={() => setAddOpen(false)}
-            >
-              <motion.div
-                initial={{ opacity: 0, scale: 0.94, y: 18 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.94, y: 16 }}
-                transition={{ duration: 0.3, ease: easeOutExpo }}
-                onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-lg overflow-hidden rounded-3xl bg-white p-6 text-[color:var(--souq-primary)] shadow-[0_32px_90px_-20px_rgba(8,21,38,0.65)]"
-              >
+        {/* Runtime "+ Add Category / Theme" Modal (Portaled to document.body so it sits above navbar & scrolls cleanly on mobile) */}
+        {typeof document !== "undefined"
+          ? createPortal(
+              <AnimatePresence>
+                {addOpen && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    role="dialog"
+                    aria-modal="true"
+                    className="fixed inset-0 z-[220] flex items-center justify-center overflow-y-auto bg-[#081526]/75 p-3 sm:p-5 backdrop-blur-sm"
+                    onClick={() => setAddOpen(false)}
+                  >
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.94, y: 18 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.94, y: 16 }}
+                      transition={{ duration: 0.3, ease: easeOutExpo }}
+                      onClick={(e) => e.stopPropagation()}
+                      className="my-auto max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-5 sm:p-6 text-[color:var(--souq-primary)] shadow-[0_32px_90px_-20px_rgba(8,21,38,0.65)]"
+                    >
                 <div className="mb-4 flex items-center justify-between">
                   <div>
                     <p className="text-[11px] font-extrabold uppercase tracking-wider text-[color:var(--souq-gold)]">
@@ -521,10 +526,13 @@ export function StoreCategoriesSection({ locale }: { locale: Locale }) {
                     </button>
                   </div>
                 </form>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+                    </motion.div>
+                  </motion.div>
+                )}
+              </AnimatePresence>,
+              document.body,
+            )
+          : null}
       </section>
     </CustomizableSection>
   );

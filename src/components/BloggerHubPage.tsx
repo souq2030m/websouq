@@ -941,7 +941,7 @@ export function BloggerHubPage({ locale }: { locale: Locale }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[99] flex items-center justify-center bg-[#081526]/70 p-4 backdrop-blur-xs"
+            className="fixed inset-0 z-[220] flex items-center justify-center overflow-y-auto bg-[#081526]/75 p-3 sm:p-5 backdrop-blur-xs"
             onClick={() => setComposerOpen(false)}
           >
             <motion.div

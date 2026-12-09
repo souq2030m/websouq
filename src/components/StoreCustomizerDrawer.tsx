@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import {
   AlertTriangle,
@@ -40,14 +41,17 @@ import {
   Wand2,
   X,
 } from "lucide-react";
-import { useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import type { Locale } from "@/i18n/config";
 import { springSmooth } from "@/lib/motion";
 import {
   COLOR_PRESETS,
   CURATED_IMAGES,
   DEFAULT_HERO_SLIDES,
+  DEFAULT_HERO_SLIDES_MOBILE,
   DEFAULT_HERO_SLIDE_TEXTS,
+  DEFAULT_INNER_PAGES,
+  DEFAULT_MANAGED_PAGES,
   GRADIENT_PRESETS,
   HERO_SLIDE_PLACEHOLDERS,
   INNER_PAGE_META,
@@ -62,8 +66,10 @@ import {
   type ButtonShape,
   type ContentAlign,
   type CustomizerTab,
+  type EditableInnerPageId,
   type HeroSlidesConfig,
   type LayoutVariant,
+  type ManagedPageId,
   type MotionStyle,
   type PageLayoutVariant,
   type PreviewDevice,
@@ -71,6 +77,33 @@ import {
   type SectionSpacing,
   type ShadowStrength,
 } from "@/lib/storeCustomizer";
+
+type CustomizerPageOption = {
+  id: string;
+  kind: "home" | "inner" | "contact" | "managed";
+  innerId?: EditableInnerPageId;
+  managedId?: ManagedPageId;
+  slug: string;
+  labelAr: string;
+  labelEn: string;
+};
+
+const CUSTOMIZER_PAGES: CustomizerPageOption[] = [
+  { id: "home", kind: "home", slug: "", labelAr: "الرئيسية (Home)", labelEn: "Home (/)" },
+  { id: "inner:about", kind: "inner", innerId: "about", slug: "/about", labelAr: "من نحن (About)", labelEn: "About Us (/about)" },
+  { id: "inner:services", kind: "inner", innerId: "services", slug: "/services", labelAr: "الخدمات (Services)", labelEn: "Services (/services)" },
+  { id: "inner:themes", kind: "inner", innerId: "themes", slug: "/themes", labelAr: "القوالب والثيمات (Themes)", labelEn: "Themes (/themes)" },
+  { id: "inner:pricing", kind: "inner", innerId: "pricing", slug: "/pricing", labelAr: "الباقات والأسعار (Pricing)", labelEn: "Pricing (/pricing)" },
+  { id: "inner:projects", kind: "inner", innerId: "projects", slug: "/projects", labelAr: "المتاجر الحية (Projects)", labelEn: "Projects (/projects)" },
+  { id: "contact", kind: "contact", slug: "/contact", labelAr: "تواصل معنا (Contact)", labelEn: "Contact Us (/contact)" },
+  { id: "managed:blogPage", kind: "managed", managedId: "blogPage", slug: "/blog", labelAr: "المدونة (Blog)", labelEn: "Blog (/blog)" },
+  { id: "managed:installGuide", kind: "managed", managedId: "installGuide", slug: "/install-guide", labelAr: "دليل التثبيت (Install Guide)", labelEn: "Install Guide (/install-guide)" },
+  { id: "managed:faqPage", kind: "managed", managedId: "faqPage", slug: "/faq", labelAr: "الأسئلة الشائعة (FAQ)", labelEn: "FAQ (/faq)" },
+  { id: "managed:paymentTerms", kind: "managed", managedId: "paymentTerms", slug: "/payment-terms", labelAr: "شروط الدفع (Payment)", labelEn: "Payment Terms (/payment-terms)" },
+  { id: "managed:shippingTerms", kind: "managed", managedId: "shippingTerms", slug: "/shipping-terms", labelAr: "شروط الشحن (Shipping)", labelEn: "Shipping Terms (/shipping-terms)" },
+  { id: "managed:privacyPolicy", kind: "managed", managedId: "privacyPolicy", slug: "/privacy-policy", labelAr: "سياسة الخصوصية (Privacy)", labelEn: "Privacy Policy (/privacy-policy)" },
+  { id: "managed:returnRefund", kind: "managed", managedId: "returnRefund", slug: "/return-refund-policy", labelAr: "الإرجاع والاسترداد (Refund)", labelEn: "Return & Refund (/return-refund-policy)" },
+];
 
 const QUICK_BG_SWATCHES = [
   "",
@@ -190,6 +223,7 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
     inlineEditEnabled,
     setInlineEditEnabled,
     updateHeroSlideImage,
+    updateHeroSlideMobileImage,
     updateHeroSlideText,
     resetHeroSlides,
     updateSectionGalleryImage,
@@ -224,12 +258,36 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
     updatePricingRow,
     updatePricingCell,
     updateManagedPage,
+    addManagedPageItem,
+    updateManagedPageItem,
+    removeManagedPageItem,
+    resetManagedPage,
+    updateInnerPage,
+    resetInnerPage,
     updateContactConfig,
+    resetContactConfig,
     openSupportChat,
     resetSection,
     resetAll,
     importConfig,
   } = useStoreCustomizer();
+
+  const router = useRouter();
+  const pathname = usePathname() || `/${locale}`;
+  const [activePageId, setActivePageId] = useState<string>("home");
+  const [newPageItemTitle, setNewPageItemTitle] = useState("");
+  const [newPageItemBody, setNewPageItemBody] = useState("");
+
+  useEffect(() => {
+    const cleanPath = pathname.replace(/^\/(ar|en)/, "") || "";
+    const matched = CUSTOMIZER_PAGES.find((p) => p.slug === cleanPath);
+    if (matched) {
+      setActivePageId(matched.id);
+    }
+  }, [pathname]);
+
+  const activePageMeta =
+    CUSTOMIZER_PAGES.find((p) => p.id === activePageId) ?? CUSTOMIZER_PAGES[0];
 
   const [gradC1, setGradC1] = useState("#112E4D");
   const [gradC2, setGradC2] = useState("#7CC8CE");
@@ -248,8 +306,15 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
   const importFileRef = useRef<HTMLInputElement>(null);
   const logoFileRef = useRef<HTMLInputElement>(null);
   const secImgFileRef = useRef<HTMLInputElement>(null);
+  const secMobileImgFileRef = useRef<HTMLInputElement>(null);
   const secFeaturedImgFileRef = useRef<HTMLInputElement>(null);
-  const heroSlideUploadTargetRef = useRef<{ sliderKey: keyof HeroSlidesConfig; index: number } | null>(null);
+  const pageHeroFileRef = useRef<HTMLInputElement>(null);
+  const aboutStoryFileRef = useRef<HTMLInputElement>(null);
+  const heroSlideUploadTargetRef = useRef<{
+    sliderKey: keyof HeroSlidesConfig;
+    index: number;
+    mobile?: boolean;
+  } | null>(null);
   const heroSlideFileRef = useRef<HTMLInputElement>(null);
   const galleryUploadIndexRef = useRef<number>(0);
   const galleryFileRef = useRef<HTMLInputElement>(null);
@@ -401,7 +466,7 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="fixed inset-0 z-[125] flex items-center justify-center bg-[#081628]/60 p-4 backdrop-blur-sm"
+                className="fixed inset-0 z-[220] flex items-center justify-center overflow-y-auto bg-[#081628]/65 p-3 sm:p-5 backdrop-blur-sm"
                 role="dialog"
                 aria-modal="true"
               >
@@ -690,6 +755,648 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                      ======================================================== */}
                   {normalizedTab === "sections" ? (
                     <>
+                      {/* DYNAMIC PAGE SWITCHER — Switch between Home & ALL 13 Inner/Managed Pages! */}
+                      <CardBlock
+                        title={isAr ? "اختيار الصفحة للتخصيص" : "Active Page (Switch Page)"}
+                        badge={`${CUSTOMIZER_PAGES.findIndex((p) => p.id === activePageId) + 1}/${CUSTOMIZER_PAGES.length}`}
+                      >
+                        <select
+                          value={activePageId}
+                          onChange={(e) => {
+                            const nextId = e.target.value;
+                            setActivePageId(nextId);
+                            const targetPage = CUSTOMIZER_PAGES.find((p) => p.id === nextId);
+                            if (targetPage) {
+                              router.push(`/${locale}${targetPage.slug}`);
+                              notify(
+                                isAr
+                                  ? `تم الانتقال إلى: ${targetPage.labelAr}`
+                                  : `Switched to: ${targetPage.labelEn}`,
+                                "info",
+                              );
+                            }
+                          }}
+                          className="w-full rounded-xl bg-[#F4F8FA] px-3 py-2 text-xs font-extrabold text-[#112E4D] outline-none ring-1 ring-[#112E4D]/12 focus:ring-[#2E7F8C]"
+                        >
+                          {CUSTOMIZER_PAGES.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {isAr ? p.labelAr : p.labelEn}
+                            </option>
+                          ))}
+                        </select>
+                        <p className="text-[10px] font-semibold text-[#5A758D]">
+                          {isAr
+                            ? "اختر أي صفحة لعرض خيارات تخصيصها الكاملة (الهيرو، الصور، الألوان، النصوص، والأقسام)."
+                            : "Switch any page to dynamically load its Hero, BG Image, Colors, Text & Sections."}
+                        </p>
+                      </CardBlock>
+
+                      {/* DYNAMIC INNER PAGE EDITOR (About / Services / Themes / Pricing / Projects) */}
+                      {activePageMeta.kind === "inner" && activePageMeta.innerId ? (() => {
+                        const pId = activePageMeta.innerId;
+                        const pCfg = config.innerPages?.[pId] ?? DEFAULT_INNER_PAGES[pId];
+                        return (
+                          <>
+                            <CardBlock
+                              title={isAr ? "هيرو وصورة الصفحة" : "Page Hero & Banner"}
+                              action={
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    resetInnerPage(pId);
+                                    notify(isAr ? "تمت استعادة الصفحة" : "Page reset", "info");
+                                  }}
+                                  className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#DC2626] hover:underline"
+                                >
+                                  <RotateCcw size={11} />
+                                  {isAr ? "استعادة" : "Reset"}
+                                </button>
+                              }
+                            >
+                              <input
+                                ref={pageHeroFileRef}
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={(e) =>
+                                  void handleUploadDataUrl(e, (url) =>
+                                    updateInnerPage(pId, { heroImage: url }),
+                                  )
+                                }
+                              />
+                              <div className="space-y-2">
+                                <input
+                                  type="text"
+                                  value={isAr ? pCfg.eyebrowAr : pCfg.eyebrowEn}
+                                  onChange={(e) =>
+                                    updateInnerPage(
+                                      pId,
+                                      isAr
+                                        ? { eyebrowAr: e.target.value }
+                                        : { eyebrowEn: e.target.value },
+                                    )
+                                  }
+                                  placeholder={isAr ? "الوسم العلوي (Badge)" : "Hero Eyebrow / Badge"}
+                                  className="w-full rounded-xl bg-[#F4F8FA] px-3 py-1.5 text-[11px] font-bold text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10"
+                                />
+                                <input
+                                  type="text"
+                                  value={isAr ? pCfg.titleAr : pCfg.titleEn}
+                                  onChange={(e) =>
+                                    updateInnerPage(
+                                      pId,
+                                      isAr
+                                        ? { titleAr: e.target.value }
+                                        : { titleEn: e.target.value },
+                                    )
+                                  }
+                                  placeholder={isAr ? "عنوان الصفحة الرئيسي" : "Page Hero Title"}
+                                  className="w-full rounded-xl bg-[#F4F8FA] px-3 py-2 text-xs font-extrabold text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10"
+                                />
+                                <textarea
+                                  rows={2}
+                                  value={isAr ? pCfg.subtitleAr : pCfg.subtitleEn}
+                                  onChange={(e) =>
+                                    updateInnerPage(
+                                      pId,
+                                      isAr
+                                        ? { subtitleAr: e.target.value }
+                                        : { subtitleEn: e.target.value },
+                                    )
+                                  }
+                                  placeholder={isAr ? "وصف الهيرو" : "Page Hero Subtitle"}
+                                  className="w-full resize-none rounded-xl bg-[#F4F8FA] px-3 py-1.5 text-[11px] font-medium text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10"
+                                />
+                                <div className="flex items-center justify-between gap-2 pt-1">
+                                  <span className="text-[10.5px] font-extrabold text-[#112E4D]">
+                                    {isAr ? "صورة بانر الهيرو" : "Hero Banner Image"}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => pageHeroFileRef.current?.click()}
+                                    className="inline-flex items-center gap-1 rounded-lg bg-[#112E4D] px-2.5 py-1 text-[10px] font-extrabold text-white"
+                                  >
+                                    <Upload size={10} />
+                                    <span>{isAr ? "رفع صورة" : "Upload"}</span>
+                                  </button>
+                                </div>
+                                <div className="grid grid-cols-6 gap-1.5">
+                                  {CURATED_IMAGES.slice(0, 6).map((img) => (
+                                    <button
+                                      key={`ip-${img.id}`}
+                                      type="button"
+                                      onClick={() => updateInnerPage(pId, { heroImage: img.src })}
+                                      className={`aspect-square overflow-hidden rounded-lg ring-1 ${
+                                        pCfg.heroImage === img.src
+                                          ? "ring-2 ring-[#C5A86E]"
+                                          : "ring-[#112E4D]/15"
+                                      }`}
+                                    >
+                                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                                      <img src={img.src} alt="" className="h-full w-full object-cover" />
+                                    </button>
+                                  ))}
+                                </div>
+                                <input
+                                  type="text"
+                                  value={pCfg.heroImage}
+                                  onChange={(e) =>
+                                    updateInnerPage(pId, { heroImage: e.target.value })
+                                  }
+                                  dir="ltr"
+                                  placeholder="Hero image URL..."
+                                  className="w-full rounded-lg bg-[#F4F8FA] px-2.5 py-1.5 text-[10.5px] font-medium text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10"
+                                />
+                              </div>
+                            </CardBlock>
+
+                            <CardBlock title={isAr ? "ألوان الصفحة" : "Page Colors (BG & Text)"}>
+                              <div className="grid grid-cols-2 gap-2">
+                                <div className="flex items-center justify-between rounded-xl bg-[#F4F8FA] px-2.5 py-2 text-[11px] font-bold text-[#112E4D]">
+                                  <label className="flex flex-1 cursor-pointer items-center justify-between">
+                                    <span>{isAr ? "لون الخلفية" : "BG Color"}</span>
+                                    <input
+                                      type="color"
+                                      value={pCfg.bgColor || "#FFFFFF"}
+                                      onChange={(e) =>
+                                        updateInnerPage(pId, { bgColor: e.target.value })
+                                      }
+                                      className="h-5 w-6 cursor-pointer border-0 bg-transparent"
+                                    />
+                                  </label>
+                                  {pCfg.bgColor ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => updateInnerPage(pId, { bgColor: "" })}
+                                      className="ms-1 text-[10px] font-bold text-[#DC2626]"
+                                    >
+                                      ×
+                                    </button>
+                                  ) : null}
+                                </div>
+                                <div className="flex items-center justify-between rounded-xl bg-[#F4F8FA] px-2.5 py-2 text-[11px] font-bold text-[#112E4D]">
+                                  <label className="flex flex-1 cursor-pointer items-center justify-between">
+                                    <span>{isAr ? "لون النص" : "Text Color"}</span>
+                                    <input
+                                      type="color"
+                                      value={pCfg.textColor || "#0B1F35"}
+                                      onChange={(e) =>
+                                        updateInnerPage(pId, { textColor: e.target.value })
+                                      }
+                                      className="h-5 w-6 cursor-pointer border-0 bg-transparent"
+                                    />
+                                  </label>
+                                  {pCfg.textColor ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => updateInnerPage(pId, { textColor: "" })}
+                                      className="ms-1 text-[10px] font-bold text-[#DC2626]"
+                                    >
+                                      ×
+                                    </button>
+                                  ) : null}
+                                </div>
+                              </div>
+                            </CardBlock>
+
+                            {pId === "about" ? (
+                              <CardBlock title={isAr ? "محتوى وصورة قسم القصة" : "About Story & Mission"}>
+                                <input
+                                  ref={aboutStoryFileRef}
+                                  type="file"
+                                  accept="image/*"
+                                  className="hidden"
+                                  onChange={(e) =>
+                                    void handleUploadDataUrl(e, (url) =>
+                                      updateInnerPage("about", { storyImage: url }),
+                                    )
+                                  }
+                                />
+                                <div className="space-y-2">
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-[10.5px] font-extrabold text-[#112E4D]">
+                                      {isAr ? "صورة القصة" : "Story Photo"}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => aboutStoryFileRef.current?.click()}
+                                      className="inline-flex items-center gap-1 rounded-lg bg-[#112E4D] px-2.5 py-1 text-[10px] font-extrabold text-white"
+                                    >
+                                      <Upload size={10} />
+                                      <span>{isAr ? "رفع" : "Upload"}</span>
+                                    </button>
+                                  </div>
+                                  <input
+                                    type="text"
+                                    value={isAr ? pCfg.missionTitleAr ?? "" : pCfg.missionTitleEn ?? ""}
+                                    onChange={(e) =>
+                                      updateInnerPage(
+                                        "about",
+                                        isAr
+                                          ? { missionTitleAr: e.target.value }
+                                          : { missionTitleEn: e.target.value },
+                                      )
+                                    }
+                                    placeholder={isAr ? "عنوان الرسالة" : "Mission Title"}
+                                    className="w-full rounded-xl bg-[#F4F8FA] px-3 py-1.5 text-xs font-bold text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10"
+                                  />
+                                  <textarea
+                                    rows={3}
+                                    value={isAr ? pCfg.missionBodyAr ?? "" : pCfg.missionBodyEn ?? ""}
+                                    onChange={(e) =>
+                                      updateInnerPage(
+                                        "about",
+                                        isAr
+                                          ? { missionBodyAr: e.target.value }
+                                          : { missionBodyEn: e.target.value },
+                                      )
+                                    }
+                                    placeholder={isAr ? "نص الرسالة..." : "Mission description..."}
+                                    className="w-full resize-none rounded-xl bg-[#F4F8FA] px-3 py-1.5 text-[11px] font-medium text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10"
+                                  />
+                                </div>
+                              </CardBlock>
+                            ) : null}
+                          </>
+                        );
+                      })() : null}
+
+                      {/* DYNAMIC CONTACT PAGE EDITOR */}
+                      {activePageMeta.kind === "contact" ? (
+                        <>
+                          <CardBlock
+                            title={isAr ? "تخصيص صفحة تواصل معنا" : "Contact Page Hero & Details"}
+                            action={
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  resetContactConfig();
+                                  notify(isAr ? "تمت استعادة صفحة التواصل" : "Contact page reset", "info");
+                                }}
+                                className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#DC2626] hover:underline"
+                              >
+                                <RotateCcw size={11} />
+                                {isAr ? "استعادة" : "Reset"}
+                              </button>
+                            }
+                          >
+                            <input
+                              ref={pageHeroFileRef}
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) =>
+                                void handleUploadDataUrl(e, (url) =>
+                                  updateContactConfig({ heroImage: url }),
+                                )
+                              }
+                            />
+                            <div className="space-y-2">
+                              <input
+                                type="text"
+                                value={isAr ? config.contactConfig.titleAr : config.contactConfig.titleEn}
+                                onChange={(e) =>
+                                  updateContactConfig(
+                                    isAr
+                                      ? { titleAr: e.target.value }
+                                      : { titleEn: e.target.value },
+                                  )
+                                }
+                                placeholder={isAr ? "عنوان الصفحة" : "Hero Title"}
+                                className="w-full rounded-xl bg-[#F4F8FA] px-3 py-2 text-xs font-extrabold text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10"
+                              />
+                              <textarea
+                                rows={2}
+                                value={isAr ? config.contactConfig.subtitleAr : config.contactConfig.subtitleEn}
+                                onChange={(e) =>
+                                  updateContactConfig(
+                                    isAr
+                                      ? { subtitleAr: e.target.value }
+                                      : { subtitleEn: e.target.value },
+                                  )
+                                }
+                                placeholder={isAr ? "الوصف" : "Hero Subtitle"}
+                                className="w-full resize-none rounded-xl bg-[#F4F8FA] px-3 py-1.5 text-[11px] font-medium text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10"
+                              />
+                              <div className="flex items-center justify-between">
+                                <span className="text-[10.5px] font-extrabold text-[#112E4D]">
+                                  {isAr ? "صورة بانر التواصل" : "Contact Hero Image"}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => pageHeroFileRef.current?.click()}
+                                  className="inline-flex items-center gap-1 rounded-lg bg-[#112E4D] px-2.5 py-1 text-[10px] font-extrabold text-white"
+                                >
+                                  <Upload size={10} />
+                                  <span>{isAr ? "رفع" : "Upload"}</span>
+                                </button>
+                              </div>
+                              <div className="grid grid-cols-2 gap-2">
+                                <label className="flex cursor-pointer items-center justify-between rounded-xl bg-[#F4F8FA] px-2.5 py-2 text-[11px] font-bold text-[#112E4D]">
+                                  <span>{isAr ? "لون الخلفية" : "BG Color"}</span>
+                                  <input
+                                    type="color"
+                                    value={config.contactConfig.bgColor || "#FFFFFF"}
+                                    onChange={(e) =>
+                                      updateContactConfig({ bgColor: e.target.value })
+                                    }
+                                    className="h-5 w-6 cursor-pointer border-0 bg-transparent"
+                                  />
+                                </label>
+                                <label className="flex cursor-pointer items-center justify-between rounded-xl bg-[#F4F8FA] px-2.5 py-2 text-[11px] font-bold text-[#112E4D]">
+                                  <span>{isAr ? "لون النص" : "Text Color"}</span>
+                                  <input
+                                    type="color"
+                                    value={config.contactConfig.textColor || "#0B1F35"}
+                                    onChange={(e) =>
+                                      updateContactConfig({ textColor: e.target.value })
+                                    }
+                                    className="h-5 w-6 cursor-pointer border-0 bg-transparent"
+                                  />
+                                </label>
+                              </div>
+                              <input
+                                type="text"
+                                value={config.contactConfig.emailAddress}
+                                onChange={(e) =>
+                                  updateContactConfig({ emailAddress: e.target.value })
+                                }
+                                dir="ltr"
+                                placeholder="Support Email"
+                                className="w-full rounded-xl bg-[#F4F8FA] px-3 py-1.5 text-[11px] font-semibold text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10"
+                              />
+                              <input
+                                type="text"
+                                value={config.contactConfig.phoneNumber}
+                                onChange={(e) =>
+                                  updateContactConfig({ phoneNumber: e.target.value })
+                                }
+                                dir="ltr"
+                                placeholder="Phone Number"
+                                className="w-full rounded-xl bg-[#F4F8FA] px-3 py-1.5 text-[11px] font-semibold text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10"
+                              />
+                              <input
+                                type="text"
+                                value={config.contactConfig.whatsappNumber}
+                                onChange={(e) =>
+                                  updateContactConfig({ whatsappNumber: e.target.value })
+                                }
+                                dir="ltr"
+                                placeholder="WhatsApp Number"
+                                className="w-full rounded-xl bg-[#F4F8FA] px-3 py-1.5 text-[11px] font-semibold text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10"
+                              />
+                            </div>
+                          </CardBlock>
+                        </>
+                      ) : null}
+
+                      {/* DYNAMIC MANAGED PAGE EDITOR (Blog / Install Guide / FAQ / Terms / Policies) */}
+                      {activePageMeta.kind === "managed" && activePageMeta.managedId ? (() => {
+                        const mId = activePageMeta.managedId;
+                        const mCfg = config.managedPages?.[mId] ?? DEFAULT_MANAGED_PAGES[mId];
+                        return (
+                          <>
+                            <CardBlock
+                              title={isAr ? "تخطيط وهيرو الصفحة" : "Page Layout, Hero & Colors"}
+                              action={
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    resetManagedPage(mId);
+                                    notify(isAr ? "تمت استعادة الصفحة" : "Page reset", "info");
+                                  }}
+                                  className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#DC2626] hover:underline"
+                                >
+                                  <RotateCcw size={11} />
+                                  {isAr ? "استعادة" : "Reset"}
+                                </button>
+                              }
+                            >
+                              <input
+                                ref={pageHeroFileRef}
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={(e) =>
+                                  void handleUploadDataUrl(e, (url) =>
+                                    updateManagedPage(mId, { heroImage: url }),
+                                  )
+                                }
+                              />
+                              <div className="space-y-2">
+                                <div className="grid grid-cols-3 gap-1.5">
+                                  {(["layout1", "layout2", "layout3"] as PageLayoutVariant[]).map(
+                                    (lv, idx) => (
+                                      <button
+                                        key={lv}
+                                        type="button"
+                                        onClick={() => updateManagedPage(mId, { layout: lv })}
+                                        className={`rounded-lg py-1.5 text-[10px] font-extrabold ${
+                                          mCfg.layout === lv
+                                            ? "bg-[#112E4D] text-white"
+                                            : "bg-[#F4F8FA] text-[#112E4D]"
+                                        }`}
+                                      >
+                                        {isAr ? `تخطيط 0${idx + 1}` : `Layout 0${idx + 1}`}
+                                      </button>
+                                    ),
+                                  )}
+                                </div>
+                                <input
+                                  type="text"
+                                  value={isAr ? mCfg.titleAr : mCfg.titleEn}
+                                  onChange={(e) =>
+                                    updateManagedPage(
+                                      mId,
+                                      isAr
+                                        ? { titleAr: e.target.value }
+                                        : { titleEn: e.target.value },
+                                    )
+                                  }
+                                  placeholder={isAr ? "عنوان الصفحة" : "Page Title"}
+                                  className="w-full rounded-xl bg-[#F4F8FA] px-3 py-2 text-xs font-extrabold text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10"
+                                />
+                                <textarea
+                                  rows={2}
+                                  value={isAr ? mCfg.subtitleAr : mCfg.subtitleEn}
+                                  onChange={(e) =>
+                                    updateManagedPage(
+                                      mId,
+                                      isAr
+                                        ? { subtitleAr: e.target.value }
+                                        : { subtitleEn: e.target.value },
+                                    )
+                                  }
+                                  placeholder={isAr ? "الوصف" : "Page Subtitle"}
+                                  className="w-full resize-none rounded-xl bg-[#F4F8FA] px-3 py-1.5 text-[11px] font-medium text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10"
+                                />
+                                <div className="flex items-center justify-between">
+                                  <span className="text-[10.5px] font-extrabold text-[#112E4D]">
+                                    {isAr ? "صورة الهيرو" : "Hero Banner Image"}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => pageHeroFileRef.current?.click()}
+                                    className="inline-flex items-center gap-1 rounded-lg bg-[#112E4D] px-2.5 py-1 text-[10px] font-extrabold text-white"
+                                  >
+                                    <Upload size={10} />
+                                    <span>{isAr ? "رفع" : "Upload"}</span>
+                                  </button>
+                                </div>
+                                <input
+                                  type="text"
+                                  value={mCfg.heroImage}
+                                  onChange={(e) =>
+                                    updateManagedPage(mId, { heroImage: e.target.value })
+                                  }
+                                  dir="ltr"
+                                  placeholder="Hero image URL..."
+                                  className="w-full rounded-lg bg-[#F4F8FA] px-2.5 py-1.5 text-[10.5px] font-medium text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10"
+                                />
+                                <div className="grid grid-cols-2 gap-2">
+                                  <div className="flex items-center justify-between rounded-xl bg-[#F4F8FA] px-2.5 py-2 text-[11px] font-bold text-[#112E4D]">
+                                    <label className="flex flex-1 cursor-pointer items-center justify-between">
+                                      <span>{isAr ? "الخلفية" : "BG Color"}</span>
+                                      <input
+                                        type="color"
+                                        value={mCfg.bgColor || "#FFFFFF"}
+                                        onChange={(e) =>
+                                          updateManagedPage(mId, { bgColor: e.target.value })
+                                        }
+                                        className="h-5 w-6 cursor-pointer border-0 bg-transparent"
+                                      />
+                                    </label>
+                                    {mCfg.bgColor ? (
+                                      <button
+                                        type="button"
+                                        onClick={() => updateManagedPage(mId, { bgColor: "" })}
+                                        className="ms-1 text-[10px] font-bold text-[#DC2626]"
+                                      >
+                                        ×
+                                      </button>
+                                    ) : null}
+                                  </div>
+                                  <div className="flex items-center justify-between rounded-xl bg-[#F4F8FA] px-2.5 py-2 text-[11px] font-bold text-[#112E4D]">
+                                    <label className="flex flex-1 cursor-pointer items-center justify-between">
+                                      <span>{isAr ? "لون النص" : "Text Color"}</span>
+                                      <input
+                                        type="color"
+                                        value={mCfg.textColor || "#0B1F35"}
+                                        onChange={(e) =>
+                                          updateManagedPage(mId, { textColor: e.target.value })
+                                        }
+                                        className="h-5 w-6 cursor-pointer border-0 bg-transparent"
+                                      />
+                                    </label>
+                                    {mCfg.textColor ? (
+                                      <button
+                                        type="button"
+                                        onClick={() => updateManagedPage(mId, { textColor: "" })}
+                                        className="ms-1 text-[10px] font-bold text-[#DC2626]"
+                                      >
+                                        ×
+                                      </button>
+                                    ) : null}
+                                  </div>
+                                </div>
+                              </div>
+                            </CardBlock>
+
+                            <CardBlock
+                              title={isAr ? "أقسام وعناصر الصفحة" : "Page Inner Sections"}
+                              badge={`${mCfg.items.length}`}
+                            >
+                              <div className="max-h-60 space-y-2 overflow-y-auto pr-0.5">
+                                {mCfg.items.map((it) => (
+                                  <div
+                                    key={it.id}
+                                    className="space-y-1.5 rounded-xl bg-[#F4F8FA] p-2 ring-1 ring-[#112E4D]/8"
+                                  >
+                                    <div className="flex items-center gap-1">
+                                      <input
+                                        type="text"
+                                        value={isAr ? it.titleAr : it.titleEn}
+                                        onChange={(e) =>
+                                          updateManagedPageItem(
+                                            mId,
+                                            it.id,
+                                            isAr
+                                              ? { titleAr: e.target.value }
+                                              : { titleEn: e.target.value },
+                                          )
+                                        }
+                                        className="min-w-0 flex-1 rounded-lg bg-white px-2 py-1 text-[11px] font-extrabold text-[#112E4D] outline-none"
+                                      />
+                                      <button
+                                        type="button"
+                                        onClick={() => removeManagedPageItem(mId, it.id)}
+                                        className="rounded p-1 text-[#DC2626] hover:bg-rose-50"
+                                      >
+                                        <Trash2 size={12} />
+                                      </button>
+                                    </div>
+                                    <textarea
+                                      rows={2}
+                                      value={isAr ? it.bodyAr : it.bodyEn}
+                                      onChange={(e) =>
+                                        updateManagedPageItem(
+                                          mId,
+                                          it.id,
+                                          isAr
+                                            ? { bodyAr: e.target.value }
+                                            : { bodyEn: e.target.value },
+                                        )
+                                      }
+                                      className="w-full resize-none rounded-lg bg-white px-2 py-1 text-[10.5px] font-medium text-[#47647D] outline-none"
+                                    />
+                                  </div>
+                                ))}
+                              </div>
+                              <div className="space-y-1.5 border-t border-[#112E4D]/8 pt-2">
+                                <input
+                                  type="text"
+                                  value={newPageItemTitle}
+                                  onChange={(e) => setNewPageItemTitle(e.target.value)}
+                                  placeholder={isAr ? "عنوان قسم جديد..." : "New section title..."}
+                                  className="w-full rounded-lg bg-[#F4F8FA] px-2.5 py-1.5 text-[11px] font-bold text-[#112E4D] outline-none"
+                                />
+                                <div className="flex gap-1.5">
+                                  <input
+                                    type="text"
+                                    value={newPageItemBody}
+                                    onChange={(e) => setNewPageItemBody(e.target.value)}
+                                    placeholder={isAr ? "محتوى القسم..." : "Section description..."}
+                                    className="flex-1 rounded-lg bg-[#F4F8FA] px-2.5 py-1.5 text-[11px] text-[#112E4D] outline-none"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (!newPageItemTitle.trim()) return;
+                                      addManagedPageItem(mId, {
+                                        tagAr: "جديد",
+                                        tagEn: "New",
+                                        titleAr: newPageItemTitle.trim(),
+                                        titleEn: newPageItemTitle.trim(),
+                                        bodyAr: newPageItemBody.trim(),
+                                        bodyEn: newPageItemBody.trim(),
+                                      });
+                                      setNewPageItemTitle("");
+                                      setNewPageItemBody("");
+                                      notify(isAr ? "تمت إضافة القسم" : "Section added", "success");
+                                    }}
+                                    className="rounded-lg bg-[#112E4D] px-3 py-1.5 text-[10.5px] font-extrabold text-white"
+                                  >
+                                    <Plus size={12} />
+                                  </button>
+                                </div>
+                              </div>
+                            </CardBlock>
+                          </>
+                        );
+                      })() : null}
+
+                      {activePageMeta.kind === "home" ? (
+                        <>
                       {/* Section Selector & Visibility / Order / Style Clipboard */}
                       <CardBlock
                         title={isAr ? "اختيار القسم" : "Active Section"}
@@ -941,44 +1648,85 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                                 </button>
                               </div>
 
-                              {/* Hero Slider Big Title Font Size Control */}
-                              <div className="rounded-lg bg-white p-2 ring-1 ring-[#112E4D]/10">
-                                <div className="mb-1 flex items-center justify-between text-[10px] font-extrabold text-[#112E4D]">
-                                  <span>
-                                    {isAr
-                                      ? "حجم خط العنوان الكبير للسلايدر"
-                                      : "Slider Big Title Font Size"}
-                                  </span>
-                                  <div className="flex items-center gap-1.5">
-                                    <span className="font-mono text-[#2E7F8C]">
-                                      {config.heroTitleScale ?? 100}%
+                              {/* Hero Slider Big Title Font Size Control (Desktop + Mobile) */}
+                              <div className="space-y-2 rounded-lg bg-white p-2 ring-1 ring-[#112E4D]/10">
+                                <div>
+                                  <div className="mb-1 flex items-center justify-between text-[10px] font-extrabold text-[#112E4D]">
+                                    <span>
+                                      {isAr
+                                        ? "حجم خط العنوان الكبير (ديسكتوب)"
+                                        : "Slider Big Title Size (Desktop)"}
                                     </span>
-                                    {(config.heroTitleScale ?? 100) !== 100 ? (
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          updateGlobalStyle({ heroTitleScale: 100 })
-                                        }
-                                        className="text-[9.5px] font-bold text-[#DC2626] hover:underline"
-                                      >
-                                        100%
-                                      </button>
-                                    ) : null}
+                                    <div className="flex items-center gap-1.5">
+                                      <span className="font-mono text-[#2E7F8C]">
+                                        {config.heroTitleScale ?? 100}%
+                                      </span>
+                                      {(config.heroTitleScale ?? 100) !== 100 ? (
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            updateGlobalStyle({ heroTitleScale: 100 })
+                                          }
+                                          className="text-[9.5px] font-bold text-[#DC2626] hover:underline"
+                                        >
+                                          100%
+                                        </button>
+                                      ) : null}
+                                    </div>
                                   </div>
+                                  <input
+                                    type="range"
+                                    min={40}
+                                    max={160}
+                                    step={2}
+                                    value={config.heroTitleScale ?? 100}
+                                    onChange={(e) =>
+                                      updateGlobalStyle({
+                                        heroTitleScale: Number(e.target.value),
+                                      })
+                                    }
+                                    className="h-1.5 w-full accent-[#112E4D]"
+                                  />
                                 </div>
-                                <input
-                                  type="range"
-                                  min={40}
-                                  max={160}
-                                  step={2}
-                                  value={config.heroTitleScale ?? 100}
-                                  onChange={(e) =>
-                                    updateGlobalStyle({
-                                      heroTitleScale: Number(e.target.value),
-                                    })
-                                  }
-                                  className="h-1.5 w-full accent-[#112E4D]"
-                                />
+                                <div className="border-t border-[#112E4D]/8 pt-1.5">
+                                  <div className="mb-1 flex items-center justify-between text-[10px] font-extrabold text-[#112E4D]">
+                                    <span className="inline-flex items-center gap-1">
+                                      <Smartphone size={10} className="text-[#2E7F8C]" />
+                                      {isAr
+                                        ? "حجم خط العنوان الكبير (موبايل)"
+                                        : "Slider Big Title Size (Mobile)"}
+                                    </span>
+                                    <div className="flex items-center gap-1.5">
+                                      <span className="font-mono text-[#2E7F8C]">
+                                        {config.mobileHeroTitleScale ?? 100}%
+                                      </span>
+                                      {(config.mobileHeroTitleScale ?? 100) !== 100 ? (
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            updateGlobalStyle({ mobileHeroTitleScale: 100 })
+                                          }
+                                          className="text-[9.5px] font-bold text-[#DC2626] hover:underline"
+                                        >
+                                          100%
+                                        </button>
+                                      ) : null}
+                                    </div>
+                                  </div>
+                                  <input
+                                    type="range"
+                                    min={35}
+                                    max={150}
+                                    step={2}
+                                    value={config.mobileHeroTitleScale ?? 100}
+                                    onChange={(e) =>
+                                      updateGlobalStyle({
+                                        mobileHeroTitleScale: Number(e.target.value),
+                                      })
+                                    }
+                                    className="h-1.5 w-full accent-[#2E7F8C]"
+                                  />
+                                </div>
                               </div>
 
                               <div className="grid grid-cols-3 gap-1">
@@ -1013,7 +1761,11 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                                   const target = heroSlideUploadTargetRef.current;
                                   if (!target) return;
                                   void handleUploadDataUrl(e, (url) => {
-                                    updateHeroSlideImage(target.sliderKey, target.index, url);
+                                    if (target.mobile) {
+                                      updateHeroSlideMobileImage(target.sliderKey, target.index, url);
+                                    } else {
+                                      updateHeroSlideImage(target.sliderKey, target.index, url);
+                                    }
                                   });
                                 }}
                               />
@@ -1107,13 +1859,75 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                                             }
                                             placeholder={
                                               isAr
-                                                ? "رابط صورة الخلفية..."
-                                                : "Background image URL..."
+                                                ? "رابط صورة الخلفية (ديسكتوب)..."
+                                                : "Desktop image URL..."
                                             }
                                             dir="ltr"
                                             className="w-full rounded-md bg-[#F4F8FA] px-2 py-1 text-[10px] font-medium text-[#112E4D] outline-none ring-1 ring-[#112E4D]/8"
                                           />
                                         </div>
+                                      </div>
+
+                                      {/* Dedicated Mobile Device Image (< 768px) */}
+                                      <div className="space-y-1 rounded-lg bg-[#F4F8FA] p-1.5">
+                                        <div className="flex items-center justify-between gap-1">
+                                          <span className="inline-flex items-center gap-1 text-[9.5px] font-extrabold text-[#2E7F8C]">
+                                            <Smartphone size={10} />
+                                            {isAr ? "صورة الموبايل (اختياري)" : "Mobile Image (Phone)"}
+                                          </span>
+                                          <div className="flex items-center gap-1">
+                                            <button
+                                              type="button"
+                                              onClick={() => {
+                                                heroSlideUploadTargetRef.current = {
+                                                  sliderKey: heroSlideTab,
+                                                  index: slideIdx,
+                                                  mobile: true,
+                                                };
+                                                heroSlideFileRef.current?.click();
+                                              }}
+                                              className="inline-flex items-center gap-1 rounded-md bg-[#2E7F8C] px-2 py-0.5 text-[9.5px] font-extrabold text-white hover:bg-[#1E5E6A]"
+                                            >
+                                              <Upload size={9} />
+                                              <span>{isAr ? "رفع موبايل" : "Mobile Upload"}</span>
+                                            </button>
+                                            {config.heroSlidesMobile?.[heroSlideTab]?.[slideIdx] ? (
+                                              <button
+                                                type="button"
+                                                onClick={() =>
+                                                  updateHeroSlideMobileImage(
+                                                    heroSlideTab,
+                                                    slideIdx,
+                                                    "",
+                                                  )
+                                                }
+                                                className="rounded-md bg-rose-50 px-1.5 py-0.5 text-[9.5px] font-bold text-rose-600"
+                                              >
+                                                ×
+                                              </button>
+                                            ) : null}
+                                          </div>
+                                        </div>
+                                        <input
+                                          type="text"
+                                          value={
+                                            config.heroSlidesMobile?.[heroSlideTab]?.[slideIdx] ?? ""
+                                          }
+                                          onChange={(e) =>
+                                            updateHeroSlideMobileImage(
+                                              heroSlideTab,
+                                              slideIdx,
+                                              e.target.value,
+                                            )
+                                          }
+                                          placeholder={
+                                            isAr
+                                              ? "رابط صورة الموبايل (أو اتركه فارغاً لاستخدام صورة الديسكتوب)"
+                                              : "Mobile image URL (optional, else uses desktop)"
+                                          }
+                                          dir="ltr"
+                                          className="w-full rounded-md bg-white px-2 py-1 text-[10px] font-medium text-[#112E4D] outline-none ring-1 ring-[#112E4D]/8"
+                                        />
                                       </div>
 
                                       {/* Big Title + Subtitle inputs for this slide */}
@@ -1447,10 +2261,66 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                             onChange={(e) =>
                               updateSection(selectedSection, { bgImage: e.target.value })
                             }
-                            placeholder={isAr ? "أو الصق رابط الصورة..." : "Or paste image URL..."}
+                            placeholder={isAr ? "أو الصق رابط الصورة (ديسكتوب)..." : "Or paste Desktop image URL..."}
                             dir="ltr"
                             className="w-full rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#112E4D] outline-none ring-1 ring-[#112E4D]/10"
                           />
+
+                          {/* Mobile-Only Section BG Image (<768px) */}
+                          <div className="space-y-1.5 rounded-lg bg-white p-2 ring-1 ring-[#112E4D]/8">
+                            <div className="flex items-center justify-between">
+                              <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-[#2E7F8C]">
+                                <Smartphone size={11} />
+                                {isAr ? "صورة خلفية الموبايل فقط" : "Mobile Background Image (Phone)"}
+                              </span>
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => secMobileImgFileRef.current?.click()}
+                                  className="inline-flex items-center gap-1 rounded-md bg-[#2E7F8C] px-2 py-0.5 text-[9.5px] font-extrabold text-white"
+                                >
+                                  <Upload size={10} />
+                                  {isAr ? "رفع" : "Upload"}
+                                </button>
+                                {currentSec.mobileBgImage ? (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      updateSection(selectedSection, { mobileBgImage: "" })
+                                    }
+                                    className="text-[10px] font-bold text-[#DC2626]"
+                                  >
+                                    {isAr ? "حذف" : "Clear"}
+                                  </button>
+                                ) : null}
+                              </div>
+                            </div>
+                            <input
+                              ref={secMobileImgFileRef}
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) =>
+                                handleUploadDataUrl(e, (url) =>
+                                  updateSection(selectedSection, { mobileBgImage: url }),
+                                )
+                              }
+                            />
+                            <input
+                              type="text"
+                              value={currentSec.mobileBgImage ?? ""}
+                              onChange={(e) =>
+                                updateSection(selectedSection, { mobileBgImage: e.target.value })
+                              }
+                              placeholder={
+                                isAr
+                                  ? "رابط صورة الموبايل (اختياري)..."
+                                  : "Mobile BG image URL (optional)..."
+                              }
+                              dir="ltr"
+                              className="w-full rounded-md bg-[#F4F8FA] px-2 py-1 text-[10px] font-medium text-[#112E4D] outline-none ring-1 ring-[#112E4D]/8"
+                            />
+                          </div>
 
                           {/* BG Size / Position / Repeat */}
                           <div className="grid grid-cols-3 gap-1.5 pt-1">
@@ -2390,6 +3260,8 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                           </div>
                         ) : null}
                       </CardBlock>
+                        </>
+                      ) : null}
                     </>
                   ) : null}
 
@@ -2429,9 +3301,9 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                         </div>
                       </CardBlock>
 
-                      {/* Typography Font & Heading Size Sliders */}
+                      {/* Typography Font & Heading Size Sliders (Desktop + Dedicated Mobile!) */}
                       <CardBlock
-                        title={isAr ? "أحجام الخطوط والعناوين" : "Typography & Font Scale"}
+                        title={isAr ? "أحجام الخطوط والعناوين (ديسكتوب + موبايل)" : "Typography (Desktop & Mobile)"}
                         action={
                           <button
                             type="button"
@@ -2440,6 +3312,9 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                                 fontScale: 100,
                                 headingScale: 100,
                                 heroTitleScale: 100,
+                                mobileFontScale: 100,
+                                mobileHeadingScale: 100,
+                                mobileHeroTitleScale: 100,
                               })
                             }
                             className="text-[10.5px] font-bold text-[#2E7F8C] hover:underline"
@@ -2452,8 +3327,8 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                           <div>
                             <div className="mb-1 flex items-center justify-between text-[11px] font-bold text-[#112E4D]">
                               <span className="flex items-center gap-1.5">
-                                <Type size={13} />
-                                {isAr ? "حجم العنوان الكبير للسلايدر" : "Slider Big Title Size"}
+                                <Monitor size={12} />
+                                {isAr ? "عنوان السلايدر (ديسكتوب)" : "Slider Big Title (Desktop)"}
                               </span>
                               <span className="font-mono text-[#2E7F8C]">
                                 {config.heroTitleScale ?? 100}%
@@ -2476,7 +3351,7 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                             <div className="mb-1 flex items-center justify-between text-[11px] font-bold text-[#112E4D]">
                               <span className="flex items-center gap-1.5">
                                 <Type size={13} />
-                                {isAr ? "حجم الخط العام (كل الموقع)" : "Base Font Size (All Site)"}
+                                {isAr ? "حجم الخط العام (ديسكتوب)" : "Base Font Size (Desktop)"}
                               </span>
                               <span className="font-mono text-[#2E7F8C]">{config.fontScale}%</span>
                             </div>
@@ -2494,7 +3369,7 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
 
                           <div>
                             <div className="mb-1 flex items-center justify-between text-[11px] font-bold text-[#112E4D]">
-                              <span>{isAr ? "حجم عناوين الأقسام" : "Section Headings Scale"}</span>
+                              <span>{isAr ? "حجم عناوين الأقسام (ديسكتوب)" : "Section Headings (Desktop)"}</span>
                               <span className="font-mono text-[#2E7F8C]">{config.headingScale}%</span>
                             </div>
                             <input
@@ -2509,10 +3384,73 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                             />
                           </div>
 
+                          {/* Dedicated Mobile Device Typography */}
+                          <div className="space-y-2.5 rounded-xl bg-[#F4F8FA] p-2.5 ring-1 ring-[#2E7F8C]/20">
+                            <span className="flex items-center gap-1.5 text-[10.5px] font-black text-[#2E7F8C]">
+                              <Smartphone size={12} />
+                              {isAr ? "أحجام الخطوط للموبايل فقط (<768px)" : "Mobile Device Font Sizes (<768px)"}
+                            </span>
+                            <div>
+                              <div className="mb-1 flex items-center justify-between text-[10.5px] font-bold text-[#112E4D]">
+                                <span>{isAr ? "عنوان السلايدر (موبايل)" : "Mobile Slider Big Title"}</span>
+                                <span className="font-mono text-[#2E7F8C]">
+                                  {config.mobileHeroTitleScale ?? 100}%
+                                </span>
+                              </div>
+                              <input
+                                type="range"
+                                min={35}
+                                max={150}
+                                step={2}
+                                value={config.mobileHeroTitleScale ?? 100}
+                                onChange={(e) =>
+                                  updateGlobalStyle({ mobileHeroTitleScale: Number(e.target.value) })
+                                }
+                                className="h-1.5 w-full accent-[#2E7F8C]"
+                              />
+                            </div>
+                            <div>
+                              <div className="mb-1 flex items-center justify-between text-[10.5px] font-bold text-[#112E4D]">
+                                <span>{isAr ? "حجم الخط العام (موبايل)" : "Mobile Base Font Size"}</span>
+                                <span className="font-mono text-[#2E7F8C]">
+                                  {config.mobileFontScale ?? 100}%
+                                </span>
+                              </div>
+                              <input
+                                type="range"
+                                min={70}
+                                max={135}
+                                value={config.mobileFontScale ?? 100}
+                                onChange={(e) =>
+                                  updateGlobalStyle({ mobileFontScale: Number(e.target.value) })
+                                }
+                                className="h-1.5 w-full accent-[#2E7F8C]"
+                              />
+                            </div>
+                            <div>
+                              <div className="mb-1 flex items-center justify-between text-[10.5px] font-bold text-[#112E4D]">
+                                <span>{isAr ? "حجم العناوين (موبايل)" : "Mobile Headings Scale"}</span>
+                                <span className="font-mono text-[#2E7F8C]">
+                                  {config.mobileHeadingScale ?? 100}%
+                                </span>
+                              </div>
+                              <input
+                                type="range"
+                                min={55}
+                                max={150}
+                                value={config.mobileHeadingScale ?? 100}
+                                onChange={(e) =>
+                                  updateGlobalStyle({ mobileHeadingScale: Number(e.target.value) })
+                                }
+                                className="h-1.5 w-full accent-[#2E7F8C]"
+                              />
+                            </div>
+                          </div>
+
                           <p className="rounded-lg bg-[#F4F8FA] px-2.5 py-1.5 text-[10px] font-semibold text-[#4A657D]">
                             {isAr
-                              ? "تلميح: انقر نقراً مزدوجاً على أي نص في الموقع لتعديل النص وحجم خطه (A- / A+) مباشرة."
-                              : "Tip: Double-click any text on the page to edit its text & exact font size (A- / A+) live."}
+                              ? "تلميح: انقر نقراً مزدوجاً على أي نص في الموقع لتعديل النص وحجم خطه (A- / A+) وموضعه (↑ / ↓) مباشرة."
+                              : "Tip: Double-click any text to edit text, font size (A-/A+) & position (↑/↓) live."}
                           </p>
                         </div>
                       </CardBlock>

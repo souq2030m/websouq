@@ -74,7 +74,8 @@ export function CustomizableSection({
   if (!section.visible) return null;
 
   const hasBgColor = Boolean(section.bgColor);
-  const hasBgImage = Boolean(section.bgImage);
+  const hasBgImage = Boolean(section.bgImage || section.mobileBgImage);
+  const hasMobileBgImage = Boolean(section.mobileBgImage);
   const hasTextColor = Boolean(section.textColor);
   const hasAccentColor = Boolean(section.accentColor);
 
@@ -165,26 +166,54 @@ export function CustomizableSection({
       } ${className}`.trim()}
     >
       {hasBgImage ? (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
-          style={{
-            backgroundImage: `url("${section.bgImage}")`,
-            backgroundSize: section.bgImageSize || "cover",
-            backgroundPosition: section.bgImagePosition || "center",
-            backgroundRepeat: section.bgImageRepeat || "no-repeat",
-          }}
-        >
-          <div
-            className="sp-media-scrim absolute inset-0"
-            style={{
-              background: hasBgColor
-                ? section.bgColor
-                : "linear-gradient(180deg, rgba(11,31,53,0.48) 0%, rgba(11,31,53,0.68) 100%)",
-              opacity: hasBgColor ? 0.65 : 1,
-            }}
-          />
-        </div>
+        <>
+          {section.bgImage ? (
+            <div
+              aria-hidden
+              className={`pointer-events-none absolute inset-0 z-0 overflow-hidden ${
+                hasMobileBgImage ? "hidden md:block" : ""
+              }`}
+              style={{
+                backgroundImage: `url("${section.bgImage}")`,
+                backgroundSize: section.bgImageSize || "cover",
+                backgroundPosition: section.bgImagePosition || "center",
+                backgroundRepeat: section.bgImageRepeat || "no-repeat",
+              }}
+            >
+              <div
+                className="sp-media-scrim absolute inset-0"
+                style={{
+                  background: hasBgColor
+                    ? section.bgColor
+                    : "linear-gradient(180deg, rgba(11,31,53,0.48) 0%, rgba(11,31,53,0.68) 100%)",
+                  opacity: hasBgColor ? 0.65 : 1,
+                }}
+              />
+            </div>
+          ) : null}
+          {hasMobileBgImage ? (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 z-0 overflow-hidden md:hidden"
+              style={{
+                backgroundImage: `url("${section.mobileBgImage}")`,
+                backgroundSize: section.bgImageSize || "cover",
+                backgroundPosition: section.bgImagePosition || "center",
+                backgroundRepeat: section.bgImageRepeat || "no-repeat",
+              }}
+            >
+              <div
+                className="sp-media-scrim absolute inset-0"
+                style={{
+                  background: hasBgColor
+                    ? section.bgColor
+                    : "linear-gradient(180deg, rgba(11,31,53,0.48) 0%, rgba(11,31,53,0.68) 100%)",
+                  opacity: hasBgColor ? 0.65 : 1,
+                }}
+              />
+            </div>
+          ) : null}
+        </>
       ) : null}
 
       {/* Admin-Only Quick Floating Toolbar per Section: Edit, Up, Down, Copy/Duplicate, Add */}

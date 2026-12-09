@@ -579,15 +579,28 @@ function ChartsGraphsHero({
     >
       {/* 50 / 50 SPLIT COLOR-MORPHING BACKDROP (Smooth animated color shift across all 3 slides!) */}
       <div aria-hidden className="pointer-events-none absolute inset-0 z-0 flex flex-col lg:flex-row">
-        {/* Optional per-slide custom background photo for Slider 03 */}
-        {customizerConfig.heroSlides?.slider3?.[activeIdx] ? (
+        {/* Optional per-slide custom background photo for Slider 03 (Desktop + Mobile) */}
+        {customizerConfig.heroSlides?.slider3?.[activeIdx] ||
+        customizerConfig.heroSlidesMobile?.slider3?.[activeIdx] ? (
           <div className="absolute inset-0 z-[1] overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={customizerConfig.heroSlides.slider3[activeIdx]}
-              alt=""
-              className="h-full w-full object-cover opacity-35 mix-blend-luminosity transition-all duration-700"
-            />
+            <picture>
+              {customizerConfig.heroSlidesMobile?.slider3?.[activeIdx] ? (
+                <source
+                  media="(max-width: 767px)"
+                  srcSet={customizerConfig.heroSlidesMobile.slider3[activeIdx]}
+                />
+              ) : null}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={
+                  customizerConfig.heroSlides?.slider3?.[activeIdx] ||
+                  customizerConfig.heroSlidesMobile?.slider3?.[activeIdx] ||
+                  ""
+                }
+                alt=""
+                className="h-full w-full object-cover opacity-35 mix-blend-luminosity transition-all duration-700"
+              />
+            </picture>
             <div
               className="absolute inset-0"
               style={{
@@ -1592,16 +1605,24 @@ function MinimalTypographyHero({
                 transition={{ duration: 0.72, ease: easeOutExpo }}
                 className="relative h-full w-full"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={imgSrc}
-                  alt={lines.join(" ")}
-                  referrerPolicy="no-referrer"
-                  loading="eager"
-                  fetchPriority="high"
-                  decoding="async"
-                  className="h-full w-full object-cover object-center"
-                />
+                <picture>
+                  {customizerConfig.heroSlidesMobile?.slider2?.[idx] ? (
+                    <source
+                      media="(max-width: 767px)"
+                      srcSet={customizerConfig.heroSlidesMobile.slider2[idx]}
+                    />
+                  ) : null}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={imgSrc}
+                    alt={lines.join(" ")}
+                    referrerPolicy="no-referrer"
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
+                    className="h-full w-full object-cover object-center"
+                  />
+                </picture>
                 <div
                   aria-hidden
                   className="sp-media-scrim pointer-events-none absolute inset-0"
@@ -1705,6 +1726,7 @@ function ParallaxChapterSlide({
   locale,
   installHref,
   overrideImage,
+  overrideMobileImage,
   overrideGiantWord,
   nextGiantWord,
   overrideTitle,
@@ -1718,6 +1740,7 @@ function ParallaxChapterSlide({
   locale: Locale;
   installHref: string;
   overrideImage?: string;
+  overrideMobileImage?: string;
   overrideGiantWord?: string;
   nextGiantWord?: string;
   overrideTitle?: string;
@@ -1828,16 +1851,21 @@ function ParallaxChapterSlide({
               className="h-full w-full object-cover object-center"
             />
           ) : (
-            /* eslint-disable-next-line @next/next/no-img-element */
-            <img
-              src={imageSrc}
-              alt={tagline}
-              referrerPolicy="no-referrer"
-              loading={index === 0 ? "eager" : "lazy"}
-              fetchPriority={index === 0 ? "high" : "low"}
-              decoding="async"
-              className="h-full w-full object-cover object-center"
-            />
+            <picture className="block h-full w-full">
+              {overrideMobileImage ? (
+                <source media="(max-width: 767px)" srcSet={overrideMobileImage} />
+              ) : null}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={imageSrc}
+                alt={tagline}
+                referrerPolicy="no-referrer"
+                loading={index === 0 ? "eager" : "lazy"}
+                fetchPriority={index === 0 ? "high" : "low"}
+                decoding="async"
+                className="h-full w-full object-cover object-center"
+              />
+            </picture>
           )}
         </motion.div>
       </motion.div>
@@ -2136,6 +2164,7 @@ export function Hero({ locale }: { locale: Locale }) {
                     ? section.image
                     : undefined)
                 }
+                overrideMobileImage={config.heroSlidesMobile?.slider1?.[idx] || undefined}
                 overrideGiantWord={customGiant || undefined}
                 nextGiantWord={nextCustomGiant || undefined}
                 overrideTitle={
