@@ -69,7 +69,8 @@ export function AboutPageClient({ locale }: { locale: Locale }) {
     <div
       className="transition-colors duration-200"
       style={{
-        backgroundColor: about.bgColor || "#FFFFFF",
+        backgroundColor:
+          about.bgColor || (config.pageBgColor || config.pageBgImage ? "transparent" : "#FFFFFF"),
         color: about.textColor || "#0B1F35",
       }}
     >

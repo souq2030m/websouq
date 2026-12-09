@@ -1586,6 +1586,105 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                             </button>
                           ))}
                         </div>
+
+                        {/* Per-Section Shadow Mode + Shadow Color */}
+                        <div className="space-y-2 rounded-xl bg-[#F4F8FA] p-2.5">
+                          <span className="block text-[10.5px] font-extrabold text-[#112E4D]">
+                            {isAr ? "ظلال بطاقات القسم" : "Section Card Shadow"}
+                          </span>
+                          <div className="grid grid-cols-3 gap-1.5">
+                            {(["inherit", "off", "custom"] as const).map((sm) => (
+                              <button
+                                key={`sec-sh-${sm}`}
+                                type="button"
+                                onClick={() => updateSection(selectedSection, { shadowMode: sm })}
+                                className={`rounded-lg py-1.5 text-[10px] font-extrabold transition ${
+                                  currentSec.shadowMode === sm
+                                    ? "bg-[#112E4D] text-white"
+                                    : "bg-white text-[#112E4D]"
+                                }`}
+                              >
+                                {sm === "inherit"
+                                  ? isAr
+                                    ? "تلقائي"
+                                    : "Auto"
+                                  : sm === "off"
+                                    ? isAr
+                                      ? "بدون ظل"
+                                      : "Shadow Off"
+                                    : isAr
+                                      ? "لون مخصص"
+                                      : "Custom"}
+                              </button>
+                            ))}
+                          </div>
+                          {currentSec.shadowMode === "custom" ? (
+                            <label className="flex cursor-pointer items-center justify-between rounded-lg bg-white px-2.5 py-1.5 text-[10.5px] font-bold text-[#112E4D]">
+                              <span>{isAr ? "لون الظل" : "Shadow Color"}</span>
+                              <input
+                                type="color"
+                                value={currentSec.shadowColor || "#0B1F35"}
+                                onChange={(e) =>
+                                  updateSection(selectedSection, { shadowColor: e.target.value })
+                                }
+                                className="h-5 w-7 cursor-pointer border-0 bg-transparent"
+                              />
+                            </label>
+                          ) : null}
+                        </div>
+
+                        {/* Per-Section Border Radius (Corners) */}
+                        <div className="space-y-2 rounded-xl bg-[#F4F8FA] p-2.5">
+                          <span className="block text-[10.5px] font-extrabold text-[#112E4D]">
+                            {isAr ? "استدارة حواف بطاقات القسم" : "Section Border Radius"}
+                          </span>
+                          <div className="grid grid-cols-3 gap-1.5">
+                            {(["inherit", "off", "custom"] as const).map((rm) => (
+                              <button
+                                key={`sec-rad-${rm}`}
+                                type="button"
+                                onClick={() => updateSection(selectedSection, { roundedMode: rm })}
+                                className={`rounded-lg py-1.5 text-[10px] font-extrabold transition ${
+                                  currentSec.roundedMode === rm
+                                    ? "bg-[#112E4D] text-white"
+                                    : "bg-white text-[#112E4D]"
+                                }`}
+                              >
+                                {rm === "inherit"
+                                  ? isAr
+                                    ? "تلقائي"
+                                    : "Auto"
+                                  : rm === "off"
+                                    ? isAr
+                                      ? "حاد 0px"
+                                      : "Sharp 0px"
+                                    : isAr
+                                      ? "مخصص"
+                                      : "Custom"}
+                              </button>
+                            ))}
+                          </div>
+                          {currentSec.roundedMode === "custom" ? (
+                            <div>
+                              <div className="mb-1 flex justify-between text-[10px] font-bold text-[#5A758D]">
+                                <span>{isAr ? "درجة الاستدارة" : "Radius"}</span>
+                                <span className="font-mono">{currentSec.borderRadiusPx}px</span>
+                              </div>
+                              <input
+                                type="range"
+                                min={0}
+                                max={40}
+                                value={currentSec.borderRadiusPx}
+                                onChange={(e) =>
+                                  updateSection(selectedSection, {
+                                    borderRadiusPx: Number(e.target.value),
+                                  })
+                                }
+                                className="h-1.5 w-full accent-[#112E4D]"
+                              />
+                            </div>
+                          ) : null}
+                        </div>
                       </CardBlock>
 
                       {/* Section Copy Override + Custom Items + Pricing Editor */}
@@ -2577,21 +2676,34 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                           label={isAr ? "الظلال الناعمة للبطاقات" : "Card Shadows"}
                         />
                         {config.shadowEnabled ? (
-                          <div className="grid grid-cols-3 gap-1.5">
-                            {(["soft", "medium", "strong"] as ShadowStrength[]).map((st) => (
-                              <button
-                                key={st}
-                                type="button"
-                                onClick={() => updateGlobalStyle({ shadowStrength: st })}
-                                className={`rounded-xl py-1.5 text-[10.5px] font-extrabold capitalize ${
-                                  config.shadowStrength === st
-                                    ? "bg-[#112E4D] text-white"
-                                    : "bg-[#F4F8FA] text-[#112E4D]"
-                                }`}
-                              >
-                                {st}
-                              </button>
-                            ))}
+                          <div className="space-y-2">
+                            <div className="grid grid-cols-3 gap-1.5">
+                              {(["soft", "medium", "strong"] as ShadowStrength[]).map((st) => (
+                                <button
+                                  key={st}
+                                  type="button"
+                                  onClick={() => updateGlobalStyle({ shadowStrength: st })}
+                                  className={`rounded-xl py-1.5 text-[10.5px] font-extrabold capitalize ${
+                                    config.shadowStrength === st
+                                      ? "bg-[#112E4D] text-white"
+                                      : "bg-[#F4F8FA] text-[#112E4D]"
+                                  }`}
+                                >
+                                  {st}
+                                </button>
+                              ))}
+                            </div>
+                            <label className="flex cursor-pointer items-center justify-between rounded-xl bg-[#F4F8FA] px-2.5 py-1.5 text-[10.5px] font-bold text-[#112E4D]">
+                              <span>{isAr ? "لون الظل العام" : "Global Shadow Color"}</span>
+                              <input
+                                type="color"
+                                value={config.shadowColor || "#0B1F35"}
+                                onChange={(e) =>
+                                  updateGlobalStyle({ shadowColor: e.target.value })
+                                }
+                                className="h-5 w-7 cursor-pointer border-0 bg-transparent"
+                              />
+                            </label>
                           </div>
                         ) : null}
 

@@ -1875,7 +1875,13 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       root.style.setProperty("--radius-md", `${Math.max(4, Math.round(r * 0.55))}px`);
       root.style.setProperty("--radius-lg", `${Math.max(6, Math.round(r * 0.82))}px`);
       root.style.setProperty("--radius-xl", `${r}px`);
+      if (r !== 24) {
+        root.dataset.hasCustomRadius = "true";
+      } else {
+        delete root.dataset.hasCustomRadius;
+      }
     } else {
+      delete root.dataset.hasCustomRadius;
       root.style.setProperty("--radius-md", "0px");
       root.style.setProperty("--radius-lg", "0px");
       root.style.setProperty("--radius-xl", "0px");

@@ -545,7 +545,8 @@ export default function ContactUsPage({ locale }: { locale: Locale }) {
     <div
       className="min-h-screen transition-colors duration-200"
       style={{
-        backgroundColor: contact.bgColor || "#FFFFFF",
+        backgroundColor:
+          contact.bgColor || (config.pageBgColor || config.pageBgImage ? "transparent" : "#FFFFFF"),
         color: contact.textColor || "#0B1F35",
       }}
     >

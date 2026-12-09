@@ -197,7 +197,8 @@ export function ManagedContentPage({
     <div
       className="min-h-screen transition-colors duration-200"
       style={{
-        backgroundColor: page.bgColor || "#FFFFFF",
+        backgroundColor:
+          page.bgColor || (config.pageBgColor || config.pageBgImage ? "transparent" : "#FFFFFF"),
         color: page.textColor || "#0B1F35",
       }}
     >

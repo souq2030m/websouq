@@ -5101,31 +5101,74 @@ html[data-img-overlay="off"] .sp-hover-card-content,
   color: var(--sec-text) !important;
 }
 
-/* Global & Per-Section Live Shadow Hide/Show + Custom Shadow Color */
+/* Section Custom BG Color / Gradient / BG Image — ensure inner section surface never hides wrapper BG */
+.customizable-section-wrap[data-has-bg="true"] > .relative > section,
+.customizable-section-wrap[data-has-bg-image="true"] > .relative > section,
+.customizable-section-wrap[data-has-bg="true"] .souq-section,
+.customizable-section-wrap[data-has-bg-image="true"] .souq-section {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Section Custom Text Color — apply to all headings & body inside section */
+.customizable-section-wrap[data-has-text="true"] h1,
+.customizable-section-wrap[data-has-text="true"] h2,
+.customizable-section-wrap[data-has-text="true"] h3,
+.customizable-section-wrap[data-has-text="true"] h4,
+.customizable-section-wrap[data-has-text="true"] p,
+.customizable-section-wrap[data-has-text="true"] .souq-title,
+.customizable-section-wrap[data-has-text="true"] .souq-lead {
+  color: var(--sec-text) !important;
+}
+
+/* Global Page BG Color / BG Image — keep shell & default sections transparent so page BG shines through */
+html[data-has-page-bg-color="true"] .souq-shell,
+html[data-has-page-bg-image="true"] .souq-shell,
+html[data-has-page-bg-color="true"] main,
+html[data-has-page-bg-image="true"] main,
+html[data-has-page-bg-color="true"] .customizable-section-wrap:not([data-has-bg="true"]):not([data-has-bg-image="true"]) .souq-section:not(.offer-band),
+html[data-has-page-bg-image="true"] .customizable-section-wrap:not([data-has-bg="true"]):not([data-has-bg-image="true"]) .souq-section:not(.offer-band) {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* Global & Per-Section Live Shadow Hide/Show + Custom Shadow Color (All cards, sections & inner pages) */
 html[data-shadow-enabled="false"] .sp-sweep-card,
 html[data-shadow-enabled="false"] .sp-hover-card,
 html[data-shadow-enabled="false"] .glass,
 html[data-shadow-enabled="false"] .sp-media-stage,
+html[data-shadow-enabled="false"] main [class*="shadow-"]:not([data-customizer-ui]):not([data-inline-editor-ui]),
 .customizable-section-wrap[data-sec-shadow="off"] .sp-sweep-card,
 .customizable-section-wrap[data-sec-shadow="off"] .sp-hover-card,
 .customizable-section-wrap[data-sec-shadow="off"] .glass,
-.customizable-section-wrap[data-sec-shadow="off"] .sp-media-stage {
+.customizable-section-wrap[data-sec-shadow="off"] .sp-media-stage,
+.customizable-section-wrap[data-sec-shadow="off"] [class*="shadow-"] {
   box-shadow: none !important;
 }
 
 html[data-has-custom-shadow="true"] .sp-sweep-card,
 html[data-has-custom-shadow="true"] .sp-hover-card,
-html[data-has-custom-shadow="true"] .glass {
+html[data-has-custom-shadow="true"] .glass,
+html[data-has-custom-shadow="true"] .sp-media-stage,
+html[data-has-custom-shadow="true"] main article[class*="shadow-"],
+html[data-has-custom-shadow="true"] main div[class*="shadow-xl"],
+html[data-has-custom-shadow="true"] main div[class*="shadow-2xl"],
+html[data-has-custom-shadow="true"] main div[class*="shadow-lg"],
+html[data-has-custom-shadow="true"] main div[class*="shadow-md"] {
   box-shadow: var(--souq-card-shadow) !important;
 }
 
 .customizable-section-wrap[data-sec-shadow="custom"] .sp-sweep-card,
 .customizable-section-wrap[data-sec-shadow="custom"] .sp-hover-card,
-.customizable-section-wrap[data-sec-shadow="custom"] .glass {
+.customizable-section-wrap[data-sec-shadow="custom"] .glass,
+.customizable-section-wrap[data-sec-shadow="custom"] .sp-media-stage,
+.customizable-section-wrap[data-sec-shadow="custom"] article,
+.customizable-section-wrap[data-sec-shadow="custom"] div[class*="shadow-"] {
   box-shadow: var(--sec-card-shadow) !important;
 }
 
-/* Global & Per-Section Live Border Radius Hide/Show + Custom Radius */
+/* Global & Per-Section Live Border Radius Hide/Show + Custom Radius (All cards, sections & inner pages) */
 html[data-rounded-enabled="false"] .sp-sweep-card,
 html[data-rounded-enabled="false"] .sp-hover-card,
 html[data-rounded-enabled="false"] .sp-media-stage,
@@ -5133,19 +5176,40 @@ html[data-rounded-enabled="false"] .glass,
 html[data-rounded-enabled="false"] .btn,
 html[data-rounded-enabled="false"] .sp-arch-frame,
 html[data-rounded-enabled="false"] .sp-pill-frame,
+html[data-rounded-enabled="false"] main [class*="rounded-2xl"],
+html[data-rounded-enabled="false"] main [class*="rounded-3xl"],
+html[data-rounded-enabled="false"] main [class*="rounded-xl"],
+html[data-rounded-enabled="false"] main [class*="rounded-["],
 .customizable-section-wrap[data-sec-rounded="off"] .sp-sweep-card,
 .customizable-section-wrap[data-sec-rounded="off"] .sp-hover-card,
 .customizable-section-wrap[data-sec-rounded="off"] .sp-media-stage,
 .customizable-section-wrap[data-sec-rounded="off"] .glass,
 .customizable-section-wrap[data-sec-rounded="off"] .sp-arch-frame,
-.customizable-section-wrap[data-sec-rounded="off"] .sp-pill-frame {
+.customizable-section-wrap[data-sec-rounded="off"] .sp-pill-frame,
+.customizable-section-wrap[data-sec-rounded="off"] [class*="rounded-2xl"],
+.customizable-section-wrap[data-sec-rounded="off"] [class*="rounded-3xl"],
+.customizable-section-wrap[data-sec-rounded="off"] [class*="rounded-xl"] {
   border-radius: 0px !important;
+}
+
+html[data-has-custom-radius="true"] .sp-sweep-card,
+html[data-has-custom-radius="true"] .sp-hover-card,
+html[data-has-custom-radius="true"] .sp-media-stage,
+html[data-has-custom-radius="true"] .glass,
+html[data-has-custom-radius="true"] main [class*="rounded-2xl"],
+html[data-has-custom-radius="true"] main [class*="rounded-3xl"],
+html[data-has-custom-radius="true"] main [class*="rounded-xl"],
+html[data-has-custom-radius="true"] main [class*="rounded-["] {
+  border-radius: var(--radius-xl) !important;
 }
 
 .customizable-section-wrap[data-sec-radius-custom="true"] .sp-sweep-card,
 .customizable-section-wrap[data-sec-radius-custom="true"] .sp-hover-card,
 .customizable-section-wrap[data-sec-radius-custom="true"] .sp-media-stage,
-.customizable-section-wrap[data-sec-radius-custom="true"] .glass {
+.customizable-section-wrap[data-sec-radius-custom="true"] .glass,
+.customizable-section-wrap[data-sec-radius-custom="true"] [class*="rounded-2xl"],
+.customizable-section-wrap[data-sec-radius-custom="true"] [class*="rounded-3xl"],
+.customizable-section-wrap[data-sec-radius-custom="true"] [class*="rounded-xl"] {
   border-radius: var(--sec-radius) !important;
 }
 
@@ -5176,35 +5240,58 @@ html[data-has-heading-scale="true"] .souq-section h3 {
   font-size: calc(1.25rem * var(--souq-heading-scale, 1)) !important;
 }
 
-/* Global Button Shape (Pill / Rounded / Sharp) */
+/* Global Button Shape (Pill / Rounded / Sharp) across Home, Hero, Header & Inner Pages */
 html[data-button-shape="pill"] .btn,
-html[data-button-shape="pill"] .header-btn {
+html[data-button-shape="pill"] .header-btn,
+html[data-button-shape="pill"] #hero a[target="_blank"],
+html[data-button-shape="pill"] main button[type="submit"] {
   border-radius: 9999px !important;
 }
 html[data-button-shape="rounded"] .btn,
-html[data-button-shape="rounded"] .header-btn {
+html[data-button-shape="rounded"] .header-btn,
+html[data-button-shape="rounded"] #hero a[target="_blank"],
+html[data-button-shape="rounded"] main button[type="submit"] {
   border-radius: 12px !important;
 }
 html[data-button-shape="sharp"] .btn,
-html[data-button-shape="sharp"] .header-btn {
+html[data-button-shape="sharp"] .header-btn,
+html[data-button-shape="sharp"] #hero a[target="_blank"],
+html[data-button-shape="sharp"] main button[type="submit"] {
   border-radius: 4px !important;
 }
 
-/* Global Custom Primary Button BG / Text / Hover BG Colors */
+/* Global Custom Primary Button BG / Text / Hover BG Colors across ALL Pages & Sections */
 html[data-has-custom-btn-bg="true"] .btn-gold,
 html[data-has-custom-btn-bg="true"] .btn-dark,
-html[data-has-custom-btn-bg="true"] .header-btn-solid {
+html[data-has-custom-btn-bg="true"] .btn-primary,
+html[data-has-custom-btn-bg="true"] .btn-aqua,
+html[data-has-custom-btn-bg="true"] .header-btn-solid,
+html[data-has-custom-btn-bg="true"] .header-btn-cta,
+html[data-has-custom-btn-bg="true"] #hero a[target="_blank"],
+html[data-has-custom-btn-bg="true"] main button[type="submit"] {
   background: var(--souq-btn-bg) !important;
+  background-color: var(--souq-btn-bg) !important;
 }
 html[data-has-custom-btn-text="true"] .btn-gold,
 html[data-has-custom-btn-text="true"] .btn-dark,
-html[data-has-custom-btn-text="true"] .header-btn-solid {
+html[data-has-custom-btn-text="true"] .btn-primary,
+html[data-has-custom-btn-text="true"] .btn-aqua,
+html[data-has-custom-btn-text="true"] .header-btn-solid,
+html[data-has-custom-btn-text="true"] .header-btn-cta,
+html[data-has-custom-btn-text="true"] #hero a[target="_blank"],
+html[data-has-custom-btn-text="true"] main button[type="submit"] {
   color: var(--souq-btn-text) !important;
 }
 html[data-has-custom-btn-hover="true"] .btn-gold:hover,
 html[data-has-custom-btn-hover="true"] .btn-dark:hover,
-html[data-has-custom-btn-hover="true"] .header-btn-solid:hover {
+html[data-has-custom-btn-hover="true"] .btn-primary:hover,
+html[data-has-custom-btn-hover="true"] .btn-aqua:hover,
+html[data-has-custom-btn-hover="true"] .header-btn-solid:hover,
+html[data-has-custom-btn-hover="true"] .header-btn-cta:hover,
+html[data-has-custom-btn-hover="true"] #hero a[target="_blank"]:hover,
+html[data-has-custom-btn-hover="true"] main button[type="submit"]:hover {
   background: var(--souq-btn-hover-bg) !important;
+  background-color: var(--souq-btn-hover-bg) !important;
 }
 
 /* Custom Navbar Surface & Hover Color Overrides */

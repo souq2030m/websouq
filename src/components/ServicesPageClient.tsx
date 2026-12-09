@@ -44,7 +44,8 @@ export function ServicesPageClient({ locale }: { locale: Locale }) {
     <div
       className="transition-colors duration-200"
       style={{
-        backgroundColor: srv.bgColor || "#FFFFFF",
+        backgroundColor:
+          srv.bgColor || (config.pageBgColor || config.pageBgImage ? "transparent" : "#FFFFFF"),
         color: srv.textColor || "#0B1F35",
       }}
     >
