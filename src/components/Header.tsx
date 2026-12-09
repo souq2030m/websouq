@@ -128,7 +128,7 @@ export function Header({ locale }: { locale: Locale }) {
           </a>
         </div>
 
-        <div className="flex items-center gap-2 lg:hidden">
+        <div className="header-mobile-controls flex items-center gap-2">
           <LanguageSwitcher locale={locale} variant={isDarkNav ? "topbar" : "header"} />
           <button
             type="button"

@@ -308,6 +308,7 @@ html[dir="rtl"] .font-display { font-family: var(--font-display-ar); }
   .header-phone { display: inline; }
   .header-nav { display: inline-flex; }
   .header-menu-btn { display: none; }
+  .header-mobile-controls { display: none; }
 }
 
 .hero-mobile-strip {
@@ -4416,6 +4417,7 @@ html[data-motion-style="minimal"] .reveal-on-scroll {
   display: none !important;
 }
 
+[data-preview-device="tablet"] .header-mobile-controls,
 [data-preview-device="tablet"] .header-menu-btn {
   display: inline-flex !important;
 }
@@ -4448,6 +4450,7 @@ html[data-motion-style="minimal"] .reveal-on-scroll {
   display: none !important;
 }
 
+[data-preview-device="mobile"] .header-mobile-controls,
 [data-preview-device="mobile"] .header-menu-btn {
   display: inline-flex !important;
 }
@@ -5341,16 +5344,29 @@ html[data-hero-transparent-nav="true"] .topbar-shell {
   display: none !important;
 }
 html[data-hero-transparent-nav="true"] .site-header {
-  position: fixed !important;
+  position: sticky !important;
   top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
   z-index: 60 !important;
-  background: linear-gradient(180deg, rgba(6, 18, 32, 0.58) 0%, rgba(6, 18, 32, 0.14) 100%) !important;
+  margin-bottom: -68px !important;
+  background: linear-gradient(180deg, rgba(6, 18, 32, 0.62) 0%, rgba(6, 18, 32, 0.16) 100%) !important;
   backdrop-filter: blur(10px) !important;
   -webkit-backdrop-filter: blur(10px) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
   box-shadow: none !important;
+}
+@media (max-width: 1023px) {
+  .site-header .header-bar {
+    min-height: 3.75rem;
+    padding-block: 0.45rem;
+  }
+  .site-header .header-brand img {
+    max-height: 32px !important;
+    max-width: 135px !important;
+  }
+}
+[data-preview-device="mobile"] .site-header .header-brand img {
+  max-height: 30px !important;
+  max-width: 125px !important;
 }
 html[data-hero-transparent-nav="true"] .site-header .nav-link,
 html[data-hero-transparent-nav="true"] .site-header .header-menu-btn,
