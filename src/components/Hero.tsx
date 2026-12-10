@@ -1627,11 +1627,7 @@ function MinimalTypographyHero({
                 </picture>
                 <div
                   aria-hidden
-                  className="sp-media-scrim pointer-events-none absolute inset-0"
-                  style={{
-                    background:
-                      "linear-gradient(180deg, rgba(11,31,53,0.04) 0%, rgba(11,31,53,0.42) 100%)",
-                  }}
+                  className="sp-media-scrim sp-media-scrim--soft pointer-events-none absolute inset-0"
                 />
                 <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3">
                   <span className="rounded-full bg-[#0B1F35]/80 px-3.5 py-1.5 font-mono text-[11px] font-bold text-[#DFC388] backdrop-blur-md">
@@ -1890,19 +1886,11 @@ function ParallaxChapterSlide({
       {/* Atmospheric Vignette & Bottom Scrim (controllable via Customizer Image Dark Overlay) */}
       <div
         aria-hidden
-        className="sp-hero-scrim pointer-events-none absolute inset-0 z-[1]"
-        style={{
-          background:
-            "radial-gradient(ellipse at 50% 38%, rgba(11,31,53,0.14) 0%, rgba(11,31,53,0.44) 64%, rgba(6,18,32,0.86) 100%)",
-        }}
+        className="sp-hero-scrim sp-hero-scrim--vignette pointer-events-none absolute inset-0 z-[1]"
       />
       <div
         aria-hidden
-        className="sp-hero-scrim pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[52%]"
-        style={{
-          background:
-            "linear-gradient(180deg, rgba(8,21,37,0) 0%, rgba(8,21,37,0.62) 52%, rgba(6,18,32,0.95) 100%)",
-        }}
+        className="sp-hero-scrim sp-hero-scrim--bottom pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[52%]"
       />
 
       {/* Lightweight GPU Depth Glow (pure radial-gradient, zero blur-3xl repaint penalty) */}

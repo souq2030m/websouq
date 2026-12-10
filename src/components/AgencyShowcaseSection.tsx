@@ -218,11 +218,7 @@ export function AgencyShowcaseSection({ locale }: { locale: Locale }) {
                     />
                     <div
                       aria-hidden
-                      className="sp-media-scrim absolute inset-0"
-                      style={{
-                        background:
-                          "linear-gradient(180deg, rgba(11,31,53,0.28) 0%, rgba(11,31,53,0.45) 45%, rgba(8,21,37,0.92) 100%)",
-                      }}
+                      className="sp-media-scrim sp-media-scrim--agency absolute inset-0"
                     />
 
                     {/* Top Metric Pill (flex-column guarantees zero overlap!) */}

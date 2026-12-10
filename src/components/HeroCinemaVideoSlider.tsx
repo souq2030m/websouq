@@ -150,13 +150,7 @@ export function HeroCinemaVideoSlider({
         )}
 
         {/* Lightweight Top + Bottom Cinema Gradient Scrim */}
-        <div
-          className="sp-hero-scrim absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(6,18,32,0.55) 0%, rgba(6,18,32,0.22) 45%, rgba(6,18,32,0.78) 100%)",
-          }}
-        />
+        <div className="sp-hero-scrim sp-hero-scrim--cinema absolute inset-0" />
       </div>
 
       {/* Mute/Unmute Button for Direct Video */}

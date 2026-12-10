@@ -205,13 +205,7 @@ export function HeroModernShapesSlider({
           </motion.div>
         </AnimatePresence>
 
-        <div
-          className="sp-hero-scrim absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(120deg, rgba(6,18,32,0.92) 0%, rgba(11,31,53,0.78) 55%, rgba(8,25,44,0.88) 100%)",
-          }}
-        />
+        <div className="sp-hero-scrim sp-hero-scrim--diag absolute inset-0" />
       </div>
 
       {/* MAIN 2-COLUMN STAGE (Minimal Hook Text + Dynamic Geometric Shape) */}
@@ -313,11 +307,7 @@ export function HeroModernShapesSlider({
                 </picture>
                 <div
                   aria-hidden
-                  className="sp-media-scrim pointer-events-none absolute inset-0"
-                  style={{
-                    background:
-                      "linear-gradient(180deg, rgba(8,25,44,0.05) 0%, rgba(8,25,44,0.45) 100%)",
-                  }}
+                  className="sp-media-scrim sp-media-scrim--soft pointer-events-none absolute inset-0"
                 />
               </motion.div>
             </AnimatePresence>

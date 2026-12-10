@@ -168,11 +168,7 @@ export function CursorTour({ locale }: { locale: Locale }) {
 
             <div
               aria-hidden
-              className="pointer-events-none absolute inset-0 z-[1]"
-              style={{
-                background:
-                  "linear-gradient(180deg, rgba(11,31,53,0.12) 0%, rgba(11,31,53,0.28) 46%, rgba(11,31,53,0.88) 100%)",
-              }}
+              className="sp-img-overlay pointer-events-none absolute inset-0 z-[1]"
             />
 
             <SalePings items={pings} label={t.salePingLabel} placement="top" />

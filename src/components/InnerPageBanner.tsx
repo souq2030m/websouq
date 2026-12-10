@@ -88,22 +88,13 @@ export function InnerPageBanner({
           )
         ) : null}
 
-        {/* Measured Directional Contrast Scrim: keeps banner photo clearly visible while guaranteeing 8:1+ text readability */}
+        {/* Measured Directional Contrast Scrim — color/opacity from Customizer Image Overlay */}
         <div
-          className="absolute inset-0"
-          style={{
-            background: isAr
-              ? "linear-gradient(260deg, rgba(7,20,37,0.92) 0%, rgba(11,31,53,0.78) 54%, rgba(11,31,53,0.44) 100%)"
-              : "linear-gradient(100deg, rgba(7,20,37,0.92) 0%, rgba(11,31,53,0.78) 54%, rgba(11,31,53,0.44) 100%)",
-          }}
+          className="sp-page-banner-scrim absolute inset-0"
+          data-dir={isAr ? "rtl" : "ltr"}
+          aria-hidden
         />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(7,20,37,0.35) 0%, rgba(7,20,37,0.12) 45%, rgba(7,20,37,0.72) 100%)",
-          }}
-        />
+        <div className="sp-page-banner-scrim-soft absolute inset-0" aria-hidden />
       </div>
 
       {/* Foreground Page Heading, Subheading & Controls Directly Over Banner */}

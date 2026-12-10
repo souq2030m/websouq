@@ -285,13 +285,7 @@ export function BlogSection({ locale }: { locale: Locale }) {
                       referrerPolicy="no-referrer"
                       className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
                     />
-                    <div
-                      className="absolute inset-0"
-                      style={{
-                        background:
-                          "linear-gradient(180deg, rgba(11,31,53,0.18) 0%, rgba(11,31,53,0.9) 100%)",
-                      }}
-                    />
+                    <div className="sp-media-scrim sp-media-scrim--card absolute inset-0" />
                     <div className="relative z-[1]">
                       <span className="text-xs font-extrabold uppercase tracking-wider text-[color:var(--souq-gold-soft)]">
                         {isAr ? posts[0].categoryAr : posts[0].categoryEn} ·{" "}
@@ -398,13 +392,7 @@ export function BlogSection({ locale }: { locale: Locale }) {
                         referrerPolicy="no-referrer"
                         className="h-full w-full object-cover transition duration-700 group-hover:scale-108"
                       />
-                      <div
-                        className="absolute inset-0 opacity-75 transition-opacity duration-300 group-hover:opacity-90"
-                        style={{
-                          background:
-                            "linear-gradient(180deg, rgba(11,31,53,0.05) 35%, rgba(11,31,53,0.82) 100%)",
-                        }}
-                      />
+                      <div className="sp-media-scrim sp-media-scrim--card-soft absolute inset-0 opacity-75 transition-opacity duration-300 group-hover:opacity-90" />
                       <span className="absolute bottom-3 start-4 rounded-xl bg-[color:var(--souq-gold)] px-2.5 py-1 text-[11px] font-extrabold text-[color:var(--souq-primary)]">
                         {isAr ? post.categoryAr : post.categoryEn}
                       </span>
@@ -480,13 +468,7 @@ export function BlogSection({ locale }: { locale: Locale }) {
                     referrerPolicy="no-referrer"
                     className="h-full w-full object-cover"
                   />
-                  <div
-                    className="absolute inset-0"
-                    style={{
-                      background:
-                        "linear-gradient(180deg, rgba(11,31,53,0.2) 0%, rgba(11,31,53,0.92) 100%)",
-                    }}
-                  />
+                  <div className="sp-media-scrim sp-media-scrim--card absolute inset-0" />
                   <button
                     type="button"
                     onClick={() => setActivePost(null)}

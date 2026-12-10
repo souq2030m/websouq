@@ -4955,12 +4955,118 @@ html[data-has-page-bg-image="true"] .souq-section:not(.hero-modern) {
   );
 }
 
-.sp-media-scrim.sp-media-scrim--full,
-.sp-hero-scrim {
+.sp-media-scrim.sp-media-scrim--full {
   background: linear-gradient(
     160deg,
     color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 44%, transparent) 0%,
     color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 76%, transparent) 100%
+  );
+}
+
+.sp-media-scrim.sp-media-scrim--soft {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 4%, transparent) 0%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 42%, transparent) 100%
+  );
+}
+
+.sp-media-scrim.sp-media-scrim--card {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 18%, transparent) 0%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 90%, transparent) 100%
+  );
+}
+
+.sp-media-scrim.sp-media-scrim--card-soft {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 5%, transparent) 35%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 82%, transparent) 100%
+  );
+}
+
+.sp-media-scrim.sp-media-scrim--agency {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 28%, transparent) 0%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 45%, transparent) 45%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 92%, transparent) 100%
+  );
+}
+
+.sp-hero-scrim,
+.sp-hero-scrim--diag {
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 92%, transparent) 0%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 78%, transparent) 55%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 88%, transparent) 100%
+  );
+}
+
+.sp-hero-scrim--cinema {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 55%, transparent) 0%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 22%, transparent) 45%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 78%, transparent) 100%
+  );
+}
+
+.sp-hero-scrim--vignette {
+  background: radial-gradient(
+    ellipse at 50% 38%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 14%, transparent) 0%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 44%, transparent) 64%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 86%, transparent) 100%
+  );
+}
+
+.sp-hero-scrim--bottom {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 62%, transparent) 52%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 95%, transparent) 100%
+  );
+}
+
+.sp-page-banner-scrim {
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 92%, transparent) 0%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 78%, transparent) 54%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 44%, transparent) 100%
+  );
+}
+
+.sp-page-banner-scrim[data-dir="rtl"] {
+  background: linear-gradient(
+    260deg,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 92%, transparent) 0%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 78%, transparent) 54%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 44%, transparent) 100%
+  );
+}
+
+.sp-page-banner-scrim-soft {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 35%, transparent) 0%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 12%, transparent) 45%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 72%, transparent) 100%
+  );
+}
+
+/* Generic catch-all for any image overlay on all pages */
+.sp-img-overlay {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 12%, transparent) 0%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 28%, transparent) 46%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 88%, transparent) 100%
   );
 }
 
@@ -5069,23 +5175,32 @@ html[data-has-page-bg-image="true"] .souq-section:not(.hero-modern) {
 /* Global & Per-Section Image Dark Overlay (Scrim) Hide / Show + Opacity Control */
 .sp-hover-card-scrim,
 .sp-media-scrim,
-.sp-hero-scrim {
+.sp-hero-scrim,
+.sp-page-banner-scrim,
+.sp-page-banner-scrim-soft,
+.sp-img-overlay {
   opacity: var(--souq-img-overlay-opacity, 1);
   transition: opacity 0.35s ease, background 0.35s ease;
+  pointer-events: none;
 }
 
 html[data-img-overlay="off"] .sp-hover-card-scrim,
 html[data-img-overlay="off"] .sp-media-scrim,
 html[data-img-overlay="off"] .sp-hero-scrim,
+html[data-img-overlay="off"] .sp-page-banner-scrim,
+html[data-img-overlay="off"] .sp-page-banner-scrim-soft,
+html[data-img-overlay="off"] .sp-img-overlay,
 .customizable-section-wrap[data-sec-overlay="off"] .sp-hover-card-scrim,
 .customizable-section-wrap[data-sec-overlay="off"] .sp-media-scrim,
-.customizable-section-wrap[data-sec-overlay="off"] .sp-hero-scrim {
+.customizable-section-wrap[data-sec-overlay="off"] .sp-hero-scrim,
+.customizable-section-wrap[data-sec-overlay="off"] .sp-img-overlay {
   opacity: 0 !important;
 }
 
 .customizable-section-wrap[data-sec-overlay="on"] .sp-hover-card-scrim,
 .customizable-section-wrap[data-sec-overlay="on"] .sp-media-scrim,
-.customizable-section-wrap[data-sec-overlay="on"] .sp-hero-scrim {
+.customizable-section-wrap[data-sec-overlay="on"] .sp-hero-scrim,
+.customizable-section-wrap[data-sec-overlay="on"] .sp-img-overlay {
   opacity: 1 !important;
 }
 
@@ -5465,7 +5580,11 @@ html[data-hero-transparent-nav="true"] .site-header {
   top: 0 !important;
   z-index: 60 !important;
   margin-bottom: -68px !important;
-  background: linear-gradient(180deg, rgba(6, 18, 32, 0.62) 0%, rgba(6, 18, 32, 0.16) 100%) !important;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--souq-img-overlay-color, #061220) 62%, transparent) 0%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #061220) 16%, transparent) 100%
+  ) !important;
   backdrop-filter: blur(10px) !important;
   -webkit-backdrop-filter: blur(10px) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
