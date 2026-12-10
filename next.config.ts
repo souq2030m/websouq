@@ -46,6 +46,27 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // HTML pages must never serve stale shells after deploy
+        source: "/:locale(ar|en)/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "private, no-cache, no-store, must-revalidate, max-age=0",
+          },
+          { key: "Pragma", value: "no-cache" },
+        ],
+      },
+      {
+        source: "/",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "private, no-cache, no-store, must-revalidate, max-age=0",
+          },
+          { key: "Pragma", value: "no-cache" },
+        ],
+      },
+      {
         source: "/images/:path*",
         headers: [
           {

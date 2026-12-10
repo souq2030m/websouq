@@ -1,7 +1,9 @@
-import fs from "fs/promises";
+import fs from "fs";
+import fsPromises from "fs/promises";
 import os from "os";
 import path from "path";
 import { NextRequest, NextResponse } from "next/server";
+import { Readable } from "stream";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,12 +24,14 @@ const EXT_TO_MIME: Record<string, string> = {
   ".mov": "video/quicktime",
 };
 
-async function readUploadFile(filename: string): Promise<Buffer | null> {
+async function resolveUploadPath(filename: string): Promise<string | null> {
   for (const dir of [PRIMARY_UPLOADS_DIR, FALLBACK_UPLOADS_DIR]) {
+    const full = path.join(dir, filename);
     try {
-      return await fs.readFile(path.join(dir, filename));
+      const st = await fsPromises.stat(full);
+      if (st.isFile()) return full;
     } catch {
-      // try next directory
+      // try next
     }
   }
   return null;
@@ -48,45 +52,56 @@ export async function GET(
     return new NextResponse("Unsupported file type", { status: 400 });
   }
 
-  const fileBuffer = await readUploadFile(filename);
-  if (!fileBuffer) {
+  const filePath = await resolveUploadPath(filename);
+  if (!filePath) {
     return new NextResponse("Not found", { status: 404 });
   }
 
-  const totalSize = fileBuffer.length;
+  const stat = await fsPromises.stat(filePath);
+  const totalSize = stat.size;
   const rangeHeader = req.headers.get("range");
+  const commonHeaders = {
+    "Content-Type": contentType,
+    "Accept-Ranges": "bytes",
+    "Cache-Control": "public, max-age=31536000, immutable",
+    "X-Content-Type-Options": "nosniff",
+  };
 
-  // Support HTTP 206 Partial Content Range requests for smooth MP4/WebM video playback
+  // Stream Range chunks without loading the whole file into RAM (fast video seek/start)
   if (rangeHeader && contentType.startsWith("video/")) {
     const match = rangeHeader.match(/bytes=(\d*)-(\d*)/);
     if (match) {
       const start = match[1] ? parseInt(match[1], 10) : 0;
-      const end = match[2] ? Math.min(parseInt(match[2], 10), totalSize - 1) : totalSize - 1;
+      const requestedEnd = match[2] ? parseInt(match[2], 10) : NaN;
+      // Cap first chunk so playback can start quickly (~1MB)
+      const maxChunk = 1024 * 1024;
+      const end = Number.isFinite(requestedEnd)
+        ? Math.min(requestedEnd, totalSize - 1)
+        : Math.min(start + maxChunk - 1, totalSize - 1);
+
       if (start <= end && start < totalSize) {
-        const chunk = fileBuffer.subarray(start, end + 1);
-        return new NextResponse(new Uint8Array(chunk), {
+        const nodeStream = fs.createReadStream(filePath, { start, end });
+        const webStream = Readable.toWeb(nodeStream) as ReadableStream;
+        return new NextResponse(webStream, {
           status: 206,
           headers: {
-            "Content-Type": contentType,
+            ...commonHeaders,
             "Content-Range": `bytes ${start}-${end}/${totalSize}`,
-            "Accept-Ranges": "bytes",
-            "Content-Length": String(chunk.length),
-            "Cache-Control": "public, max-age=31536000, immutable",
-            "X-Content-Type-Options": "nosniff",
+            "Content-Length": String(end - start + 1),
           },
         });
       }
     }
   }
 
-  return new NextResponse(new Uint8Array(fileBuffer), {
+  // Small non-range / image responses — stream full file
+  const nodeStream = fs.createReadStream(filePath);
+  const webStream = Readable.toWeb(nodeStream) as ReadableStream;
+  return new NextResponse(webStream, {
     status: 200,
     headers: {
-      "Content-Type": contentType,
-      "Accept-Ranges": "bytes",
+      ...commonHeaders,
       "Content-Length": String(totalSize),
-      "Cache-Control": "public, max-age=31536000, immutable",
-      "X-Content-Type-Options": "nosniff",
     },
   });
 }

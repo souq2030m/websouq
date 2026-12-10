@@ -57,13 +57,16 @@ export function HeroCinemaVideoSlider({
   const { config } = useStoreCustomizer();
   const [muted, setMuted] = useState(true);
   const [videoFailed, setVideoFailed] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const videoUrl = config.heroVideoUrl || DEFAULT_HERO_VIDEO_URL;
   const resolved = useMemo(() => resolveHeroVideoSource(videoUrl), [videoUrl]);
+  const posterSrc = "/images/souq-hero-flagship.jpg";
 
   useEffect(() => {
     setVideoFailed(false);
+    setVideoReady(false);
   }, [videoUrl]);
 
   const effectiveDirectSrc =
@@ -78,6 +81,20 @@ export function HeroCinemaVideoSlider({
       videoRef.current.muted = muted;
     }
   }, [muted]);
+
+  // Warm local MP4 early without blocking first paint
+  useEffect(() => {
+    if (resolved.kind !== "direct") return;
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "video";
+    link.href = effectiveDirectSrc;
+    link.type = "video/mp4";
+    document.head.appendChild(link);
+    return () => {
+      link.remove();
+    };
+  }, [resolved.kind, effectiveDirectSrc]);
 
   const slideTextOverride = config.heroSlideTexts?.slider2?.[0];
   const rawTitle =
@@ -133,20 +150,45 @@ export function HeroCinemaVideoSlider({
             />
           </div>
         ) : (
-          <video
-            ref={videoRef}
-            key={effectiveDirectSrc}
-            src={effectiveDirectSrc}
-            autoPlay
-            loop
-            muted={muted}
-            playsInline
-            preload="auto"
-            onError={() => {
-              if (!videoFailed) setVideoFailed(true);
-            }}
-            className="absolute inset-0 h-full w-full object-cover object-center"
-          />
+          <>
+            {/* Poster paints instantly while video buffers */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={posterSrc}
+              alt=""
+              aria-hidden
+              fetchPriority="high"
+              decoding="async"
+              className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-500 ${
+                videoReady ? "opacity-0" : "opacity-100"
+              }`}
+            />
+            <video
+              ref={videoRef}
+              key={effectiveDirectSrc}
+              src={effectiveDirectSrc}
+              autoPlay
+              loop
+              muted={muted}
+              playsInline
+              preload="metadata"
+              poster={posterSrc}
+              onLoadedData={() => {
+                setVideoReady(true);
+                void videoRef.current?.play().catch(() => undefined);
+              }}
+              onCanPlay={() => {
+                setVideoReady(true);
+                void videoRef.current?.play().catch(() => undefined);
+              }}
+              onError={() => {
+                if (!videoFailed) setVideoFailed(true);
+              }}
+              className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-500 ${
+                videoReady ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          </>
         )}
 
         {/* Lightweight Top + Bottom Cinema Gradient Scrim */}

@@ -14,12 +14,23 @@ export function middleware(request: NextRequest) {
 
   const segment = pathname.split("/")[1];
   if (isLocale(segment)) {
-    return NextResponse.next();
+    const res = NextResponse.next();
+    res.headers.set(
+      "Cache-Control",
+      "private, no-cache, no-store, must-revalidate, max-age=0",
+    );
+    res.headers.set("Pragma", "no-cache");
+    return res;
   }
 
   const url = request.nextUrl.clone();
   url.pathname = `/${defaultLocale}${pathname === "/" ? "" : pathname}`;
-  return NextResponse.redirect(url);
+  const redirect = NextResponse.redirect(url);
+  redirect.headers.set(
+    "Cache-Control",
+    "private, no-cache, no-store, must-revalidate, max-age=0",
+  );
+  return redirect;
 }
 
 export const config = {

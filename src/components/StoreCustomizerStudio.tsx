@@ -12,17 +12,36 @@ import {
   Wand2,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Locale } from "@/i18n/config";
 import { onboardingUrl } from "@/lib/env";
 import { easeOutExpo } from "@/lib/motion";
 import { useStoreCustomizer } from "@/lib/storeCustomizer";
 import { LiveInlineTextEditor } from "./LiveInlineTextEditor";
 
-// Heavy 5-tab SuperAdmin drawer is lazy-loaded ONLY when SuperAdmin opens it (0 KB for public visitors!)
+function DrawerLoadingShell() {
+  return (
+    <aside
+      data-customizer-ui="true"
+      className="fixed inset-y-3 end-3 z-[105] flex w-[calc(100vw-24px)] max-w-[420px] flex-col overflow-hidden rounded-[26px] bg-[#F5F8FA] p-4 shadow-[0_28px_80px_-16px_rgba(11,31,53,0.45)] ring-1 ring-[#112E4D]/10"
+      aria-busy="true"
+      aria-label="Loading customizer"
+    >
+      <div className="mb-3 h-10 w-2/3 animate-pulse rounded-xl bg-[#E2ECF2]" />
+      <div className="mb-3 h-9 animate-pulse rounded-xl bg-[#E2ECF2]" />
+      <div className="flex-1 space-y-3">
+        <div className="h-24 animate-pulse rounded-2xl bg-[#E8EEF2]" />
+        <div className="h-40 animate-pulse rounded-2xl bg-[#E8EEF2]" />
+        <div className="h-32 animate-pulse rounded-2xl bg-[#E8EEF2]" />
+      </div>
+    </aside>
+  );
+}
+
+// Heavy drawer — prefetched for SuperAdmin so click opens instantly
 const StoreCustomizerDrawer = dynamic(
   () => import("./StoreCustomizerDrawer").then((m) => m.StoreCustomizerDrawer),
-  { ssr: false },
+  { ssr: false, loading: () => <DrawerLoadingShell /> },
 );
 
 export function StoreCustomizerStudio({ locale }: { locale: Locale }) {
@@ -40,6 +59,33 @@ export function StoreCustomizerStudio({ locale }: { locale: Locale }) {
   } = useStoreCustomizer();
 
   const [visitorPopupDismissed, setVisitorPopupDismissed] = useState(false);
+  const [drawerMounted, setDrawerMounted] = useState(false);
+
+  // Prefetch drawer chunk as soon as SuperAdmin is confirmed (idle + hover)
+  useEffect(() => {
+    if (!adminMode) return;
+    let cancelled = false;
+    const warm = () => {
+      if (cancelled) return;
+      void import("./StoreCustomizerDrawer");
+    };
+    const t = window.setTimeout(warm, 350);
+    const ric =
+      typeof window.requestIdleCallback === "function"
+        ? window.requestIdleCallback(warm, { timeout: 900 })
+        : undefined;
+    return () => {
+      cancelled = true;
+      window.clearTimeout(t);
+      if (ric != null && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(ric);
+      }
+    };
+  }, [adminMode]);
+
+  useEffect(() => {
+    if (drawerOpen) setDrawerMounted(true);
+  }, [drawerOpen]);
 
   const installHref = onboardingUrl();
   const waClean = (config.system.whatsappNumber || "966500000000").replace(/[^0-9]/g, "");
@@ -54,6 +100,12 @@ export function StoreCustomizerStudio({ locale }: { locale: Locale }) {
     } catch {
       // ignore
     }
+  }
+
+  function openCustomizer() {
+    void import("./StoreCustomizerDrawer");
+    setDrawerMounted(true);
+    setDrawerOpen(true);
   }
 
   return (
@@ -181,7 +233,7 @@ export function StoreCustomizerStudio({ locale }: { locale: Locale }) {
         ) : null}
       </AnimatePresence>
 
-      {/* 4. SUPERADMIN-ONLY FLOATING TRIGGER + LAZY-LOADED PRO DRAWER */}
+      {/* 4. SUPERADMIN-ONLY FLOATING TRIGGER + PREFETCHED PRO DRAWER */}
       <LiveInlineTextEditor locale={locale} />
       {adminMode && customizerBtnVisible && !drawerOpen ? (
         <div
@@ -200,7 +252,10 @@ export function StoreCustomizerStudio({ locale }: { locale: Locale }) {
           </span>
           <button
             type="button"
-            onClick={() => setDrawerOpen(true)}
+            onMouseEnter={() => void import("./StoreCustomizerDrawer")}
+            onFocus={() => void import("./StoreCustomizerDrawer")}
+            onTouchStart={() => void import("./StoreCustomizerDrawer")}
+            onClick={openCustomizer}
             className="customizer-fab pointer-events-auto inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-xs font-black shadow-2xl transition hover:scale-[1.03]"
           >
             <Wand2 size={15} className="text-[#DFC388]" />
@@ -209,7 +264,8 @@ export function StoreCustomizerStudio({ locale }: { locale: Locale }) {
         </div>
       ) : null}
 
-      {adminMode && drawerOpen ? <StoreCustomizerDrawer locale={locale} /> : null}
+      {/* Keep mounted after first open so reopen is instant */}
+      {adminMode && drawerMounted ? <StoreCustomizerDrawer locale={locale} /> : null}
     </>
   );
 }

@@ -2075,29 +2075,39 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    const hadLocalRef = { current: false };
+    let hadLocalDraft = false;
 
-    // Load local cache first for zero-flicker, then hydrate authoritative live config from server (/api/site-config)
-    const timer = window.setTimeout(() => {
+    // Read local draft ONLY as offline fallback — never paint it before server
+    // (prevents F5 flash of stale palette / hero / overlays)
+    try {
+      const savedBtnVis = window.localStorage.getItem(ADMIN_STORAGE_KEY);
+      if (savedBtnVis === "0") {
+        setCustomizerBtnVisibleState(false);
+      }
+      hadLocalDraft = Boolean(window.localStorage.getItem(STORAGE_KEY));
+    } catch {
+      // ignore
+    }
+
+    const applyLocalFallback = () => {
       try {
         const saved = window.localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          hadLocalRef.current = true;
-          skipNextServerSaveRef.current = true;
-          skipHistoryRef.current = true;
-          setConfig(mergeStoredConfig(JSON.parse(saved)));
-        }
-        const savedBtnVis = window.localStorage.getItem(ADMIN_STORAGE_KEY);
-        if (savedBtnVis === "0") {
-          setCustomizerBtnVisibleState(false);
-        }
+        if (!saved) return false;
+        skipNextServerSaveRef.current = true;
+        skipHistoryRef.current = true;
+        setConfig(mergeStoredConfig(JSON.parse(saved)));
+        return true;
       } catch {
-        // ignore storage errors
+        return false;
       }
-      if (active) setHydrated(true);
-    }, 0);
+    };
 
-    fetch("/api/site-config", { cache: "no-store" })
+    // Server-first: authoritative live config wins on every refresh (cache-bust query)
+    fetch(`/api/site-config?t=${Date.now()}`, {
+      cache: "no-store",
+      credentials: "same-origin",
+      headers: { "Cache-Control": "no-cache", Pragma: "no-cache" },
+    })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { ok?: boolean; config?: unknown } | null) => {
         if (!active) return;
@@ -2113,13 +2123,16 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
           } catch {
             // ignore quota
           }
-        } else if (hadLocalRef.current) {
-          // First time server is empty: push local draft once SuperAdmin is signed in
+        } else if (hadLocalDraft) {
+          applyLocalFallback();
           migrateLocalToServerRef.current = true;
         }
+        if (active) setHydrated(true);
       })
       .catch(() => {
-        // Fallback silently to localStorage/defaults
+        if (!active) return;
+        applyLocalFallback();
+        if (active) setHydrated(true);
       });
 
     // Strictly verify signed HttpOnly SuperAdmin session cookie — Customize button stays 100% hidden for normal visitors!
@@ -2139,7 +2152,6 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
 
     return () => {
       active = false;
-      window.clearTimeout(timer);
       if (serverSaveTimerRef.current !== null) {
         window.clearTimeout(serverSaveTimerRef.current);
         serverSaveTimerRef.current = null;
