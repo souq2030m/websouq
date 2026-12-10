@@ -17,6 +17,7 @@ import {
   Eye,
   EyeOff,
   Film,
+  History,
   Image as ImageIcon,
   Layers,
   LayoutGrid,
@@ -28,6 +29,7 @@ import {
   Phone,
   Play,
   Plus,
+  Redo2,
   RotateCcw,
   Settings,
   ShieldCheck,
@@ -38,6 +40,7 @@ import {
   ChevronDown,
   Trash2,
   Type,
+  Undo2,
   Upload,
   Wand2,
   X,
@@ -302,10 +305,20 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
     resetContactConfig,
     openSupportChat,
     resetSection,
+    clearSectionEditing,
     resetAll,
     importConfig,
     serverPersistStatus,
     flushServerPersist,
+    canUndo,
+    canRedo,
+    historyPastCount,
+    historyFutureCount,
+    historyLabels,
+    undo,
+    redo,
+    jumpHistoryBack,
+    clearHistory,
   } = useStoreCustomizer();
 
   const router = useRouter();
@@ -341,6 +354,7 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
   const [sectionStyleExpanded, setSectionStyleExpanded] = useState(true);
   const [sectionListExpanded, setSectionListExpanded] = useState(true);
   const [expandedStyleSections, setExpandedStyleSections] = useState<Partial<Record<SectionId, boolean>>>({});
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   const importFileRef = useRef<HTMLInputElement>(null);
   const logoFileRef = useRef<HTMLInputElement>(null);
@@ -631,7 +645,42 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                       </div>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-1.5">
+                    <div className="relative flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        disabled={!canUndo}
+                        onClick={() => undo()}
+                        title={isAr ? "تراجع (Ctrl+Z)" : "Undo (Ctrl+Z)"}
+                        className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F1F5F8] text-[#112E4D] transition hover:bg-[#E2ECF2] disabled:opacity-35"
+                      >
+                        <Undo2 size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!canRedo}
+                        onClick={() => redo()}
+                        title={isAr ? "إعادة (Ctrl+Y)" : "Redo (Ctrl+Y)"}
+                        className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F1F5F8] text-[#112E4D] transition hover:bg-[#E2ECF2] disabled:opacity-35"
+                      >
+                        <Redo2 size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setHistoryOpen((v) => !v)}
+                        title={isAr ? "سجل التعديلات" : "History"}
+                        className={`relative flex h-8 w-8 items-center justify-center rounded-full transition ${
+                          historyOpen
+                            ? "bg-[#112E4D] text-white"
+                            : "bg-[#F1F5F8] text-[#112E4D] hover:bg-[#E2ECF2]"
+                        }`}
+                      >
+                        <History size={14} />
+                        {historyPastCount > 0 ? (
+                          <span className="absolute -end-0.5 -top-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[#C5A86E] px-0.5 text-[8px] font-black text-[#112E4D]">
+                            {historyPastCount > 9 ? "9+" : historyPastCount}
+                          </span>
+                        ) : null}
+                      </button>
                       <button
                         type="button"
                         onClick={() => {
@@ -677,6 +726,73 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                       >
                         <X size={15} />
                       </button>
+
+                      {historyOpen ? (
+                        <div className="absolute end-0 top-10 z-30 w-[220px] overflow-hidden rounded-2xl bg-white shadow-[0_18px_40px_-12px_rgba(11,31,53,0.35)] ring-1 ring-[#112E4D]/12">
+                          <div className="flex items-center justify-between border-b border-[#E8EEF2] px-3 py-2">
+                            <span className="text-[11px] font-black text-[#112E4D]">
+                              {isAr ? "السجل" : "History"}
+                            </span>
+                            <span className="text-[9.5px] font-bold text-[#5A758D]">
+                              {historyPastCount}/{historyFutureCount}
+                            </span>
+                          </div>
+                          <div className="max-h-[220px] space-y-0.5 overflow-y-auto p-1.5">
+                            {historyLabels.length === 0 ? (
+                              <p className="px-2 py-3 text-center text-[10px] font-medium text-[#5A758D]">
+                                {isAr ? "لا توجد تعديلات بعد" : "No edits yet"}
+                              </p>
+                            ) : (
+                              historyLabels.map((label, idx) => (
+                                <button
+                                  key={`${label}-${idx}`}
+                                  type="button"
+                                  onClick={() => {
+                                    jumpHistoryBack(idx + 1);
+                                    setHistoryOpen(false);
+                                  }}
+                                  className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-start text-[10.5px] font-bold text-[#112E4D] transition hover:bg-[#F4F8FA]"
+                                >
+                                  <Undo2 size={11} className="shrink-0 text-[#2E7F8C]" />
+                                  <span className="truncate">{label}</span>
+                                </button>
+                              ))
+                            )}
+                          </div>
+                          <div className="flex gap-1 border-t border-[#E8EEF2] p-1.5">
+                            <button
+                              type="button"
+                              disabled={!canUndo}
+                              onClick={() => undo()}
+                              className="flex-1 rounded-lg bg-[#F1F5F8] py-1.5 text-[10px] font-extrabold text-[#112E4D] disabled:opacity-35"
+                            >
+                              {isAr ? "تراجع" : "Undo"}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={!canRedo}
+                              onClick={() => redo()}
+                              className="flex-1 rounded-lg bg-[#F1F5F8] py-1.5 text-[10px] font-extrabold text-[#112E4D] disabled:opacity-35"
+                            >
+                              {isAr ? "إعادة" : "Redo"}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={historyPastCount + historyFutureCount === 0}
+                              onClick={() => {
+                                clearHistory();
+                                notify(
+                                  isAr ? "تم مسح السجل" : "History cleared",
+                                  "info",
+                                );
+                              }}
+                              className="rounded-lg bg-[#FEE2E2] px-2 py-1.5 text-[10px] font-extrabold text-[#DC2626] disabled:opacity-35"
+                            >
+                              {isAr ? "مسح" : "Clear"}
+                            </button>
+                          </div>
+                        </div>
+                      ) : null}
                     </div>
                   </div>
 
@@ -1500,8 +1616,8 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                           </button>
                         </div>
 
-                        {/* Arrange Up / Down / Dup / Copy / Paste / Style / Remove */}
-                        <div className="grid grid-cols-7 gap-1">
+                        {/* Arrange Up / Down / Dup / Copy / Paste / Style / Clear */}
+                        <div className="grid grid-cols-4 gap-1 sm:grid-cols-8">
                           <button
                             type="button"
                             disabled={selectedSection === "footer"}
@@ -1573,6 +1689,21 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                           >
                             <SlidersHorizontal size={13} />
                             <span>{isAr ? "تنسيق" : "Style"}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              clearSectionEditing(selectedSection);
+                              notify(
+                                isAr ? "تم مسح تعديلات القسم" : "Section editing cleared",
+                                "info",
+                              );
+                            }}
+                            className="flex flex-col items-center gap-0.5 rounded-xl bg-[#FEF3C7] py-2 text-[9px] font-bold text-[#92400E] transition hover:bg-[#FDE68A]"
+                            title={isAr ? "مسح تعديل القسم" : "Clear section editing"}
+                          >
+                            <RotateCcw size={13} />
+                            <span>{isAr ? "مسح" : "Clear"}</span>
                           </button>
                           <button
                             type="button"
@@ -2091,6 +2222,23 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                                         </button>
                                       ))}
                                     </div>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setSelectedSection(m.id);
+                                        clearSectionEditing(m.id);
+                                        notify(
+                                          isAr
+                                            ? `تم مسح تعديلات: ${m.nameAr}`
+                                            : `Cleared editing: ${m.nameEn}`,
+                                          "info",
+                                        );
+                                      }}
+                                      className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#FEF3C7] py-2 text-[10px] font-extrabold text-[#92400E] transition hover:bg-[#FDE68A]"
+                                    >
+                                      <RotateCcw size={12} />
+                                      {isAr ? "مسح التعديل" : "Clear Editing"}
+                                    </button>
                                   </div>
                                 ) : null}
                               </div>

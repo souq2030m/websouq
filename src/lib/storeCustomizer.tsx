@@ -1420,9 +1420,28 @@ type CustomizerContextValue = {
   setSupportChatTab: (tab: "chat" | "inbox" | "faqs") => void;
   openSupportChat: (tab?: "chat" | "inbox" | "faqs") => void;
   resetSection: (id: SectionId) => void;
+  clearSectionEditing: (id: SectionId) => void;
   resetAll: () => void;
   importConfig: (raw: Partial<StoreCustomizerConfig>) => void;
+  canUndo: boolean;
+  canRedo: boolean;
+  historyPastCount: number;
+  historyFutureCount: number;
+  historyLabels: string[];
+  undo: () => void;
+  redo: () => void;
+  jumpHistoryBack: (steps: number) => void;
+  clearHistory: () => void;
 };
+
+type HistoryEntry = {
+  id: number;
+  label: string;
+  at: number;
+  snapshot: string;
+};
+
+const HISTORY_LIMIT = 40;
 
 const CustomizerContext = createContext<CustomizerContextValue | null>(null);
 
@@ -1902,6 +1921,51 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
   const pendingConfigRef = useRef<StoreCustomizerConfig | null>(null);
   const migrateLocalToServerRef = useRef(false);
   const lastServerJsonRef = useRef("");
+  const skipHistoryRef = useRef(true);
+  const pastHistoryRef = useRef<HistoryEntry[]>([]);
+  const futureHistoryRef = useRef<HistoryEntry[]>([]);
+  const lastHistorySnapRef = useRef("");
+  const pendingHistoryBaseRef = useRef<string | null>(null);
+  const historyDebounceRef = useRef<number | null>(null);
+  const historySeqRef = useRef(0);
+  const [historyUi, setHistoryUi] = useState({
+    past: 0,
+    future: 0,
+    labels: [] as string[],
+  });
+
+  const syncHistoryUi = useCallback(() => {
+    setHistoryUi({
+      past: pastHistoryRef.current.length,
+      future: futureHistoryRef.current.length,
+      labels: pastHistoryRef.current
+        .map((e) => e.label)
+        .slice(-14)
+        .reverse(),
+    });
+  }, []);
+
+  const flushPendingHistory = useCallback(() => {
+    if (historyDebounceRef.current !== null) {
+      window.clearTimeout(historyDebounceRef.current);
+      historyDebounceRef.current = null;
+    }
+    const base = pendingHistoryBaseRef.current;
+    pendingHistoryBaseRef.current = null;
+    if (!base || base === lastHistorySnapRef.current) return;
+    historySeqRef.current += 1;
+    pastHistoryRef.current = [
+      ...pastHistoryRef.current.slice(-(HISTORY_LIMIT - 1)),
+      {
+        id: historySeqRef.current,
+        label: `Edit #${historySeqRef.current}`,
+        at: Date.now(),
+        snapshot: base,
+      },
+    ];
+    futureHistoryRef.current = [];
+    syncHistoryUi();
+  }, [syncHistoryUi]);
 
   const openSupportChat = useCallback((tab: "chat" | "inbox" | "faqs" = "chat") => {
     setSupportChatTab(tab);
@@ -2004,6 +2068,7 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
         if (saved) {
           hadLocalRef.current = true;
           skipNextServerSaveRef.current = true;
+          skipHistoryRef.current = true;
           setConfig(mergeStoredConfig(JSON.parse(saved)));
         }
         const savedBtnVis = window.localStorage.getItem(ADMIN_STORAGE_KEY);
@@ -2022,6 +2087,7 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
         if (!active) return;
         if (data?.ok && data.config && typeof data.config === "object") {
           skipNextServerSaveRef.current = true;
+          skipHistoryRef.current = true;
           const merged = mergeStoredConfig(data.config);
           lastServerJsonRef.current = JSON.stringify(merged);
           setConfig(merged);
@@ -2071,6 +2137,43 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
     migrateLocalToServerRef.current = false;
     void persistConfigToServer(config);
   }, [hydrated, adminMode, config, persistConfigToServer]);
+
+  // Elementor-style undo/redo history (debounced so color-drag counts as one step)
+  useEffect(() => {
+    if (!hydrated) return;
+    const snap = JSON.stringify(config);
+    if (skipHistoryRef.current) {
+      skipHistoryRef.current = false;
+      lastHistorySnapRef.current = snap;
+      return;
+    }
+    if (snap === lastHistorySnapRef.current) return;
+
+    if (historyDebounceRef.current === null) {
+      pendingHistoryBaseRef.current = lastHistorySnapRef.current || snap;
+    } else {
+      window.clearTimeout(historyDebounceRef.current);
+    }
+    lastHistorySnapRef.current = snap;
+    historyDebounceRef.current = window.setTimeout(() => {
+      const base = pendingHistoryBaseRef.current;
+      pendingHistoryBaseRef.current = null;
+      historyDebounceRef.current = null;
+      if (!base || base === lastHistorySnapRef.current) return;
+      historySeqRef.current += 1;
+      pastHistoryRef.current = [
+        ...pastHistoryRef.current.slice(-(HISTORY_LIMIT - 1)),
+        {
+          id: historySeqRef.current,
+          label: `Edit #${historySeqRef.current}`,
+          at: Date.now(),
+          snapshot: base,
+        },
+      ];
+      futureHistoryRef.current = [];
+      syncHistoryUi();
+    }, 420);
+  }, [config, hydrated, syncHistoryUi]);
 
   useEffect(() => {
     const theme = buildThemeFromPalette(config.palette, config.radiusStyle);
@@ -3380,11 +3483,135 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  const clearSectionEditing = useCallback(
+    (id: SectionId) => {
+      resetSection(id);
+      setSelectedInnerCardId(null);
+      setSelectedInnerElId(null);
+    },
+    [resetSection],
+  );
+
+  const undo = useCallback(() => {
+    flushPendingHistory();
+    const entry = pastHistoryRef.current.pop();
+    if (!entry) {
+      syncHistoryUi();
+      return;
+    }
+    const current = lastHistorySnapRef.current;
+    futureHistoryRef.current = [
+      ...futureHistoryRef.current,
+      {
+        id: entry.id,
+        label: entry.label,
+        at: Date.now(),
+        snapshot: current,
+      },
+    ];
+    skipHistoryRef.current = true;
+    lastHistorySnapRef.current = entry.snapshot;
+    setConfig(mergeStoredConfig(JSON.parse(entry.snapshot)));
+    syncHistoryUi();
+    notify("Undo", "info");
+  }, [flushPendingHistory, notify, syncHistoryUi]);
+
+  const redo = useCallback(() => {
+    flushPendingHistory();
+    const entry = futureHistoryRef.current.pop();
+    if (!entry) {
+      syncHistoryUi();
+      return;
+    }
+    const current = lastHistorySnapRef.current;
+    pastHistoryRef.current = [
+      ...pastHistoryRef.current.slice(-(HISTORY_LIMIT - 1)),
+      {
+        id: entry.id,
+        label: entry.label,
+        at: Date.now(),
+        snapshot: current,
+      },
+    ];
+    skipHistoryRef.current = true;
+    lastHistorySnapRef.current = entry.snapshot;
+    setConfig(mergeStoredConfig(JSON.parse(entry.snapshot)));
+    syncHistoryUi();
+    notify("Redo", "info");
+  }, [flushPendingHistory, notify, syncHistoryUi]);
+
+  const jumpHistoryBack = useCallback(
+    (steps: number) => {
+      flushPendingHistory();
+      const n = Math.max(1, Math.min(steps, pastHistoryRef.current.length));
+      if (n < 1) return;
+      let current = lastHistorySnapRef.current;
+      let targetSnap = "";
+      for (let i = 0; i < n; i += 1) {
+        const entry = pastHistoryRef.current.pop();
+        if (!entry) break;
+        futureHistoryRef.current = [
+          ...futureHistoryRef.current,
+          {
+            id: entry.id,
+            label: entry.label,
+            at: Date.now(),
+            snapshot: current,
+          },
+        ];
+        current = entry.snapshot;
+        targetSnap = entry.snapshot;
+      }
+      if (!targetSnap) {
+        syncHistoryUi();
+        return;
+      }
+      skipHistoryRef.current = true;
+      lastHistorySnapRef.current = targetSnap;
+      setConfig(mergeStoredConfig(JSON.parse(targetSnap)));
+      syncHistoryUi();
+      notify(`Undo ×${n}`, "info");
+    },
+    [flushPendingHistory, notify, syncHistoryUi],
+  );
+
+  const clearHistory = useCallback(() => {
+    flushPendingHistory();
+    pastHistoryRef.current = [];
+    futureHistoryRef.current = [];
+    syncHistoryUi();
+  }, [flushPendingHistory, syncHistoryUi]);
+
+  useEffect(() => {
+    if (!adminMode || !drawerOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
+      const mod = e.ctrlKey || e.metaKey;
+      if (!mod) return;
+      const key = e.key.toLowerCase();
+      if (key === "z" && !e.shiftKey) {
+        e.preventDefault();
+        undo();
+      } else if (key === "y" || (key === "z" && e.shiftKey)) {
+        e.preventDefault();
+        redo();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [adminMode, drawerOpen, undo, redo]);
+
   const resetAll = useCallback(() => {
+    skipHistoryRef.current = true;
+    pastHistoryRef.current = [];
+    futureHistoryRef.current = [];
+    syncHistoryUi();
     setConfig(DEFAULT_CUSTOMIZER_CONFIG);
     setDevice("desktop");
     lastServerJsonRef.current = "";
     pendingConfigRef.current = null;
+    lastHistorySnapRef.current = JSON.stringify(DEFAULT_CUSTOMIZER_CONFIG);
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -3401,9 +3628,10 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       .catch(() => {
         setServerPersistStatus("error");
       });
-  }, []);
+  }, [syncHistoryUi]);
 
   const importConfig = useCallback((raw: Partial<StoreCustomizerConfig>) => {
+    skipHistoryRef.current = true;
     setConfig(mergeStoredConfig(raw));
   }, []);
 
@@ -3517,8 +3745,18 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       setSupportChatTab,
       openSupportChat,
       resetSection,
+      clearSectionEditing,
       resetAll,
       importConfig,
+      canUndo: historyUi.past > 0,
+      canRedo: historyUi.future > 0,
+      historyPastCount: historyUi.past,
+      historyFutureCount: historyUi.future,
+      historyLabels: historyUi.labels,
+      undo,
+      redo,
+      jumpHistoryBack,
+      clearHistory,
     }),
     [
       config,
@@ -3618,8 +3856,14 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       supportChatTab,
       openSupportChat,
       resetSection,
+      clearSectionEditing,
       resetAll,
       importConfig,
+      historyUi,
+      undo,
+      redo,
+      jumpHistoryBack,
+      clearHistory,
     ],
   );
 

@@ -89,6 +89,7 @@ export function CustomizableSection({
     removeDuplicateBlock,
     removeSectionItem,
     resetSection,
+    clearSectionEditing,
     updateSection,
     selectedInnerCardId,
     setSelectedInnerCardId,
@@ -428,6 +429,18 @@ export function CustomizableSection({
               <Trash2 size={12} />
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              clearSectionEditing(sectionId);
+            }}
+            className="rounded px-1 py-0.5 text-[9px] font-black uppercase tracking-wide text-amber-200 transition hover:bg-amber-500/25"
+            title={isAr ? "مسح التعديل" : "Clear editing"}
+          >
+            {isAr ? "مسح" : "Clear"}
+          </button>
 
           <span className="h-3 w-px bg-white/25" aria-hidden />
           <label
