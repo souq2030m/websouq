@@ -8,7 +8,13 @@ import {
   SlidersHorizontal,
   Trash2,
 } from "lucide-react";
-import type { CSSProperties, MouseEvent, ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import type { Locale } from "@/i18n/config";
 import {
   DEFAULT_CUSTOMIZER_CONFIG,
@@ -19,7 +25,22 @@ import {
   useStoreCustomizer,
   type SectionId,
 } from "@/lib/storeCustomizer";
+import {
+  buildInnerElScopedCss,
+  innerStylesToCssVars,
+} from "@/lib/innerElementStyles";
 import { HoverRevealImageCard, ModernSweepCard } from "./MotionPrimitives";
+
+/** Auto-tag common landmarks so every section supports click-to-edit inners */
+const AUTO_INNER_TAGS: Array<{ sel: string; elId: string }> = [
+  { sel: ".souq-eyebrow", elId: "eyebrow" },
+  { sel: ".souq-title", elId: "title" },
+  { sel: ".souq-lead", elId: "subtitle" },
+  { sel: ".sp-sweep-card", elId: "card" },
+  { sel: ".sp-hover-card", elId: "card" },
+  { sel: ".btn.btn-dark, .btn.btn-gold, a.btn-dark, a.btn-gold", elId: "btnPrimary" },
+  { sel: ".btn.btn-outline, a.btn-outline, .btn.btn-ghost", elId: "btnSecondary" },
+];
 
 const NATIVE_IMAGE_SECTIONS = new Set<SectionId>([
   "hero",
@@ -71,11 +92,51 @@ export function CustomizableSection({
     updateSection,
     selectedInnerCardId,
     setSelectedInnerCardId,
+    selectedInnerElId,
+    setSelectedInnerElId,
     selectInnerCard,
+    selectInnerEl,
   } = useStoreCustomizer();
   const meta = SECTION_META.find((m) => m.id === sectionId);
   const isAr = locale === "ar";
   const isSelected = editOverlay && selectedSection === sectionId;
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const root = wrapRef.current;
+    if (!root) return;
+
+    for (const { sel, elId } of AUTO_INNER_TAGS) {
+      root.querySelectorAll(sel).forEach((node) => {
+        const el = node as HTMLElement;
+        if (el.closest(".section-quick-edit-btn")) return;
+        if (!el.getAttribute("data-inner-el")) {
+          el.setAttribute("data-inner-el", elId);
+        }
+      });
+    }
+
+    const live = adminMode && (editOverlay || drawerOpen);
+    root.querySelectorAll("[data-inner-el]").forEach((node) => {
+      const el = node as HTMLElement;
+      const id = el.getAttribute("data-inner-el");
+      const on =
+        live &&
+        selectedSection === sectionId &&
+        Boolean(id) &&
+        selectedInnerElId === id;
+      el.classList.toggle("is-inner-selected", on);
+    });
+  }, [
+    adminMode,
+    drawerOpen,
+    editOverlay,
+    sectionId,
+    selectedInnerElId,
+    selectedSection,
+    section.innerStyles,
+    children,
+  ]);
 
   if (!section.visible) return null;
 
@@ -126,6 +187,8 @@ export function CustomizableSection({
   if (hasButtonBg) vars["--sec-btn-bg"] = section.buttonBg;
   if (hasButtonText) vars["--sec-btn-text"] = section.buttonText;
 
+  Object.assign(vars, innerStylesToCssVars(section.innerStyles));
+
   if (section.shadowMode === "custom") {
     vars["--sec-card-shadow"] = buildShadowCss(section.shadowColor || "#0B1F35", "medium");
   }
@@ -134,11 +197,23 @@ export function CustomizableSection({
     vars["--sec-radius"] = `${section.borderRadiusPx}px`;
   }
 
-  // Click inner card → select with animation; otherwise select the whole section
+  const scopedInnerCss = buildInnerElScopedCss(sectionId, section.innerStyles);
+
+  // Click inner el / card → select with animation; otherwise select the whole section
   const handleSectionSelectClick = (e: MouseEvent<HTMLDivElement>) => {
     if (!adminMode || (!drawerOpen && !editOverlay)) return;
     const target = e.target as HTMLElement | null;
     if (target?.closest("input, textarea, select, label")) return;
+    const innerEl = target?.closest("[data-inner-el]") as HTMLElement | null;
+    if (innerEl) {
+      const elId = innerEl.getAttribute("data-inner-el");
+      if (elId) {
+        e.preventDefault();
+        e.stopPropagation();
+        selectInnerEl(sectionId, elId);
+        return;
+      }
+    }
     const inner = target?.closest("[data-inner-card]") as HTMLElement | null;
     if (inner) {
       const cardId = inner.getAttribute("data-inner-card");
@@ -152,6 +227,7 @@ export function CustomizableSection({
     if (target?.closest("a, button")) return;
     setSelectedSection(sectionId);
     setSelectedInnerCardId(null);
+    setSelectedInnerElId(null);
     setActiveTab("sections");
   };
 
@@ -173,6 +249,7 @@ export function CustomizableSection({
 
   return (
     <div
+      ref={wrapRef}
       id={id}
       onClick={handleSectionSelectClick}
       data-section-id={sectionId}
@@ -185,6 +262,7 @@ export function CustomizableSection({
       data-has-accent={hasAccentColor ? "true" : undefined}
       data-has-inner-chrome={hasInnerChrome ? "true" : undefined}
       data-selected-inner={selectedInnerCardId && isSelected ? selectedInnerCardId : undefined}
+      data-selected-el={selectedInnerElId && isSelected ? selectedInnerElId : undefined}
       data-sec-shadow={section.shadowMode !== "inherit" ? section.shadowMode : undefined}
       data-sec-rounded={section.roundedMode === "off" ? "off" : undefined}
       data-sec-radius-custom={section.roundedMode === "custom" ? "true" : undefined}
@@ -198,6 +276,9 @@ export function CustomizableSection({
             : ""
       } ${className}`.trim()}
     >
+      {scopedInnerCss ? (
+        <style dangerouslySetInnerHTML={{ __html: scopedInnerCss }} />
+      ) : null}
       {hasBgImage ? (
         <>
           {section.bgImage ? (

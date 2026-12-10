@@ -17,6 +17,7 @@ import {
   type IconKey,
 } from "@/lib/storeCustomizer";
 import { CustomizableSection } from "./CustomizableSection";
+import { InnerSelectable } from "./InnerSelectable";
 import { HoverRevealImageCard, ModernSweepCard } from "./MotionPrimitives";
 import { SectionDecor } from "./SectionDecor";
 
@@ -119,31 +120,48 @@ export function StoreCategoriesSection({ locale }: { locale: Locale }) {
         <div className="souq-container relative z-[1]">
           <div className="mb-10 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="section-head max-w-2xl">
-              <p className="souq-eyebrow flex items-center gap-2">
-                <SectionIconView
-                  name={section.icon}
-                  size={15}
-                  style={{ color: "var(--souq-gold)" }}
-                />
+              <InnerSelectable
+                sectionId="categories"
+                elId="eyebrow"
+                as="p"
+                className="souq-eyebrow flex items-center gap-2"
+              >
+                <span className="sp-inner-icon inline-flex">
+                  <SectionIconView
+                    name={section.icon}
+                    size={15}
+                    style={{ color: "var(--el-eyebrow-icon, var(--souq-gold))" }}
+                  />
+                </span>
                 <span>
                   {isAr ? "قطاعات وثيمات سوق بوينت" : "INDUSTRY THEMES & CATEGORIES"}
                 </span>
-              </p>
-              <h2 className="souq-title">{title}</h2>
-              <p className="souq-lead">{subtitle}</p>
+              </InnerSelectable>
+              <InnerSelectable sectionId="categories" elId="title" as="h2" className="souq-title">
+                {title}
+              </InnerSelectable>
+              <InnerSelectable sectionId="categories" elId="subtitle" as="p" className="souq-lead">
+                {subtitle}
+              </InnerSelectable>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <button
+              <InnerSelectable
+                sectionId="categories"
+                elId="btnAdd"
+                as="button"
                 type="button"
                 onClick={() => setAddOpen(true)}
                 className="inline-flex items-center gap-2 rounded-2xl bg-[var(--souq-mist)] px-4 py-3 text-xs font-extrabold text-[color:var(--souq-primary)] shadow-[0_12px_28px_-14px_rgba(17,46,77,0.16)] transition hover:-translate-y-0.5 hover:bg-[color:var(--souq-gold)]"
               >
                 <Plus size={15} />
                 <span>{isAr ? "إضافة قطاع / ثيم جديد" : "Add Category / Theme"}</span>
-              </button>
+              </InnerSelectable>
 
-              <Link
+              <InnerSelectable
+                sectionId="categories"
+                elId="btnExplore"
+                as="a"
                 href={`/${locale}/themes`}
                 className="btn btn-dark"
               >
@@ -153,7 +171,7 @@ export function StoreCategoriesSection({ locale }: { locale: Locale }) {
                     : `Explore All Categories (${STORE_CATEGORY_THEMES.length + config.customCategories.length}+)`}
                 </span>
                 <ArrowIcon size={15} />
-              </Link>
+              </InnerSelectable>
             </div>
           </div>
 
@@ -166,6 +184,7 @@ export function StoreCategoriesSection({ locale }: { locale: Locale }) {
                 <div
                   key={cat.id}
                   data-inner-card={cat.id}
+                  data-inner-el="card"
                   className={`relative ${isCardSelected ? "is-inner-selected" : ""}`}
                   onClick={(e) => {
                     if (!canSelectCards) return;
@@ -195,6 +214,7 @@ export function StoreCategoriesSection({ locale }: { locale: Locale }) {
                   )}
                   <div>
                     <div
+                      data-inner-el="cardIcon"
                       className="sp-inner-icon mb-4 flex h-12 w-12 items-center justify-center rounded-2xl"
                       style={{
                         background:
@@ -210,6 +230,7 @@ export function StoreCategoriesSection({ locale }: { locale: Locale }) {
                       <SectionIconView name={cat.icon} size={22} />
                     </div>
                     <h3
+                      data-inner-el="cardTitle"
                       className={`sp-inner-text font-display text-base font-black leading-snug ${
                         idx % 5 === 0 ? "text-white" : "text-[color:var(--souq-primary)]"
                       }`}
@@ -217,6 +238,7 @@ export function StoreCategoriesSection({ locale }: { locale: Locale }) {
                       {isAr ? cat.nameAr : cat.nameEn}
                     </h3>
                     <p
+                      data-inner-el="cardBody"
                       className={`sp-inner-text mt-1.5 text-xs leading-relaxed ${
                         idx % 5 === 0 ? "text-white/75" : "text-[color:var(--souq-text-muted)]"
                       }`}
@@ -239,6 +261,7 @@ export function StoreCategoriesSection({ locale }: { locale: Locale }) {
                       href={installHref}
                       target="_blank"
                       rel="noopener noreferrer"
+                      data-inner-el="cardBtn"
                       onClick={(e) => e.stopPropagation()}
                       className={`sp-inner-btn inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-extrabold ${
                         idx % 5 === 0 ? "text-[color:var(--souq-accent-soft)]" : "text-[color:var(--souq-primary)]"
@@ -262,6 +285,7 @@ export function StoreCategoriesSection({ locale }: { locale: Locale }) {
                 <div
                   key={cat.id}
                   data-inner-card={cat.id}
+                  data-inner-el="card"
                   className={`relative ${isCardSelected ? "is-inner-selected" : ""}`}
                   onClick={(e) => {
                     if (!canSelectCards) return;
@@ -352,6 +376,7 @@ export function StoreCategoriesSection({ locale }: { locale: Locale }) {
                 <div
                   key={cat.id}
                   data-inner-card={cat.id}
+                  data-inner-el="card"
                   className={`relative ${isCardSelected ? "is-inner-selected" : ""}`}
                   onClick={(e) => {
                     if (!canSelectCards) return;
@@ -380,7 +405,10 @@ export function StoreCategoriesSection({ locale }: { locale: Locale }) {
                     title={isAr ? cat.nameAr : cat.nameEn}
                     body={isAr ? cat.descAr : cat.descEn}
                     badge={
-                      <span className="sp-inner-icon flex h-10 w-10 items-center justify-center rounded-2xl bg-[color:var(--souq-primary)]/85 text-[color:var(--souq-gold-soft)] backdrop-blur-md">
+                      <span
+                        data-inner-el="cardIcon"
+                        className="sp-inner-icon flex h-10 w-10 items-center justify-center rounded-2xl bg-[color:var(--souq-primary)]/85 text-[color:var(--souq-gold-soft)] backdrop-blur-md"
+                      >
                         <SectionIconView name={cat.icon} size={18} />
                       </span>
                     }
@@ -396,8 +424,12 @@ export function StoreCategoriesSection({ locale }: { locale: Locale }) {
           )}
 
           {/* Bottom See More Banner */}
-          <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-[var(--radius-xl)] bg-[color:var(--souq-primary)] p-6 text-white shadow-[0_24px_60px_-24px_rgba(17,46,77,0.45)] sm:flex-row sm:px-8">
-            <div>
+          <InnerSelectable
+            sectionId="categories"
+            elId="banner"
+            className="mt-10 flex flex-col items-center justify-between gap-4 rounded-[var(--radius-xl)] bg-[color:var(--souq-primary)] p-6 text-white shadow-[0_24px_60px_-24px_rgba(17,46,77,0.45)] sm:flex-row sm:px-8"
+          >
+            <InnerSelectable sectionId="categories" elId="bannerText" className="min-w-0">
               <p className="text-xs font-extrabold uppercase tracking-wider text-[color:var(--souq-gold-soft)]">
                 {isAr ? "مكتبة الثيمات الكاملة" : "FULL THEME CATALOG"}
               </p>
@@ -406,14 +438,14 @@ export function StoreCategoriesSection({ locale }: { locale: Locale }) {
                   ? "هل تبحث عن قطاع آخر؟ استعرض أكثر من ١٨ قطاعاً وموقعاً جاهزاً"
                   : "Need another industry? Browse all 18+ store & website categories"}
               </h3>
-            </div>
+            </InnerSelectable>
             <div className="flex flex-wrap items-center gap-3">
               <Link href={`/${locale}/themes`} className="btn btn-gold btn-shine">
                 <span>{isAr ? "استعرض المزيد من القطاعات" : "See All Categories"}</span>
                 <ArrowIcon size={15} />
               </Link>
             </div>
-          </div>
+          </InnerSelectable>
         </div>
 
         {/* Runtime "+ Add Category / Theme" Modal (Portaled to document.body so it sits above navbar & scrolls cleanly on mobile) */}

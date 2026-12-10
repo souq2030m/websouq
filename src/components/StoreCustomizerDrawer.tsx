@@ -46,6 +46,12 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import type { Locale } from "@/i18n/config";
 import { springSmooth } from "@/lib/motion";
 import {
+  EMPTY_INNER_EL_STYLE,
+  getInnerElsForSection,
+  normalizeInnerElStyle,
+  type InnerElStyle,
+} from "@/lib/innerElementStyles";
+import {
   COLOR_PRESETS,
   CURATED_IMAGES,
   DEFAULT_HERO_SLIDES,
@@ -239,6 +245,11 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
     setActiveTab,
     selectedSection,
     setSelectedSection,
+    selectedInnerElId,
+    setSelectedInnerElId,
+    selectInnerEl,
+    updateInnerElStyle,
+    clearInnerElStyle,
     device,
     setDevice,
     editOverlay,
@@ -358,6 +369,14 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
 
   const currentSec = config.sections[selectedSection];
   const currentMeta = SECTION_META.find((m) => m.id === selectedSection) ?? SECTION_META[0];
+  const innerElOptions = getInnerElsForSection(selectedSection);
+  const activeInnerElMeta =
+    innerElOptions.find((e) => e.id === selectedInnerElId) ?? null;
+  const activeInnerStyle = normalizeInnerElStyle(
+    selectedInnerElId
+      ? currentSec.innerStyles?.[selectedInnerElId] ?? EMPTY_INNER_EL_STYLE
+      : EMPTY_INNER_EL_STYLE,
+  );
 
   useEffect(() => {
     setSectionStyleExpanded(true);
@@ -1574,6 +1593,200 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                       </CardBlock>
 
                       <CardBlock
+                        title={isAr ? "العناصر الداخلية للقسم" : "Section Inner Elements"}
+                        badge={
+                          activeInnerElMeta
+                            ? isAr
+                              ? activeInnerElMeta.labelAr
+                              : activeInnerElMeta.labelEn
+                            : `${innerElOptions.length}`
+                        }
+                      >
+                        <p className="text-[10.5px] font-medium leading-relaxed text-[#5A758D]">
+                          {isAr
+                            ? "اختر عنصراً (عنوان، بطاقة، زر، أيقونة…) ثم عدّل الألوان والظل والاستدارة والهوفر."
+                            : "Pick an element (title, card, button, icon…) then edit colors, shadow, radius, and hover."}
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {innerElOptions.map((el) => (
+                            <button
+                              key={`inel-${el.id}`}
+                              type="button"
+                              onClick={() => selectInnerEl(selectedSection, el.id)}
+                              className={`rounded-lg px-2 py-1 text-[10px] font-extrabold transition ${
+                                selectedInnerElId === el.id
+                                  ? "bg-[#112E4D] text-white"
+                                  : "bg-[#F4F8FA] text-[#112E4D] hover:bg-[#E7F2F5]"
+                              }`}
+                            >
+                              {isAr ? el.labelAr : el.labelEn}
+                            </button>
+                          ))}
+                        </div>
+
+                        {selectedInnerElId && activeInnerElMeta ? (
+                          <div className="space-y-2 rounded-xl bg-[#F4F8FA] p-2.5 ring-1 ring-[#C5A86E]/35">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[11px] font-black text-[#112E4D]">
+                                {isAr ? "تحرير:" : "Editing:"}{" "}
+                                {isAr ? activeInnerElMeta.labelAr : activeInnerElMeta.labelEn}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  clearInnerElStyle(selectedSection, selectedInnerElId)
+                                }
+                                className="text-[10px] font-bold text-[#DC2626] hover:underline"
+                              >
+                                {isAr ? "مسح العنصر" : "Clear element"}
+                              </button>
+                            </div>
+                            <div className="grid grid-cols-2 gap-1.5">
+                              {(
+                                [
+                                  ["bg", isAr ? "خلفية" : "BG", "#FFFFFF"],
+                                  ["text", isAr ? "نص" : "Text", "#0B1F35"],
+                                  ["iconColor", isAr ? "أيقونة" : "Icon", "#7CC8CE"],
+                                  ["iconBg", isAr ? "خلفية أيقونة" : "Icon BG", "#E8F6F7"],
+                                  ["borderColor", isAr ? "حدود" : "Border", "#112E4D"],
+                                  ["shadowColor", isAr ? "ظل" : "Shadow", "#0B1F35"],
+                                  ["hoverBg", isAr ? "هوفر خلفية" : "Hover BG", "#112E4D"],
+                                  ["hoverText", isAr ? "هوفر نص" : "Hover Text", "#FFFFFF"],
+                                  ["hoverBorder", isAr ? "هوفر حدود" : "Hover Border", "#C5A86E"],
+                                ] as const
+                              ).map(([key, label, fallback]) => (
+                                <label
+                                  key={key}
+                                  className="flex items-center justify-between rounded-lg bg-white px-2 py-1.5 text-[10px] font-bold text-[#112E4D]"
+                                >
+                                  <span>{label}</span>
+                                  <input
+                                    type="color"
+                                    value={
+                                      String(activeInnerStyle[key] || "").startsWith("#")
+                                        ? String(activeInnerStyle[key])
+                                        : fallback
+                                    }
+                                    onChange={(e) =>
+                                      updateInnerElStyle(selectedSection, selectedInnerElId, {
+                                        [key]: e.target.value,
+                                      } as Partial<InnerElStyle>)
+                                    }
+                                    className="h-5 w-6 cursor-pointer border-0 bg-transparent"
+                                  />
+                                </label>
+                              ))}
+                            </div>
+                            <div>
+                              <span className="mb-1 block text-[10px] font-bold text-[#5A758D]">
+                                {isAr ? "تدرج جاهز للخلفية" : "Gradient BG presets"}
+                              </span>
+                              <div className="grid grid-cols-6 gap-1">
+                                {GRADIENT_PRESETS.slice(0, 6).map((g) => (
+                                  <button
+                                    key={`inel-grad-${g.id}`}
+                                    type="button"
+                                    title={isAr ? g.labelAr : g.labelEn}
+                                    onClick={() =>
+                                      updateInnerElStyle(selectedSection, selectedInnerElId, {
+                                        gradient: g.value,
+                                        bg: "",
+                                      })
+                                    }
+                                    className="h-5 rounded-full ring-1 ring-[#112E4D]/10"
+                                    style={{ background: g.value }}
+                                  />
+                                ))}
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    updateInnerElStyle(selectedSection, selectedInnerElId, {
+                                      gradient: "",
+                                    })
+                                  }
+                                  className="col-span-6 rounded-lg bg-white py-1 text-[9.5px] font-bold text-[#DC2626]"
+                                >
+                                  {isAr ? "إزالة التدرج" : "Clear gradient"}
+                                </button>
+                              </div>
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
+                              <div>
+                                <div className="mb-1 flex justify-between text-[10px] font-bold text-[#5A758D]">
+                                  <span>{isAr ? "استدارة" : "Radius"}</span>
+                                  <span className="font-mono">
+                                    {activeInnerStyle.borderRadiusPx < 0
+                                      ? "auto"
+                                      : `${activeInnerStyle.borderRadiusPx}px`}
+                                  </span>
+                                </div>
+                                <input
+                                  type="range"
+                                  min={-1}
+                                  max={48}
+                                  value={activeInnerStyle.borderRadiusPx}
+                                  onChange={(e) =>
+                                    updateInnerElStyle(selectedSection, selectedInnerElId, {
+                                      borderRadiusPx: Number(e.target.value),
+                                    })
+                                  }
+                                  className="h-1.5 w-full accent-[#112E4D]"
+                                />
+                              </div>
+                              <div>
+                                <div className="mb-1 flex justify-between text-[10px] font-bold text-[#5A758D]">
+                                  <span>{isAr ? "سمك الحدود" : "Border W"}</span>
+                                  <span className="font-mono">
+                                    {activeInnerStyle.borderWidthPx}px
+                                  </span>
+                                </div>
+                                <input
+                                  type="range"
+                                  min={0}
+                                  max={8}
+                                  value={activeInnerStyle.borderWidthPx}
+                                  onChange={(e) =>
+                                    updateInnerElStyle(selectedSection, selectedInnerElId, {
+                                      borderWidthPx: Number(e.target.value),
+                                    })
+                                  }
+                                  className="h-1.5 w-full accent-[#112E4D]"
+                                />
+                              </div>
+                            </div>
+                            <div className="grid grid-cols-5 gap-1">
+                              {(
+                                ["inherit", "off", "soft", "medium", "strong"] as const
+                              ).map((sm) => (
+                                <button
+                                  key={`inel-sh-${sm}`}
+                                  type="button"
+                                  onClick={() =>
+                                    updateInnerElStyle(selectedSection, selectedInnerElId, {
+                                      shadowMode: sm,
+                                    })
+                                  }
+                                  className={`rounded-lg py-1 text-[9px] font-extrabold capitalize ${
+                                    activeInnerStyle.shadowMode === sm
+                                      ? "bg-[#112E4D] text-white"
+                                      : "bg-white text-[#112E4D]"
+                                  }`}
+                                >
+                                  {sm === "inherit" ? "Auto" : sm}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        ) : (
+                          <p className="text-[10.5px] font-medium text-[#9A6B00]">
+                            {isAr
+                              ? "أو انقر عنصراً في الصفحة مباشرة أثناء وضع التحرير."
+                              : "Or click any element on the page while Live Edit is ON."}
+                          </p>
+                        )}
+                      </CardBlock>
+
+                      <CardBlock
                         title={isAr ? "تنسيق كل الأقسام" : "All Sections Styles"}
                         badge={`${SECTION_META.length}`}
                         collapsible
@@ -1696,6 +1909,7 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                                           onChange={(e) => {
                                             setSelectedSection(m.id);
                                             updateSection(m.id, { cardBg: e.target.value });
+                                            updateInnerElStyle(m.id, "card", { bg: e.target.value });
                                           }}
                                           className="h-3.5 w-3.5 cursor-pointer border-0 bg-transparent p-0"
                                         />
@@ -1708,6 +1922,12 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                                           onChange={(e) => {
                                             setSelectedSection(m.id);
                                             updateSection(m.id, { cardText: e.target.value });
+                                            updateInnerElStyle(m.id, "cardTitle", {
+                                              text: e.target.value,
+                                            });
+                                            updateInnerElStyle(m.id, "cardBody", {
+                                              text: e.target.value,
+                                            });
                                           }}
                                           className="h-3.5 w-3.5 cursor-pointer border-0 bg-transparent p-0"
                                         />
@@ -1720,6 +1940,9 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                                           onChange={(e) => {
                                             setSelectedSection(m.id);
                                             updateSection(m.id, { iconColor: e.target.value });
+                                            updateInnerElStyle(m.id, "cardIcon", {
+                                              iconColor: e.target.value,
+                                            });
                                           }}
                                           className="h-3.5 w-3.5 cursor-pointer border-0 bg-transparent p-0"
                                         />
@@ -1732,6 +1955,15 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                                           onChange={(e) => {
                                             setSelectedSection(m.id);
                                             updateSection(m.id, { buttonBg: e.target.value });
+                                            updateInnerElStyle(m.id, "btnPrimary", {
+                                              bg: e.target.value,
+                                            });
+                                            updateInnerElStyle(m.id, "btnExplore", {
+                                              bg: e.target.value,
+                                            });
+                                            updateInnerElStyle(m.id, "cardBtn", {
+                                              bg: e.target.value,
+                                            });
                                           }}
                                           className="h-3.5 w-3.5 cursor-pointer border-0 bg-transparent p-0"
                                         />
@@ -1744,6 +1976,15 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                                           onChange={(e) => {
                                             setSelectedSection(m.id);
                                             updateSection(m.id, { buttonText: e.target.value });
+                                            updateInnerElStyle(m.id, "btnPrimary", {
+                                              text: e.target.value,
+                                            });
+                                            updateInnerElStyle(m.id, "btnExplore", {
+                                              text: e.target.value,
+                                            });
+                                            updateInnerElStyle(m.id, "cardBtn", {
+                                              text: e.target.value,
+                                            });
                                           }}
                                           className="h-3.5 w-3.5 cursor-pointer border-0 bg-transparent p-0"
                                         />

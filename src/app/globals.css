@@ -5248,11 +5248,30 @@ html[data-has-custom-radius="true"] main [class*="rounded-["] {
   transform: scale(0.985);
 }
 
-.customizable-section-wrap [data-inner-card].is-inner-selected {
+.customizable-section-wrap [data-inner-card].is-inner-selected,
+.customizable-section-wrap [data-inner-el].is-inner-selected {
   outline: 2px solid var(--souq-gold, #c5a86e);
   outline-offset: 3px;
   z-index: 2;
   animation: sp-inner-card-select 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.customizable-section-wrap[data-selected-el] [data-inner-el]:not(.is-inner-selected) {
+  opacity: 0.72;
+}
+
+/* Standard section chrome hooks driven by --el-* vars */
+.customizable-section-wrap .souq-title {
+  color: var(--el-title-text, inherit);
+  background: var(--el-title-bg, transparent);
+}
+.customizable-section-wrap .souq-lead {
+  color: var(--el-subtitle-text, inherit);
+  background: var(--el-subtitle-bg, transparent);
+}
+.customizable-section-wrap .souq-eyebrow {
+  color: var(--el-eyebrow-text, inherit);
+  background: var(--el-eyebrow-bg, transparent);
 }
 
 .customizable-section-wrap[data-has-inner-chrome="true"] .sp-sweep-card,

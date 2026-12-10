@@ -61,6 +61,13 @@ import {
   type PricingStyleConfig,
 } from "@/lib/pricingData";
 import {
+  EMPTY_INNER_EL_STYLE,
+  migrateLegacyCardFields,
+  normalizeInnerElStyle,
+  normalizeInnerStylesMap,
+  type InnerElStyle,
+} from "@/lib/innerElementStyles";
+import {
   DEFAULT_BLOG_POSTS,
   DEFAULT_CONTACT_CONFIG,
   DEFAULT_INNER_PAGES,
@@ -628,16 +635,18 @@ export type SectionConfig = {
   spacing: SectionSpacing;
   textColor: string;
   accentColor: string;
-  /** Inner card / tile surface color */
+  /** Inner card / tile surface color (legacy — also synced into innerStyles.card) */
   cardBg: string;
-  /** Inner card title / body text */
+  /** Inner card title / body text (legacy) */
   cardText: string;
-  /** Icons inside cards / eyebrow */
+  /** Icons inside cards / eyebrow (legacy) */
   iconColor: string;
-  /** CTA / Install / button fill inside section */
+  /** CTA / Install / button fill inside section (legacy) */
   buttonBg: string;
-  /** CTA / Install / button label */
+  /** CTA / Install / button label (legacy) */
   buttonText: string;
+  /** Per-element styles: title, card, buttons, icons, banner, … */
+  innerStyles: Record<string, InnerElStyle>;
   shadowMode: "inherit" | "off" | "custom";
   shadowColor: string;
   roundedMode: "inherit" | "off" | "custom";
@@ -1029,6 +1038,7 @@ function makeSection(icon: IconKey, image = ""): SectionConfig {
     iconColor: "",
     buttonBg: "",
     buttonText: "",
+    innerStyles: {},
     shadowMode: "inherit",
     shadowColor: "#0B1F35",
     roundedMode: "inherit",
@@ -1243,7 +1253,12 @@ type CustomizerContextValue = {
   setSelectedSection: (id: SectionId) => void;
   selectedInnerCardId: string | null;
   setSelectedInnerCardId: (id: string | null) => void;
+  selectedInnerElId: string | null;
+  setSelectedInnerElId: (id: string | null) => void;
   selectInnerCard: (sectionId: SectionId, cardId: string) => void;
+  selectInnerEl: (sectionId: SectionId, elId: string) => void;
+  updateInnerElStyle: (sectionId: SectionId, elId: string, partial: Partial<InnerElStyle>) => void;
+  clearInnerElStyle: (sectionId: SectionId, elId: string) => void;
   openSectionEditor: (id: SectionId, scrollToSection?: boolean) => void;
   device: PreviewDevice;
   setDevice: (device: PreviewDevice) => void;
@@ -1487,6 +1502,29 @@ function mergeStoredConfig(raw: unknown): StoreCustomizerConfig {
             typeof incoming.buttonText === "string"
               ? incoming.buttonText
               : mergedSections[key].buttonText,
+          innerStyles: migrateLegacyCardFields({
+            cardBg:
+              typeof incoming.cardBg === "string" ? incoming.cardBg : mergedSections[key].cardBg,
+            cardText:
+              typeof incoming.cardText === "string"
+                ? incoming.cardText
+                : mergedSections[key].cardText,
+            iconColor:
+              typeof incoming.iconColor === "string"
+                ? incoming.iconColor
+                : mergedSections[key].iconColor,
+            buttonBg:
+              typeof incoming.buttonBg === "string"
+                ? incoming.buttonBg
+                : mergedSections[key].buttonBg,
+            buttonText:
+              typeof incoming.buttonText === "string"
+                ? incoming.buttonText
+                : mergedSections[key].buttonText,
+            innerStyles: normalizeInnerStylesMap(
+              incoming.innerStyles ?? mergedSections[key].innerStyles,
+            ),
+          }),
           customItems: Array.isArray(incoming.customItems)
             ? incoming.customItems.map((it) => ({
                 ...it,
@@ -1852,6 +1890,7 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
   const [activeTab, setActiveTab] = useState<CustomizerTab>("sections");
   const [selectedSection, setSelectedSection] = useState<SectionId>("hero");
   const [selectedInnerCardId, setSelectedInnerCardId] = useState<string | null>(null);
+  const [selectedInnerElId, setSelectedInnerElId] = useState<string | null>(null);
   const [device, setDevice] = useState<PreviewDevice>("desktop");
   const [editOverlay, setEditOverlay] = useState(false);
   const [inlineEditEnabled, setInlineEditEnabled] = useState(true);
@@ -2250,6 +2289,7 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
   const selectInnerCard = useCallback((sectionId: SectionId, cardId: string) => {
     setSelectedSection(sectionId);
     setSelectedInnerCardId(cardId);
+    setSelectedInnerElId("card");
     setActiveTab("sections");
     setDrawerOpen(true);
     setEditOverlay(true);
@@ -2259,6 +2299,62 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       );
       el?.scrollIntoView({ behavior: "smooth", block: "center" });
     }
+  }, []);
+
+  const selectInnerEl = useCallback((sectionId: SectionId, elId: string) => {
+    setSelectedSection(sectionId);
+    setSelectedInnerElId(elId);
+    if (elId === "card" || elId.startsWith("card")) {
+      // keep last card highlight; don't clear
+    } else {
+      setSelectedInnerCardId(null);
+    }
+    setActiveTab("sections");
+    setDrawerOpen(true);
+    setEditOverlay(true);
+    if (typeof document !== "undefined") {
+      const el = document.querySelector(
+        `[data-section-id="${sectionId}"] [data-inner-el="${elId}"]`,
+      );
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, []);
+
+  const updateInnerElStyle = useCallback(
+    (sectionId: SectionId, elId: string, partial: Partial<InnerElStyle>) => {
+      setConfig((prev) => {
+        const sec = prev.sections[sectionId];
+        const prevMap = sec.innerStyles ?? {};
+        const prevEl = normalizeInnerElStyle(prevMap[elId] ?? EMPTY_INNER_EL_STYLE);
+        const nextEl = normalizeInnerElStyle({ ...prevEl, ...partial });
+        return {
+          ...prev,
+          sections: {
+            ...prev.sections,
+            [sectionId]: {
+              ...sec,
+              innerStyles: { ...prevMap, [elId]: nextEl },
+            },
+          },
+        };
+      });
+    },
+    [],
+  );
+
+  const clearInnerElStyle = useCallback((sectionId: SectionId, elId: string) => {
+    setConfig((prev) => {
+      const sec = prev.sections[sectionId];
+      const nextMap = { ...(sec.innerStyles ?? {}) };
+      delete nextMap[elId];
+      return {
+        ...prev,
+        sections: {
+          ...prev.sections,
+          [sectionId]: { ...sec, innerStyles: nextMap },
+        },
+      };
+    });
   }, []);
 
   const copySectionStyle = useCallback((id: SectionId) => {
@@ -3335,7 +3431,12 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       setSelectedSection,
       selectedInnerCardId,
       setSelectedInnerCardId,
+      selectedInnerElId,
+      setSelectedInnerElId,
       selectInnerCard,
+      selectInnerEl,
+      updateInnerElStyle,
+      clearInnerElStyle,
       openSectionEditor,
       device,
       setDevice,
@@ -3437,7 +3538,11 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       activeTab,
       selectedSection,
       selectedInnerCardId,
+      selectedInnerElId,
       selectInnerCard,
+      selectInnerEl,
+      updateInnerElStyle,
+      clearInnerElStyle,
       openSectionEditor,
       device,
       editOverlay,
