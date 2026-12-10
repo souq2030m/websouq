@@ -42,11 +42,20 @@ const PICKABLE_ICONS: IconKey[] = [
 export function StoreCategoriesSection({ locale }: { locale: Locale }) {
   const isAr = locale === "ar";
   const reduce = useReducedMotion();
-  const { config, addCustomCategory, removeCustomCategory } = useStoreCustomizer();
+  const {
+    config,
+    addCustomCategory,
+    removeCustomCategory,
+    selectedInnerCardId,
+    selectInnerCard,
+    editOverlay,
+    adminMode,
+  } = useStoreCustomizer();
   const { section, motionStyle } = useSectionConfig("categories");
   const noMotion = Boolean(reduce) || motionStyle === "minimal";
   const installHref = onboardingUrl();
   const ArrowIcon = isAr ? ArrowUpLeft : ArrowUpRight;
+  const canSelectCards = adminMode && editOverlay;
 
   const [addOpen, setAddOpen] = useState(false);
   const [nameInput, setNameInput] = useState("");
@@ -151,18 +160,33 @@ export function StoreCategoriesSection({ locale }: { locale: Locale }) {
           {/* Layout 2: Compact 5x2 Icon Matrix */}
           {section.layout === "layout2" ? (
             <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-              {allShown.map((cat, idx) => (
-                <ModernSweepCard
+              {allShown.map((cat, idx) => {
+                const isCardSelected = selectedInnerCardId === cat.id;
+                return (
+                <div
                   key={cat.id}
+                  data-inner-card={cat.id}
+                  className={`relative ${isCardSelected ? "is-inner-selected" : ""}`}
+                  onClick={(e) => {
+                    if (!canSelectCards) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    selectInnerCard("categories", cat.id);
+                  }}
+                >
+                <ModernSweepCard
                   variant={idx % 5 === 0 ? "navy" : "white"}
                   delay={idx * 0.035}
                   disabled={noMotion}
-                  className="relative flex flex-col justify-between p-5"
+                  className="relative flex h-full flex-col justify-between p-5"
                 >
                   {cat.isCustom && (
                     <button
                       type="button"
-                      onClick={() => removeCustomCategory(cat.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        removeCustomCategory(cat.id);
+                      }}
                       aria-label={isAr ? "حذف" : "Remove"}
                       className="absolute end-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-rose-500/90 text-white transition hover:bg-rose-600"
                     >
@@ -171,7 +195,7 @@ export function StoreCategoriesSection({ locale }: { locale: Locale }) {
                   )}
                   <div>
                     <div
-                      className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl"
+                      className="sp-inner-icon mb-4 flex h-12 w-12 items-center justify-center rounded-2xl"
                       style={{
                         background:
                           idx % 5 === 0
@@ -186,14 +210,14 @@ export function StoreCategoriesSection({ locale }: { locale: Locale }) {
                       <SectionIconView name={cat.icon} size={22} />
                     </div>
                     <h3
-                      className={`font-display text-base font-black leading-snug ${
+                      className={`sp-inner-text font-display text-base font-black leading-snug ${
                         idx % 5 === 0 ? "text-white" : "text-[color:var(--souq-primary)]"
                       }`}
                     >
                       {isAr ? cat.nameAr : cat.nameEn}
                     </h3>
                     <p
-                      className={`mt-1.5 text-xs leading-relaxed ${
+                      className={`sp-inner-text mt-1.5 text-xs leading-relaxed ${
                         idx % 5 === 0 ? "text-white/75" : "text-[color:var(--souq-text-muted)]"
                       }`}
                     >
@@ -215,7 +239,8 @@ export function StoreCategoriesSection({ locale }: { locale: Locale }) {
                       href={installHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`inline-flex items-center gap-1 text-[11px] font-extrabold ${
+                      onClick={(e) => e.stopPropagation()}
+                      className={`sp-inner-btn inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-extrabold ${
                         idx % 5 === 0 ? "text-[color:var(--souq-accent-soft)]" : "text-[color:var(--souq-primary)]"
                       }`}
                     >
@@ -224,14 +249,28 @@ export function StoreCategoriesSection({ locale }: { locale: Locale }) {
                     </a>
                   </div>
                 </ModernSweepCard>
-              ))}
+                </div>
+              );
+              })}
             </div>
           ) : section.layout === "layout3" ? (
             /* Layout 3: Editorial Split Showcase */
             <div className="grid gap-5 md:grid-cols-2">
-              {allShown.map((cat, idx) => (
-                <ModernSweepCard
+              {allShown.map((cat, idx) => {
+                const isCardSelected = selectedInnerCardId === cat.id;
+                return (
+                <div
                   key={cat.id}
+                  data-inner-card={cat.id}
+                  className={`relative ${isCardSelected ? "is-inner-selected" : ""}`}
+                  onClick={(e) => {
+                    if (!canSelectCards) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    selectInnerCard("categories", cat.id);
+                  }}
+                >
+                <ModernSweepCard
                   variant={idx % 3 === 0 ? "navy" : "white"}
                   delay={idx * 0.04}
                   disabled={noMotion}
@@ -240,7 +279,10 @@ export function StoreCategoriesSection({ locale }: { locale: Locale }) {
                   {cat.isCustom && (
                     <button
                       type="button"
-                      onClick={() => removeCustomCategory(cat.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        removeCustomCategory(cat.id);
+                      }}
                       aria-label={isAr ? "حذف" : "Remove"}
                       className="absolute end-3 top-3 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-rose-500/90 text-white transition hover:bg-rose-600"
                     >
@@ -261,7 +303,7 @@ export function StoreCategoriesSection({ locale }: { locale: Locale }) {
                   <div>
                     <div className="mb-2 flex items-center gap-2">
                       <span
-                        className="flex h-8 w-8 items-center justify-center rounded-xl"
+                        className="sp-inner-icon flex h-8 w-8 items-center justify-center rounded-xl"
                         style={{
                           background:
                             idx % 3 === 0 ? "rgba(124,200,206,0.18)" : "var(--souq-mist)",
@@ -282,14 +324,14 @@ export function StoreCategoriesSection({ locale }: { locale: Locale }) {
                       </span>
                     </div>
                     <h3
-                      className={`font-display text-lg font-black ${
+                      className={`sp-inner-text font-display text-lg font-black ${
                         idx % 3 === 0 ? "text-white" : "text-[color:var(--souq-primary)]"
                       }`}
                     >
                       {isAr ? cat.nameAr : cat.nameEn}
                     </h3>
                     <p
-                      className={`mt-1 text-xs leading-relaxed ${
+                      className={`sp-inner-text mt-1 text-xs leading-relaxed ${
                         idx % 3 === 0 ? "text-white/75" : "text-[color:var(--souq-text-muted)]"
                       }`}
                     >
@@ -297,17 +339,34 @@ export function StoreCategoriesSection({ locale }: { locale: Locale }) {
                     </p>
                   </div>
                 </ModernSweepCard>
-              ))}
+                </div>
+              );
+              })}
             </div>
           ) : (
             /* Layout 1 (Default): 10-Category Icon + Hover-Reveal Full-Image Grid */
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-              {allShown.map((cat) => (
-                <div key={cat.id} className="relative">
+              {allShown.map((cat) => {
+                const isCardSelected = selectedInnerCardId === cat.id;
+                return (
+                <div
+                  key={cat.id}
+                  data-inner-card={cat.id}
+                  className={`relative ${isCardSelected ? "is-inner-selected" : ""}`}
+                  onClick={(e) => {
+                    if (!canSelectCards) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    selectInnerCard("categories", cat.id);
+                  }}
+                >
                   {cat.isCustom && (
                     <button
                       type="button"
-                      onClick={() => removeCustomCategory(cat.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        removeCustomCategory(cat.id);
+                      }}
                       aria-label={isAr ? "حذف" : "Remove"}
                       className="absolute end-3 top-3 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-rose-500/95 text-white shadow-md transition hover:bg-rose-600"
                     >
@@ -321,7 +380,7 @@ export function StoreCategoriesSection({ locale }: { locale: Locale }) {
                     title={isAr ? cat.nameAr : cat.nameEn}
                     body={isAr ? cat.descAr : cat.descEn}
                     badge={
-                      <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[color:var(--souq-primary)]/85 text-[color:var(--souq-gold-soft)] backdrop-blur-md">
+                      <span className="sp-inner-icon flex h-10 w-10 items-center justify-center rounded-2xl bg-[color:var(--souq-primary)]/85 text-[color:var(--souq-gold-soft)] backdrop-blur-md">
                         <SectionIconView name={cat.icon} size={18} />
                       </span>
                     }
@@ -331,7 +390,8 @@ export function StoreCategoriesSection({ locale }: { locale: Locale }) {
                     aspectClass="min-h-[270px]"
                   />
                 </div>
-              ))}
+              );
+              })}
             </div>
           )}
 

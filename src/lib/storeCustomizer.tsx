@@ -628,6 +628,16 @@ export type SectionConfig = {
   spacing: SectionSpacing;
   textColor: string;
   accentColor: string;
+  /** Inner card / tile surface color */
+  cardBg: string;
+  /** Inner card title / body text */
+  cardText: string;
+  /** Icons inside cards / eyebrow */
+  iconColor: string;
+  /** CTA / Install / button fill inside section */
+  buttonBg: string;
+  /** CTA / Install / button label */
+  buttonText: string;
   shadowMode: "inherit" | "off" | "custom";
   shadowColor: string;
   roundedMode: "inherit" | "off" | "custom";
@@ -1014,6 +1024,11 @@ function makeSection(icon: IconKey, image = ""): SectionConfig {
     spacing: "normal",
     textColor: "",
     accentColor: "",
+    cardBg: "",
+    cardText: "",
+    iconColor: "",
+    buttonBg: "",
+    buttonText: "",
     shadowMode: "inherit",
     shadowColor: "#0B1F35",
     roundedMode: "inherit",
@@ -1191,6 +1206,11 @@ type CopiedSectionStyle = Pick<
   | "spacing"
   | "textColor"
   | "accentColor"
+  | "cardBg"
+  | "cardText"
+  | "iconColor"
+  | "buttonBg"
+  | "buttonText"
   | "shadowMode"
   | "shadowColor"
   | "roundedMode"
@@ -1221,6 +1241,9 @@ type CustomizerContextValue = {
   setActiveTab: (tab: CustomizerTab) => void;
   selectedSection: SectionId;
   setSelectedSection: (id: SectionId) => void;
+  selectedInnerCardId: string | null;
+  setSelectedInnerCardId: (id: string | null) => void;
+  selectInnerCard: (sectionId: SectionId, cardId: string) => void;
   openSectionEditor: (id: SectionId, scrollToSection?: boolean) => void;
   device: PreviewDevice;
   setDevice: (device: PreviewDevice) => void;
@@ -1451,6 +1474,19 @@ function mergeStoredConfig(raw: unknown): StoreCustomizerConfig {
           align: incoming.align ?? "inherit",
           spacing: incoming.spacing ?? "normal",
           overlayMode: incoming.overlayMode ?? "inherit",
+          cardBg: typeof incoming.cardBg === "string" ? incoming.cardBg : mergedSections[key].cardBg,
+          cardText:
+            typeof incoming.cardText === "string" ? incoming.cardText : mergedSections[key].cardText,
+          iconColor:
+            typeof incoming.iconColor === "string"
+              ? incoming.iconColor
+              : mergedSections[key].iconColor,
+          buttonBg:
+            typeof incoming.buttonBg === "string" ? incoming.buttonBg : mergedSections[key].buttonBg,
+          buttonText:
+            typeof incoming.buttonText === "string"
+              ? incoming.buttonText
+              : mergedSections[key].buttonText,
           customItems: Array.isArray(incoming.customItems)
             ? incoming.customItems.map((it) => ({
                 ...it,
@@ -1815,6 +1851,7 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<CustomizerTab>("sections");
   const [selectedSection, setSelectedSection] = useState<SectionId>("hero");
+  const [selectedInnerCardId, setSelectedInnerCardId] = useState<string | null>(null);
   const [device, setDevice] = useState<PreviewDevice>("desktop");
   const [editOverlay, setEditOverlay] = useState(false);
   const [inlineEditEnabled, setInlineEditEnabled] = useState(true);
@@ -2210,6 +2247,20 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const selectInnerCard = useCallback((sectionId: SectionId, cardId: string) => {
+    setSelectedSection(sectionId);
+    setSelectedInnerCardId(cardId);
+    setActiveTab("sections");
+    setDrawerOpen(true);
+    setEditOverlay(true);
+    if (typeof document !== "undefined") {
+      const el = document.querySelector(
+        `[data-section-id="${sectionId}"] [data-inner-card="${cardId}"]`,
+      );
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, []);
+
   const copySectionStyle = useCallback((id: SectionId) => {
     setConfig((prev) => {
       const s = prev.sections[id];
@@ -2223,6 +2274,11 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
         spacing: s.spacing,
         textColor: s.textColor,
         accentColor: s.accentColor,
+        cardBg: s.cardBg,
+        cardText: s.cardText,
+        iconColor: s.iconColor,
+        buttonBg: s.buttonBg,
+        buttonText: s.buttonText,
         shadowMode: s.shadowMode,
         shadowColor: s.shadowColor,
         roundedMode: s.roundedMode,
@@ -3277,6 +3333,9 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       setActiveTab,
       selectedSection,
       setSelectedSection,
+      selectedInnerCardId,
+      setSelectedInnerCardId,
+      selectInnerCard,
       openSectionEditor,
       device,
       setDevice,
@@ -3377,6 +3436,8 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       drawerOpen,
       activeTab,
       selectedSection,
+      selectedInnerCardId,
+      selectInnerCard,
       openSectionEditor,
       device,
       editOverlay,

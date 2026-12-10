@@ -1689,6 +1689,66 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                                         />
                                         Text
                                       </label>
+                                      <label className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#F4F8FA] px-2 py-1 text-[10px] font-bold text-[#112E4D]">
+                                        <input
+                                          type="color"
+                                          value={sec.cardBg?.startsWith("#") ? sec.cardBg : "#FFFFFF"}
+                                          onChange={(e) => {
+                                            setSelectedSection(m.id);
+                                            updateSection(m.id, { cardBg: e.target.value });
+                                          }}
+                                          className="h-3.5 w-3.5 cursor-pointer border-0 bg-transparent p-0"
+                                        />
+                                        Card
+                                      </label>
+                                      <label className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#F4F8FA] px-2 py-1 text-[10px] font-bold text-[#112E4D]">
+                                        <input
+                                          type="color"
+                                          value={sec.cardText || "#0B1F35"}
+                                          onChange={(e) => {
+                                            setSelectedSection(m.id);
+                                            updateSection(m.id, { cardText: e.target.value });
+                                          }}
+                                          className="h-3.5 w-3.5 cursor-pointer border-0 bg-transparent p-0"
+                                        />
+                                        CardTxt
+                                      </label>
+                                      <label className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#F4F8FA] px-2 py-1 text-[10px] font-bold text-[#112E4D]">
+                                        <input
+                                          type="color"
+                                          value={sec.iconColor || "#7CC8CE"}
+                                          onChange={(e) => {
+                                            setSelectedSection(m.id);
+                                            updateSection(m.id, { iconColor: e.target.value });
+                                          }}
+                                          className="h-3.5 w-3.5 cursor-pointer border-0 bg-transparent p-0"
+                                        />
+                                        Icon
+                                      </label>
+                                      <label className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#F4F8FA] px-2 py-1 text-[10px] font-bold text-[#112E4D]">
+                                        <input
+                                          type="color"
+                                          value={sec.buttonBg || "#112E4D"}
+                                          onChange={(e) => {
+                                            setSelectedSection(m.id);
+                                            updateSection(m.id, { buttonBg: e.target.value });
+                                          }}
+                                          className="h-3.5 w-3.5 cursor-pointer border-0 bg-transparent p-0"
+                                        />
+                                        Btn
+                                      </label>
+                                      <label className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#F4F8FA] px-2 py-1 text-[10px] font-bold text-[#112E4D]">
+                                        <input
+                                          type="color"
+                                          value={sec.buttonText || "#FFFFFF"}
+                                          onChange={(e) => {
+                                            setSelectedSection(m.id);
+                                            updateSection(m.id, { buttonText: e.target.value });
+                                          }}
+                                          className="h-3.5 w-3.5 cursor-pointer border-0 bg-transparent p-0"
+                                        />
+                                        BtnTxt
+                                      </label>
                                     </div>
                                     <div className="grid grid-cols-3 gap-1">
                                       {(["inherit", "off", "custom"] as const).map((mode) => (
@@ -2657,6 +2717,11 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                                 bgImage: "",
                                 textColor: "",
                                 accentColor: "",
+                                cardBg: "",
+                                cardText: "",
+                                iconColor: "",
+                                buttonBg: "",
+                                buttonText: "",
                                 shadowMode: "inherit",
                                 shadowColor: "#0B1F35",
                                 roundedMode: "inherit",
@@ -3009,6 +3074,83 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                                 ×
                               </button>
                             ) : null}
+                          </div>
+                        </div>
+
+                        {/* Inner cards: Card BG / Card Text / Icon / Button */}
+                        <div className="space-y-2 rounded-xl bg-[#F4F8FA] p-2.5">
+                          <span className="block text-[10.5px] font-extrabold text-[#112E4D]">
+                            {isAr
+                              ? "بطاقات داخلية · نص · أيقونة · زر"
+                              : "Inner Cards · Text · Icon · Button"}
+                          </span>
+                          <div className="grid grid-cols-2 gap-2">
+                            {(
+                              [
+                                {
+                                  key: "cardBg" as const,
+                                  labelAr: "خلفية البطاقة",
+                                  labelEn: "Card BG",
+                                  fallback: "#FFFFFF",
+                                },
+                                {
+                                  key: "cardText" as const,
+                                  labelAr: "نص البطاقة",
+                                  labelEn: "Card Text",
+                                  fallback: "#0B1F35",
+                                },
+                                {
+                                  key: "iconColor" as const,
+                                  labelAr: "لون الأيقونة",
+                                  labelEn: "Icon Color",
+                                  fallback: "#7CC8CE",
+                                },
+                                {
+                                  key: "buttonBg" as const,
+                                  labelAr: "خلفية الزر",
+                                  labelEn: "Button BG",
+                                  fallback: "#112E4D",
+                                },
+                                {
+                                  key: "buttonText" as const,
+                                  labelAr: "نص الزر",
+                                  labelEn: "Button Text",
+                                  fallback: "#FFFFFF",
+                                },
+                              ] as const
+                            ).map((row) => (
+                              <div
+                                key={row.key}
+                                className="flex items-center justify-between rounded-lg bg-white px-2 py-1.5 text-[10.5px] font-bold text-[#112E4D] ring-1 ring-[#112E4D]/10"
+                              >
+                                <label className="flex flex-1 cursor-pointer items-center justify-between gap-1">
+                                  <span>{isAr ? row.labelAr : row.labelEn}</span>
+                                  <input
+                                    type="color"
+                                    value={
+                                      currentSec[row.key]?.startsWith("#")
+                                        ? currentSec[row.key]
+                                        : row.fallback
+                                    }
+                                    onChange={(e) =>
+                                      updateSection(selectedSection, { [row.key]: e.target.value })
+                                    }
+                                    className="h-5 w-6 cursor-pointer border-0 bg-transparent"
+                                  />
+                                </label>
+                                {currentSec[row.key] ? (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      updateSection(selectedSection, { [row.key]: "" })
+                                    }
+                                    className="ms-1 text-[9.5px] font-bold text-[#DC2626]"
+                                  >
+                                    ×
+                                  </button>
+                                ) : null}
+                              </div>
+                            ))}
                           </div>
                         </div>
 

@@ -69,6 +69,9 @@ export function CustomizableSection({
     removeSectionItem,
     resetSection,
     updateSection,
+    selectedInnerCardId,
+    setSelectedInnerCardId,
+    selectInnerCard,
   } = useStoreCustomizer();
   const meta = SECTION_META.find((m) => m.id === sectionId);
   const isAr = locale === "ar";
@@ -81,6 +84,13 @@ export function CustomizableSection({
   const hasMobileBgImage = Boolean(section.mobileBgImage);
   const hasTextColor = Boolean(section.textColor);
   const hasAccentColor = Boolean(section.accentColor);
+  const hasCardBg = Boolean(section.cardBg);
+  const hasCardText = Boolean(section.cardText);
+  const hasIconColor = Boolean(section.iconColor);
+  const hasButtonBg = Boolean(section.buttonBg);
+  const hasButtonText = Boolean(section.buttonText);
+  const hasInnerChrome =
+    hasCardBg || hasCardText || hasIconColor || hasButtonBg || hasButtonText;
 
   const customStyle: CSSProperties = {};
   const vars = customStyle as Record<string, string>;
@@ -110,6 +120,12 @@ export function CustomizableSection({
     vars["--souq-mid"] = section.accentColor;
   }
 
+  if (hasCardBg) vars["--sec-card-bg"] = section.cardBg;
+  if (hasCardText) vars["--sec-card-text"] = section.cardText;
+  if (hasIconColor) vars["--sec-icon-color"] = section.iconColor;
+  if (hasButtonBg) vars["--sec-btn-bg"] = section.buttonBg;
+  if (hasButtonText) vars["--sec-btn-text"] = section.buttonText;
+
   if (section.shadowMode === "custom") {
     vars["--sec-card-shadow"] = buildShadowCss(section.shadowColor || "#0B1F35", "medium");
   }
@@ -118,12 +134,24 @@ export function CustomizableSection({
     vars["--sec-radius"] = `${section.borderRadiusPx}px`;
   }
 
-  // Click anywhere inside a section while Admin Customizer / Edit mode is open to jump straight to that section in Customizer Bar!
+  // Click inner card → select with animation; otherwise select the whole section
   const handleSectionSelectClick = (e: MouseEvent<HTMLDivElement>) => {
     if (!adminMode || (!drawerOpen && !editOverlay)) return;
     const target = e.target as HTMLElement | null;
-    if (target?.closest("a, button, input, textarea, select, label")) return;
+    if (target?.closest("input, textarea, select, label")) return;
+    const inner = target?.closest("[data-inner-card]") as HTMLElement | null;
+    if (inner) {
+      const cardId = inner.getAttribute("data-inner-card");
+      if (cardId) {
+        e.preventDefault();
+        e.stopPropagation();
+        selectInnerCard(sectionId, cardId);
+        return;
+      }
+    }
+    if (target?.closest("a, button")) return;
     setSelectedSection(sectionId);
+    setSelectedInnerCardId(null);
     setActiveTab("sections");
   };
 
@@ -155,6 +183,8 @@ export function CustomizableSection({
       data-has-bg-image={hasBgImage ? "true" : undefined}
       data-has-text={hasTextColor ? "true" : undefined}
       data-has-accent={hasAccentColor ? "true" : undefined}
+      data-has-inner-chrome={hasInnerChrome ? "true" : undefined}
+      data-selected-inner={selectedInnerCardId && isSelected ? selectedInnerCardId : undefined}
       data-sec-shadow={section.shadowMode !== "inherit" ? section.shadowMode : undefined}
       data-sec-rounded={section.roundedMode === "off" ? "off" : undefined}
       data-sec-radius-custom={section.roundedMode === "custom" ? "true" : undefined}
