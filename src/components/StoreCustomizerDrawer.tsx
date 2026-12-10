@@ -2222,6 +2222,26 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                                         </button>
                                       ))}
                                     </div>
+                                    <label className="flex items-center justify-between rounded-lg bg-[#F4F8FA] px-2 py-1.5 text-[10px] font-bold text-[#112E4D]">
+                                      <span>{isAr ? "لون التعتيم" : "Overlay Color"}</span>
+                                      <input
+                                        type="color"
+                                        value={
+                                          sec.overlayColor?.startsWith("#")
+                                            ? sec.overlayColor
+                                            : config.imageOverlayColor || "#0B1F35"
+                                        }
+                                        onChange={(e) => {
+                                          setSelectedSection(m.id);
+                                          updateSection(m.id, {
+                                            overlayColor: e.target.value,
+                                            overlayMode:
+                                              sec.overlayMode === "off" ? "on" : sec.overlayMode,
+                                          });
+                                        }}
+                                        className="h-5 w-6 cursor-pointer border-0 bg-transparent"
+                                      />
+                                    </label>
                                     <button
                                       type="button"
                                       onClick={() => {
@@ -3543,31 +3563,75 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-3 gap-1.5">
-                          {(["inherit", "off", "on"] as const).map((ov) => (
-                            <button
-                              key={`ov-${ov}`}
-                              type="button"
-                              onClick={() => updateSection(selectedSection, { overlayMode: ov })}
-                              className={`rounded-xl py-1.5 text-[10.5px] font-extrabold transition ${
-                                currentSec.overlayMode === ov
-                                  ? "bg-[#112E4D] text-white"
-                                  : "bg-[#F4F8FA] text-[#112E4D]"
-                              }`}
-                            >
-                              {ov === "inherit"
-                                ? isAr
-                                  ? "تعتيم تلقائي"
-                                  : "Scrim Auto"
-                                : ov === "off"
+                        <div className="space-y-2 rounded-xl bg-[#F4F8FA] p-2.5 ring-1 ring-[#C5A86E]/30">
+                          <span className="block text-[10.5px] font-extrabold text-[#112E4D]">
+                            {isAr ? "تعتيم الصور (Overlay / Scrim)" : "Image Overlay (Scrim)"}
+                          </span>
+                          <p className="text-[10px] font-medium leading-relaxed text-[#5A758D]">
+                            {isAr
+                              ? "للبطاقات والصور داخل هذا القسم: تشغيل / إيقاف وتغيير لون التعتيم."
+                              : "For cards & images in this section: on/off and overlay tint color."}
+                          </p>
+                          <div className="grid grid-cols-3 gap-1.5">
+                            {(["inherit", "off", "on"] as const).map((ov) => (
+                              <button
+                                key={`ov-${ov}`}
+                                type="button"
+                                onClick={() =>
+                                  updateSection(selectedSection, { overlayMode: ov })
+                                }
+                                className={`rounded-xl py-1.5 text-[10.5px] font-extrabold transition ${
+                                  currentSec.overlayMode === ov
+                                    ? "bg-[#112E4D] text-white"
+                                    : "bg-white text-[#112E4D]"
+                                }`}
+                              >
+                                {ov === "inherit"
                                   ? isAr
-                                    ? "بدون تعتيم"
-                                    : "Scrim Off"
-                                  : isAr
-                                    ? "تعتيم مفعل"
-                                    : "Scrim On"}
+                                    ? "تلقائي"
+                                    : "Auto"
+                                  : ov === "off"
+                                    ? isAr
+                                      ? "إيقاف"
+                                      : "Off"
+                                    : isAr
+                                      ? "تشغيل"
+                                      : "On"}
+                              </button>
+                            ))}
+                          </div>
+                          <label className="flex cursor-pointer items-center justify-between rounded-xl bg-white px-2.5 py-1.5 text-[10.5px] font-bold text-[#112E4D]">
+                            <span>{isAr ? "لون التعتيم" : "Overlay Color"}</span>
+                            <input
+                              type="color"
+                              value={
+                                currentSec.overlayColor?.startsWith("#")
+                                  ? currentSec.overlayColor
+                                  : config.imageOverlayColor || "#0B1F35"
+                              }
+                              onChange={(e) =>
+                                updateSection(selectedSection, {
+                                  overlayColor: e.target.value,
+                                  overlayMode:
+                                    currentSec.overlayMode === "off"
+                                      ? "on"
+                                      : currentSec.overlayMode,
+                                })
+                              }
+                              className="h-5 w-7 cursor-pointer border-0 bg-transparent"
+                            />
+                          </label>
+                          {currentSec.overlayColor ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateSection(selectedSection, { overlayColor: "" })
+                              }
+                              className="w-full rounded-lg bg-white py-1 text-[9.5px] font-bold text-[#DC2626]"
+                            >
+                              {isAr ? "استخدام اللون العام" : "Use global overlay color"}
                             </button>
-                          ))}
+                          ) : null}
                         </div>
 
                         {/* Per-Section Shadow Mode + Shadow Color */}
@@ -4898,10 +4962,10 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                         <ToggleSwitch
                           checked={config.imageOverlayEnabled}
                           onChange={(val) => updateGlobalStyle({ imageOverlayEnabled: val })}
-                          label={isAr ? "تعتيم خلفيات الصور" : "Image Dark Overlay"}
+                          label={isAr ? "تعتيم خلفيات الصور (كل الصفحات)" : "Image Overlay (All Pages)"}
                         />
                         {config.imageOverlayEnabled ? (
-                          <div>
+                          <div className="space-y-2">
                             <div className="mb-1 flex justify-between text-[10.5px] font-bold text-[#5A758D]">
                               <span>{isAr ? "قوة التعتيم" : "Overlay Opacity"}</span>
                               <span className="font-mono">{config.imageOverlayOpacity}%</span>
@@ -4916,6 +4980,21 @@ export function StoreCustomizerDrawer({ locale }: { locale: Locale }) {
                               }
                               className="h-1.5 w-full accent-[#112E4D]"
                             />
+                            <label className="flex cursor-pointer items-center justify-between rounded-xl bg-[#F4F8FA] px-2.5 py-1.5 text-[10.5px] font-bold text-[#112E4D]">
+                              <span>{isAr ? "لون التعتيم العام" : "Global Overlay Color"}</span>
+                              <input
+                                type="color"
+                                value={
+                                  config.imageOverlayColor?.startsWith("#")
+                                    ? config.imageOverlayColor
+                                    : "#0B1F35"
+                                }
+                                onChange={(e) =>
+                                  updateGlobalStyle({ imageOverlayColor: e.target.value })
+                                }
+                                className="h-5 w-7 cursor-pointer border-0 bg-transparent"
+                              />
+                            </label>
                           </div>
                         ) : null}
                       </CardBlock>

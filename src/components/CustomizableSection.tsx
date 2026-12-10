@@ -198,6 +198,11 @@ export function CustomizableSection({
     vars["--sec-radius"] = `${section.borderRadiusPx}px`;
   }
 
+  if (section.overlayColor) {
+    vars["--souq-img-overlay-color"] = section.overlayColor;
+    vars["--sec-overlay-color"] = section.overlayColor;
+  }
+
   const scopedInnerCss = buildInnerElScopedCss(sectionId, section.innerStyles);
 
   // Click inner el / card → select with animation; otherwise select the whole section
@@ -268,6 +273,7 @@ export function CustomizableSection({
       data-sec-rounded={section.roundedMode === "off" ? "off" : undefined}
       data-sec-radius-custom={section.roundedMode === "custom" ? "true" : undefined}
       data-sec-overlay={section.overlayMode !== "inherit" ? section.overlayMode : undefined}
+      data-sec-overlay-tint={section.overlayColor ? "true" : undefined}
       style={customStyle}
       className={`customizable-section-wrap group/sec relative overflow-x-clip ${spacingClass} ${alignClass} ${
         isSelected
@@ -296,13 +302,12 @@ export function CustomizableSection({
               }}
             >
               <div
-                className="sp-media-scrim absolute inset-0"
-                style={{
-                  background: hasBgColor
-                    ? section.bgColor
-                    : "linear-gradient(180deg, rgba(11,31,53,0.48) 0%, rgba(11,31,53,0.68) 100%)",
-                  opacity: hasBgColor ? 0.65 : 1,
-                }}
+                className={`sp-media-scrim absolute inset-0 ${hasBgColor ? "" : "sp-media-scrim--full"}`}
+                style={
+                  hasBgColor
+                    ? { background: section.bgColor, opacity: 0.65 }
+                    : undefined
+                }
               />
             </div>
           ) : null}
@@ -318,13 +323,12 @@ export function CustomizableSection({
               }}
             >
               <div
-                className="sp-media-scrim absolute inset-0"
-                style={{
-                  background: hasBgColor
-                    ? section.bgColor
-                    : "linear-gradient(180deg, rgba(11,31,53,0.48) 0%, rgba(11,31,53,0.68) 100%)",
-                  opacity: hasBgColor ? 0.65 : 1,
-                }}
+                className={`sp-media-scrim absolute inset-0 ${hasBgColor ? "" : "sp-media-scrim--full"}`}
+                style={
+                  hasBgColor
+                    ? { background: section.bgColor, opacity: 0.65 }
+                    : undefined
+                }
               />
             </div>
           ) : null}

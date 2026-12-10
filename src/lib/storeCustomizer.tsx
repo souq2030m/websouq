@@ -652,6 +652,8 @@ export type SectionConfig = {
   roundedMode: "inherit" | "off" | "custom";
   borderRadiusPx: number;
   overlayMode: "inherit" | "off" | "on";
+  /** Per-section image scrim / overlay tint (empty = inherit global) */
+  overlayColor: string;
   image: string;
   galleryImages?: string[];
   icon: IconKey;
@@ -700,6 +702,8 @@ export type StoreCustomizerConfig = {
   motionStyle: MotionStyle;
   imageOverlayEnabled: boolean;
   imageOverlayOpacity: number;
+  /** Global tint for image card / hero / media scrims */
+  imageOverlayColor: string;
   heroVideoEnabled: boolean;
   heroVideoUrl: string;
   heroShowPrimaryBtn: boolean;
@@ -1044,6 +1048,7 @@ function makeSection(icon: IconKey, image = ""): SectionConfig {
     roundedMode: "inherit",
     borderRadiusPx: 24,
     overlayMode: "inherit",
+    overlayColor: "",
     image,
     icon,
     customTitle: "",
@@ -1083,6 +1088,7 @@ export const DEFAULT_CUSTOMIZER_CONFIG: StoreCustomizerConfig = {
   motionStyle: "smooth",
   imageOverlayEnabled: true,
   imageOverlayOpacity: 92,
+  imageOverlayColor: "#0B1F35",
   heroVideoEnabled: false,
   heroVideoUrl: DEFAULT_HERO_VIDEO_URL,
   heroShowPrimaryBtn: true,
@@ -1226,6 +1232,7 @@ type CopiedSectionStyle = Pick<
   | "roundedMode"
   | "borderRadiusPx"
   | "overlayMode"
+  | "overlayColor"
 >;
 
 export type ServerPersistStatus = "idle" | "saving" | "saved" | "error";
@@ -1330,6 +1337,7 @@ type CustomizerContextValue = {
     borderRadiusPx?: number;
     imageOverlayEnabled?: boolean;
     imageOverlayOpacity?: number;
+    imageOverlayColor?: string;
     heroVideoEnabled?: boolean;
     heroVideoUrl?: string;
     heroShowPrimaryBtn?: boolean;
@@ -1508,6 +1516,10 @@ function mergeStoredConfig(raw: unknown): StoreCustomizerConfig {
           align: incoming.align ?? "inherit",
           spacing: incoming.spacing ?? "normal",
           overlayMode: incoming.overlayMode ?? "inherit",
+          overlayColor:
+            typeof incoming.overlayColor === "string"
+              ? incoming.overlayColor
+              : mergedSections[key].overlayColor,
           cardBg: typeof incoming.cardBg === "string" ? incoming.cardBg : mergedSections[key].cardBg,
           cardText:
             typeof incoming.cardText === "string" ? incoming.cardText : mergedSections[key].cardText,
@@ -1637,6 +1649,10 @@ function mergeStoredConfig(raw: unknown): StoreCustomizerConfig {
       typeof parsed.imageOverlayOpacity === "number"
         ? parsed.imageOverlayOpacity
         : DEFAULT_CUSTOMIZER_CONFIG.imageOverlayOpacity,
+    imageOverlayColor:
+      typeof parsed.imageOverlayColor === "string" && parsed.imageOverlayColor
+        ? parsed.imageOverlayColor
+        : DEFAULT_CUSTOMIZER_CONFIG.imageOverlayColor,
     heroVideoEnabled: parsed.heroVideoEnabled ?? DEFAULT_CUSTOMIZER_CONFIG.heroVideoEnabled,
     heroVideoUrl:
       parsed.heroVideoUrl !== undefined
@@ -2284,11 +2300,15 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       root.style.removeProperty("--souq-btn-hover-bg");
     }
 
-    // Live Image Dark Overlay (Scrim) controls
+    // Live Image Dark Overlay (Scrim) controls — on/off, opacity, tint color
     root.dataset.imgOverlay = config.imageOverlayEnabled ? "on" : "off";
     root.style.setProperty(
       "--souq-img-overlay-opacity",
       String(Math.max(0, Math.min(1, config.imageOverlayOpacity / 100))),
+    );
+    root.style.setProperty(
+      "--souq-img-overlay-color",
+      config.imageOverlayColor || "#0B1F35",
     );
 
     // Live Shadow controls
@@ -2483,6 +2503,7 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
         roundedMode: s.roundedMode,
         borderRadiusPx: s.borderRadiusPx,
         overlayMode: s.overlayMode,
+        overlayColor: s.overlayColor,
       });
       return prev;
     });
@@ -2601,6 +2622,7 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
       borderRadiusPx?: number;
       imageOverlayEnabled?: boolean;
       imageOverlayOpacity?: number;
+      imageOverlayColor?: string;
       heroVideoEnabled?: boolean;
       heroVideoUrl?: string;
       heroShowPrimaryBtn?: boolean;

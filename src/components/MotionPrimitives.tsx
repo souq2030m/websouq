@@ -94,31 +94,19 @@ export function FullBleedMedia({
       {scrim === "bottom" ? (
         <div
           aria-hidden
-          className="sp-media-scrim pointer-events-none absolute inset-0 z-[1]"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(11,31,53,0.03) 34%, rgba(11,31,53,0.74) 100%)",
-          }}
+          className="sp-media-scrim sp-media-scrim--bottom pointer-events-none absolute inset-0 z-[1]"
         />
       ) : null}
       {scrim === "subtle" ? (
         <div
           aria-hidden
-          className="sp-media-scrim pointer-events-none absolute inset-0 z-[1]"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(11,31,53,0.04) 0%, rgba(11,31,53,0.34) 100%)",
-          }}
+          className="sp-media-scrim sp-media-scrim--subtle pointer-events-none absolute inset-0 z-[1]"
         />
       ) : null}
       {scrim === "full" ? (
         <div
           aria-hidden
-          className="sp-media-scrim pointer-events-none absolute inset-0 z-[1]"
-          style={{
-            background:
-              "linear-gradient(160deg, rgba(11,31,53,0.44) 0%, rgba(11,31,53,0.76) 100%)",
-          }}
+          className="sp-media-scrim sp-media-scrim--full pointer-events-none absolute inset-0 z-[1]"
         />
       ) : null}
       {children ? (

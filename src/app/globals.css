@@ -4923,9 +4923,9 @@ html[data-has-page-bg-image="true"] .souq-section:not(.hero-modern) {
 .sp-hover-card-scrim {
   background: linear-gradient(
     180deg,
-    rgba(11, 31, 53, 0.06) 0%,
-    rgba(11, 31, 53, 0.16) 44%,
-    rgba(11, 31, 53, 0.86) 100%
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 6%, transparent) 0%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 16%, transparent) 44%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 86%, transparent) 100%
   );
   transition: background 0.4s ease;
 }
@@ -4933,9 +4933,34 @@ html[data-has-page-bg-image="true"] .souq-section:not(.hero-modern) {
 .sp-hover-card:hover .sp-hover-card-scrim {
   background: linear-gradient(
     180deg,
-    rgba(11, 31, 53, 0.14) 0%,
-    rgba(11, 31, 53, 0.48) 42%,
-    rgba(11, 31, 53, 0.94) 100%
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 14%, transparent) 0%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 48%, transparent) 42%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 94%, transparent) 100%
+  );
+}
+
+.sp-media-scrim.sp-media-scrim--bottom {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 3%, transparent) 34%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 74%, transparent) 100%
+  );
+}
+
+.sp-media-scrim.sp-media-scrim--subtle {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 4%, transparent) 0%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 34%, transparent) 100%
+  );
+}
+
+.sp-media-scrim.sp-media-scrim--full,
+.sp-hero-scrim {
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 44%, transparent) 0%,
+    color-mix(in srgb, var(--souq-img-overlay-color, #0b1f35) 76%, transparent) 100%
   );
 }
 
