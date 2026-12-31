@@ -11,11 +11,9 @@ import { Hero } from "./Hero";
 import { Reveal } from "./Reveal";
 import { SectionDecor } from "./SectionDecor";
 import { SuccessLink } from "./landing/SuccessLink";
+import { ThemesComingSoon } from "./landing/ThemesComingSoon";
 
 // Code-split all below-the-fold landing sections so initial JS hydration is ultra-fast!
-const StoreCategoriesSection = dynamic(
-  () => import("./StoreCategoriesSection").then((m) => m.StoreCategoriesSection),
-);
 const AgencyShowcaseSection = dynamic(
   () => import("./AgencyShowcaseSection").then((m) => m.AgencyShowcaseSection),
 );
@@ -70,7 +68,11 @@ function renderHomeBlock(
     case "counters":
       return <Counters locale={locale} />;
     case "categories":
-      return <StoreCategoriesSection locale={locale} />;
+      return (
+        <CustomizableSection sectionId="categories" locale={locale}>
+          <ThemesComingSoon locale={locale} />
+        </CustomizableSection>
+      );
     case "agencyShowcase":
       return <AgencyShowcaseSection locale={locale} />;
     case "offerBanner":

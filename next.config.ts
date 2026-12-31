@@ -1,11 +1,8 @@
 import type { NextConfig } from "next";
-import { MASTER_PROXY_SEGMENTS, MERCHANT_SEGMENTS, siteConfig } from "./src/lib/env";
+import { PLATFORM_ASSETS, PLATFORM_PAGES, siteConfig } from "./src/lib/env";
 
 const platform = siteConfig.platformOrigin;
-const toPlatform = (segments: string[]) => {
-  const source = `/:segment(${segments.join("|")})/:path*`;
-  return { source, destination: `${platform}/:segment/:path*` };
-};
+const anyOf = (segments: string[]) => `/:segment(${segments.join("|")})/:path*`;
 const noStore = [
   { key: "Cache-Control", value: "private, no-cache, no-store, must-revalidate, max-age=0" },
   { key: "Pragma", value: "no-cache" },
@@ -23,11 +20,10 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/masteradmin/:path*", destination: "/master/:path*", permanent: false },
-      { ...toPlatform(MERCHANT_SEGMENTS), permanent: false },
       {
         source: "/",
         has: [{ type: "query", key: "store" }],
-        destination: `${platform}/`,
+        destination: "/storefront",
         permanent: false,
       },
     ];
@@ -37,7 +33,9 @@ const nextConfig: NextConfig = {
       beforeFiles: [],
       // After public/ files, so this site's own images win over platform files.
       afterFiles: [
-        toPlatform(MASTER_PROXY_SEGMENTS),
+        // Neutral SPA shell: other upstream paths inject the backend host's own store SEO.
+        { source: anyOf(PLATFORM_PAGES), destination: `${platform}/index.html` },
+        { source: anyOf(PLATFORM_ASSETS), destination: `${platform}/:segment/:path*` },
         {
           source: "/:file([^/]+\\.(?:jpe?g|png|webp|ico)|(?:vite-chunk-resolve|spa-bundle|chunk)[\\w-]*\\.php)",
           destination: `${platform}/:file`,
@@ -61,7 +59,6 @@ const nextConfig: NextConfig = {
       },
       // HTML pages must never serve stale shells after deploy
       ...["/", "/:locale(ar|en)/:path*"].map((source) => ({ source, headers: noStore })),
-      { source: "/master/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       ...["images", "videos", "logos"].map((dir) => ({ source: `/${dir}/:path*`, headers: immutable })),
     ];
   },

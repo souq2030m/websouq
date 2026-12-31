@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { siteConfig } from "@/lib/env";
+import { PLATFORM_PAGES, siteConfig } from "@/lib/env";
 
 export const dynamic = "force-static";
 
@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: ["*", "GPTBot", "ChatGPT-User", "Google-Extended", "PerplexityBot", "ClaudeBot", "Applebot-Extended"],
       allow: "/",
-      disallow: ["/master", "/api/"],
+      disallow: ["/api/", ...PLATFORM_PAGES.map((page) => `/${page}`)],
     },
     sitemap: `${base}/sitemap.xml`,
     host: base,

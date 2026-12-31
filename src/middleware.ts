@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { defaultLocale, isLocale } from "@/i18n/config";
-import { MASTER_PROXY_SEGMENTS } from "@/lib/env";
+import { PLATFORM_ASSETS, PLATFORM_PAGES } from "@/lib/env";
 
-const PASSTHROUGH = new Set(["_next", "api", "icon", "opengraph-image", "twitter-image", ...MASTER_PROXY_SEGMENTS]);
+const PASSTHROUGH = new Set(["_next", "api", "icon", "opengraph-image", "twitter-image", ...PLATFORM_PAGES, ...PLATFORM_ASSETS]);
 const NO_STORE = "private, no-cache, no-store, must-revalidate, max-age=0";
 
 export function middleware(request: NextRequest) {

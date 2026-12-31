@@ -5,6 +5,13 @@ alwaysApply: true
 
 # Lean Code · Folders · Speed
 
+Owner order: applies to every task without a reminder.
+
+## Owner locks
+
+- No themes on this site. `/themes` and the home themes section show only "Coming Soon" until the Owner adds themes.
+- `/master`, `/admin`, and `/store/*` belong to the platform. Never add a login bypass or expose a verification code.
+
 ## Where files go
 
 - Pages: `src/app/[locale]/<page>/`. API routes: `src/app/api/<route>/`.
@@ -19,12 +26,14 @@ alwaysApply: true
 - Keep each new code file under 400 lines.
 - Logic or markup used twice becomes one function, component, or list.
 - No `v2`/`new`/`final`/`copy` files, commented-out code, or speculative abstractions.
-- Remove replaced code, unused imports, and dependencies with no imports left.
+- Write only what the task needs. Remove replaced code, unused imports, and dependencies with no imports left.
 
-## Speed and images
+## Speed, data, and images
 
 - Lazy-load heavy drawers, modals, and below-fold sections with `next/dynamic`.
-- One copy per image, WebP, under 300 KB, at most 1920 px wide, lowercase-kebab names.
+- Keep one copy of each data set. Send the client only the fields it needs, cache fetches, and avoid duplicate requests.
+- No lag or hangs: avoid needless re-renders and heavy work on load, and clean up timers and listeners.
+- One copy per image, WebP, under 300 KB, at most 1920 px wide, lowercase-kebab names. Lazy-load images below the fold.
 
 ## No leftovers
 

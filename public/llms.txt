@@ -18,4 +18,5 @@
 
 ## Contact
 - Request invite: https://www.souq-point.com/ar/contact
-- Platform origin: https://mieraf-ksa.com
+- Merchant login: https://www.souq-point.com/store/login
+- Store registration: https://www.souq-point.com/store/register

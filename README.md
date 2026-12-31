@@ -7,9 +7,10 @@ Arabic-first bilingual (AR/EN) Next.js site for **Souq Point / سوق بوينت
 | Path | Served by |
 |---|---|
 | `/`, `/ar/*`, `/en/*` | This marketing site (`/` opens `/ar`) |
-| `/master`, `/master/*` | Master Admin, proxied from `https://mieraf-ksa.com` |
+| `/master`, `/master/*` | Master Admin, proxied from the backend host (`https://mieraf-ksa.com`) |
+| `/admin`, `/store/*`, `/join/*`, `/login`, `/storefront` | Merchant login, registration, dashboard, and store previews, proxied the same way |
+| `/?store=…` | Redirects to `/storefront?store=…` |
 | `/assets/*` and other platform files | Proxied from `mieraf-ksa.com` (files in `public/` win) |
-| `/admin`, `/store/*`, `/join/*`, `/login`, `/?store=…` | Redirect to `mieraf-ksa.com` |
 | `/ar/sp-admin-gate` | Hidden login for this site's customizer |
 
 Route lists live in `src/lib/env.ts`; rewrites live in `next.config.ts`.
@@ -32,7 +33,7 @@ This app has server API routes, so it needs **Node.js hosting** (for example Hos
 2. Build with `npm run build` and start with `npm run start`.
 3. Set the variables from `.env.example` before building. `NEXT_PUBLIC_*` values are fixed at build time.
 4. Set `SITE_DATA_DIR` to a writable folder outside the app so customizer content, uploads, and support tickets survive redeploys.
-5. Deploy the platform (`souq2030m/souq`) build that allows Master Admin on `souq-point.com`. An older platform build sends `/master` back to `mieraf-ksa.com`.
+5. Deploy the platform (`souq2030m/souq`) build that supports `souq-point.com` **before** pushing this site. An older platform build sends `/master` back to `mieraf-ksa.com` and cannot find merchants on the generic `/store/login`.
 
 ## Folders
 

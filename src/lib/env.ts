@@ -21,27 +21,9 @@ export const siteConfig = {
   },
 };
 
-/** Master Admin and its static files are served on this domain from the platform host. */
-export const MASTER_PROXY_SEGMENTS = [
+/** Platform pages served on this domain. Keep in sync with the platform's src/status/routes.ts. */
+export const PLATFORM_PAGES = [
   "master",
-  "assets",
-  "images",
-  "fonts",
-  "currency",
-  "storage",
-  "src",
-  "hero-frames",
-  "payment-methods",
-  "shipping-methods",
-  "theme-mockups",
-  "coffee-theme-refs",
-  "pptx-studio-pack",
-  "souqdesign-ppt2",
-  "souqdesign-pptx",
-];
-
-/** Merchant and storefront routes stay on the platform host. */
-export const MERCHANT_SEGMENTS = [
   "admin",
   "store",
   "storefront",
@@ -60,13 +42,25 @@ export const MERCHANT_SEGMENTS = [
   "hadaya",
 ];
 
-export function platformUrl(path = "") {
-  const p = path.startsWith("/") ? path : `/${path}`;
-  return `${siteConfig.platformOrigin}${p}`;
-}
+/** Static files used by those pages. */
+export const PLATFORM_ASSETS = [
+  "assets",
+  "images",
+  "fonts",
+  "currency",
+  "storage",
+  "src",
+  "hero-frames",
+  "payment-methods",
+  "shipping-methods",
+  "theme-mockups",
+  "coffee-theme-refs",
+  "pptx-studio-pack",
+  "souqdesign-ppt2",
+  "souqdesign-pptx",
+];
 
-export function onboardingUrl(invite?: string) {
+export function onboardingUrl() {
   const path = siteConfig.onboardingPath;
-  if (invite) return platformUrl(`${path}?invite=${encodeURIComponent(invite)}`);
-  return platformUrl(path);
+  return `${siteConfig.siteUrl}${path.startsWith("/") ? path : `/${path}`}`;
 }
