@@ -61,7 +61,7 @@ export const PLATFORM_ASSETS = [
 ];
 
 /** Single files at the platform root. */
-export const PLATFORM_ROOT_FILE_PATTERN = "[^/]+\\.(?:jpe?g|png|webp|ico)|(?:vite-chunk-resolve|spa-bundle|chunk)[\\w-]*\\.php";
+export const PLATFORM_ROOT_FILE_PATTERN = "[^/]+\\.(?:jpe?g|png|webp|ico)|(?:vite-chunk-resolve|spa-bundle|chunk)[\\w-]*\\.php|[\\w][\\w.-]*-[\\w-]+\\.js";
 export const PLATFORM_ROOT_FILE = new RegExp(`^(?:${PLATFORM_ROOT_FILE_PATTERN})$`);
 
 export function onboardingUrl() {
