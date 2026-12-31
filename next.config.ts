@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
-import { PLATFORM_ASSETS, PLATFORM_PAGES, siteConfig } from "./src/lib/env";
+import { PLATFORM_ASSETS, PLATFORM_PAGES, PLATFORM_ROOT_FILE_PATTERN } from "./src/lib/env";
 
-const platform = siteConfig.platformOrigin;
+const platform = "/api/platform-proxy";
 const anyOf = (segments: string[]) => `/:segment(${segments.join("|")})/:path*`;
 const noStore = [
   { key: "Cache-Control", value: "private, no-cache, no-store, must-revalidate, max-age=0" },
@@ -37,11 +37,10 @@ const nextConfig: NextConfig = {
         { source: anyOf(PLATFORM_PAGES), destination: `${platform}/index.html` },
         { source: anyOf(PLATFORM_ASSETS), destination: `${platform}/:segment/:path*` },
         {
-          source: "/:file([^/]+\\.(?:jpe?g|png|webp|ico)|(?:vite-chunk-resolve|spa-bundle|chunk)[\\w-]*\\.php)",
+          source: `/:file(${PLATFORM_ROOT_FILE_PATTERN})`,
           destination: `${platform}/:file`,
         },
       ],
-      fallback: [{ source: "/api/:path*", destination: `${platform}/api/:path*` }],
     };
   },
   async headers() {

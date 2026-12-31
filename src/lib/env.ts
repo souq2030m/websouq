@@ -60,6 +60,10 @@ export const PLATFORM_ASSETS = [
   "souqdesign-pptx",
 ];
 
+/** Single files at the platform root. */
+export const PLATFORM_ROOT_FILE_PATTERN = "[^/]+\\.(?:jpe?g|png|webp|ico)|(?:vite-chunk-resolve|spa-bundle|chunk)[\\w-]*\\.php";
+export const PLATFORM_ROOT_FILE = new RegExp(`^(?:${PLATFORM_ROOT_FILE_PATTERN})$`);
+
 export function onboardingUrl() {
   const path = siteConfig.onboardingPath;
   return `${siteConfig.siteUrl}${path.startsWith("/") ? path : `/${path}`}`;
