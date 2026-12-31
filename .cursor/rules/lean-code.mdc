@@ -9,7 +9,7 @@ Owner order: applies to every task without a reminder.
 
 ## Owner locks
 
-- No themes on this site. `/themes` and the home themes section show only "Coming Soon" until the Owner adds themes.
+- The whole public site is a blank page with only "Coming Soon" until the Owner asks for a new one. Do not restore the old site.
 - `/master`, `/admin`, and `/store/*` belong to the platform. Never add a login bypass or expose a verification code.
 - Platform traffic goes through `src/app/api/[...path]/route.ts`. Do not restore external rewrites; they return empty responses on this host.
 
