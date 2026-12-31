@@ -21,7 +21,7 @@ export default async function PricingPage({ params }: { params: Promise<{ locale
         title={t.pricingPageTitle}
         subtitle={t.pricingPageSub}
         eyebrow={t.brand}
-        image="/images/souq-parallax-growth.jpg"
+        image="/images/souq-parallax-growth.webp"
         breadcrumbLabel={t.navPricing}
       />
       <OfferBanner locale={locale} />

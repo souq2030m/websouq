@@ -1,15 +1,12 @@
 import fs from "fs";
 import fsPromises from "fs/promises";
-import os from "os";
 import path from "path";
 import { NextRequest, NextResponse } from "next/server";
 import { Readable } from "stream";
+import { UPLOAD_DIRS } from "@/lib/serverStore";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-const PRIMARY_UPLOADS_DIR = path.join(process.cwd(), "data", "uploads");
-const FALLBACK_UPLOADS_DIR = path.join(os.tmpdir(), "souq-point-uploads");
 
 const EXT_TO_MIME: Record<string, string> = {
   ".jpg": "image/jpeg",
@@ -25,7 +22,7 @@ const EXT_TO_MIME: Record<string, string> = {
 };
 
 async function resolveUploadPath(filename: string): Promise<string | null> {
-  for (const dir of [PRIMARY_UPLOADS_DIR, FALLBACK_UPLOADS_DIR]) {
+  for (const dir of UPLOAD_DIRS) {
     const full = path.join(dir, filename);
     try {
       const st = await fsPromises.stat(full);

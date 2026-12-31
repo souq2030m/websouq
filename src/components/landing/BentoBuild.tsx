@@ -12,7 +12,7 @@ export function BentoBuild({ locale }: { locale: Locale }) {
   const { section } = useSectionConfig("bentoBuild");
   const title = section.customTitle || t.bentoTitle;
   const body = section.customSubtitle || t.bentoBody;
-  const featuredImg = section.image || "/images/souq-coffee.jpg";
+  const featuredImg = section.image || "/images/souq-coffee.webp";
 
   const tiles = [
     { icon: ShieldCheck, title: t.bento1Title, body: t.bento1Body, className: "md:col-span-2 md:row-span-2", variant: "navy" as const },

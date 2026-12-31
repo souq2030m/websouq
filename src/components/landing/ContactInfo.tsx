@@ -16,7 +16,7 @@ export function ContactInfo({ locale }: { locale: Locale }) {
   const { section } = useSectionConfig("contactInfo");
   const title = section.customTitle || t.infoTitle;
   const body = section.customSubtitle || t.infoBody;
-  const heroImg = section.image || "/images/souq-onboarding.jpg";
+  const heroImg = section.image || "/images/souq-onboarding.webp";
   const phoneTel = siteConfig.contactPhone.replace(/\s/g, "");
 
   const rows = [

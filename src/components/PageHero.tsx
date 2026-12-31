@@ -29,7 +29,7 @@ export function PageHero({
   eyebrow,
   title,
   subtitle,
-  image = "/images/souq-hero-flagship.jpg",
+  image = "/images/souq-hero-flagship.webp",
   breadcrumbLabel,
   extraEditorControls,
 }: Props) {

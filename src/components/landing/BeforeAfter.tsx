@@ -17,8 +17,8 @@ export function BeforeAfter({ locale }: { locale: Locale }) {
   const { section } = useSectionConfig("beforeAfter");
   const title = section.customTitle || t.beforeTitle;
   const body = section.customSubtitle || t.beforeBody;
-  const beforeImg = section.galleryImages?.[0] || "/images/souq-auto.jpg";
-  const afterImg = section.galleryImages?.[1] || section.image || "/images/souq-gifts.jpg";
+  const beforeImg = section.galleryImages?.[0] || "/images/souq-auto.webp";
+  const afterImg = section.galleryImages?.[1] || section.image || "/images/souq-gifts.webp";
   const [pos, setPos] = useState(50);
   const [userTouched, setUserTouched] = useState(false);
   const demoPlayed = useRef(false);

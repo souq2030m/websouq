@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import { cookies } from "next/headers";
 
 export const SUPERADMIN_COOKIE = "souq_sa_session";
 
@@ -15,9 +16,9 @@ export function getSuperAdminEmail(): string {
   return (process.env.SUPERADMIN_EMAIL || DEFAULT_SUPERADMIN_EMAIL).trim().toLowerCase();
 }
 
-function getSecret(): string {
+export function getSecret(): string {
   const configured = process.env.ADMIN_SESSION_SECRET?.trim();
-  if (configured && configured.length >= 16) return configured;
+  if (configured && configured.length >= 16 && !configured.startsWith("replace-with")) return configured;
   if (!globalForAuth.__souqEphemeralHmacKey) {
     globalForAuth.__souqEphemeralHmacKey = crypto.randomBytes(32).toString("hex");
   }
@@ -31,7 +32,7 @@ function signPayload(payloadB64: string): string {
     .digest("base64url");
 }
 
-function safeEqual(a: string, b: string): boolean {
+export function safeEqual(a: string, b: string): boolean {
   const bufA = Buffer.from(a);
   const bufB = Buffer.from(b);
   if (bufA.length !== bufB.length) return false;
@@ -89,7 +90,7 @@ export function createSessionToken(email: string): string {
   return `${b64}.${sig}`;
 }
 
-export function verifySessionToken(
+function verifySessionToken(
   token: string | undefined,
 ): { valid: boolean; email?: string } {
   if (!token || !token.includes(".")) return { valid: false };
@@ -118,6 +119,10 @@ export function verifySessionToken(
   } catch {
     return { valid: false };
   }
+}
+
+export async function getAdminSession() {
+  return verifySessionToken((await cookies()).get(SUPERADMIN_COOKIE)?.value);
 }
 
 export function generateOtpCode(): string {

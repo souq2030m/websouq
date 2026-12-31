@@ -721,7 +721,7 @@ html[dir="rtl"] .hero-media::after {
   inset: 0;
   background:
     radial-gradient(circle at 78% 30%, rgba(255, 255, 255, 0.85), transparent 42%),
-    url("/images/hero-souq-office.jpg") center / cover no-repeat;
+    url("/images/souq-hero-flagship.webp") center / cover no-repeat;
   opacity: 0.18;
   pointer-events: none;
 }

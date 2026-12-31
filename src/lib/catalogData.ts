@@ -44,7 +44,7 @@ export const STORE_CATEGORY_THEMES: StoreCategoryTheme[] = [
     descEn: "Editorial storefronts for couture, modest fashion, and lookbook collections.",
     templatesCount: 14,
     icon: "shirt",
-    image: "/images/souq-hero-flagship.jpg",
+    image: "/images/souq-hero-flagship.webp",
     tag: "luxury",
   },
   {
@@ -55,7 +55,7 @@ export const STORE_CATEGORY_THEMES: StoreCategoryTheme[] = [
     descEn: "Luxury fragrance boutiques featuring scent notes, gift wrapping, and bundles.",
     templatesCount: 12,
     icon: "sparkles",
-    image: "/images/souq-gifts.jpg",
+    image: "/images/souq-gifts.webp",
     tag: "luxury",
   },
   {
@@ -66,7 +66,7 @@ export const STORE_CATEGORY_THEMES: StoreCategoryTheme[] = [
     descEn: "Warm roastery storefronts with grind selectors, subscriptions, and brewing gear.",
     templatesCount: 9,
     icon: "coffee",
-    image: "/images/souq-coffee.jpg",
+    image: "/images/souq-coffee.webp",
     tag: "food",
   },
   {
@@ -77,7 +77,7 @@ export const STORE_CATEGORY_THEMES: StoreCategoryTheme[] = [
     descEn: "Express gifting storefronts with message cards, bouquets, and same-day delivery.",
     templatesCount: 11,
     icon: "gift",
-    image: "/images/souq-gifts.jpg",
+    image: "/images/souq-gifts.webp",
     tag: "luxury",
   },
   {
@@ -88,7 +88,7 @@ export const STORE_CATEGORY_THEMES: StoreCategoryTheme[] = [
     descEn: "High-converting tech stores with spec comparison tables and BNPL checkout.",
     templatesCount: 15,
     icon: "smartphone",
-    image: "/images/souq-ai-studio.jpg",
+    image: "/images/souq-ai-studio.webp",
     tag: "retail",
   },
   {
@@ -99,7 +99,7 @@ export const STORE_CATEGORY_THEMES: StoreCategoryTheme[] = [
     descEn: "Minimalist luxury galleries engineered for fine gold, diamonds, and timepieces.",
     templatesCount: 10,
     icon: "gem",
-    image: "/images/souq-hero-flagship.jpg",
+    image: "/images/souq-hero-flagship.webp",
     tag: "luxury",
   },
   {
@@ -110,7 +110,7 @@ export const STORE_CATEGORY_THEMES: StoreCategoryTheme[] = [
     descEn: "Spacious interior storefronts showcasing room bundles, dimensions, and fabrics.",
     templatesCount: 13,
     icon: "sofa",
-    image: "/images/souq-onboarding.jpg",
+    image: "/images/souq-onboarding.webp",
     tag: "retail",
   },
   {
@@ -121,7 +121,7 @@ export const STORE_CATEGORY_THEMES: StoreCategoryTheme[] = [
     descEn: "Structured catalogs with vehicle model filtering for accessories and auto parts.",
     templatesCount: 8,
     icon: "car",
-    image: "/images/souq-auto.jpg",
+    image: "/images/souq-auto.webp",
     tag: "retail",
   },
   {
@@ -132,7 +132,7 @@ export const STORE_CATEGORY_THEMES: StoreCategoryTheme[] = [
     descEn: "Appetizing visual menus for bakeries, artisan sweets, and direct pickup/delivery.",
     templatesCount: 12,
     icon: "food",
-    image: "/images/souq-coffee.jpg",
+    image: "/images/souq-coffee.webp",
     tag: "food",
   },
   {
@@ -143,7 +143,7 @@ export const STORE_CATEGORY_THEMES: StoreCategoryTheme[] = [
     descEn: "Clean editorial layouts for cosmetics, serums, shade selectors, and skincare sets.",
     templatesCount: 11,
     icon: "flower",
-    image: "/images/souq-onboarding.jpg",
+    image: "/images/souq-onboarding.webp",
     tag: "luxury",
   },
   // Extra 8 categories featured on /[locale]/themes
@@ -155,7 +155,7 @@ export const STORE_CATEGORY_THEMES: StoreCategoryTheme[] = [
     descEn: "Automated instant delivery for e-books, gift cards, licenses, and online courses.",
     templatesCount: 10,
     icon: "cpu",
-    image: "/images/souq-ai-studio.jpg",
+    image: "/images/souq-ai-studio.webp",
     tag: "services",
   },
   {
@@ -166,7 +166,7 @@ export const STORE_CATEGORY_THEMES: StoreCategoryTheme[] = [
     descEn: "High-energy storefronts for activewear, gym gear, and nutrition stacks.",
     templatesCount: 9,
     icon: "zap",
-    image: "/images/souq-auto.jpg",
+    image: "/images/souq-auto.webp",
     tag: "retail",
   },
   {
@@ -177,7 +177,7 @@ export const STORE_CATEGORY_THEMES: StoreCategoryTheme[] = [
     descEn: "Heritage-inspired storefronts for premium Saudi dates, raw honey, and organic packs.",
     templatesCount: 7,
     icon: "award",
-    image: "/images/souq-coffee.jpg",
+    image: "/images/souq-coffee.webp",
     tag: "food",
   },
   {
@@ -188,7 +188,7 @@ export const STORE_CATEGORY_THEMES: StoreCategoryTheme[] = [
     descEn: "Playful, parent-friendly shops sorted by age group for toys and baby essentials.",
     templatesCount: 8,
     icon: "bag",
-    image: "/images/souq-gifts.jpg",
+    image: "/images/souq-gifts.webp",
     tag: "retail",
   },
   {
@@ -199,7 +199,7 @@ export const STORE_CATEGORY_THEMES: StoreCategoryTheme[] = [
     descEn: "Appointment-ready websites for clinics, salons, and studios with online prepayment.",
     templatesCount: 11,
     icon: "globe",
-    image: "/images/souq-onboarding.jpg",
+    image: "/images/souq-onboarding.webp",
     tag: "services",
   },
   {
@@ -210,7 +210,7 @@ export const STORE_CATEGORY_THEMES: StoreCategoryTheme[] = [
     descEn: "Tiered wholesale pricing, bulk order matrices, and instant VAT quotes for B2B.",
     templatesCount: 6,
     icon: "layers",
-    image: "/images/souq-ai-studio.jpg",
+    image: "/images/souq-ai-studio.webp",
     tag: "services",
   },
   {
@@ -221,7 +221,7 @@ export const STORE_CATEGORY_THEMES: StoreCategoryTheme[] = [
     descEn: "Sleek optical storefronts with prescription input and frame style filters.",
     templatesCount: 7,
     icon: "palette",
-    image: "/images/souq-hero-flagship.jpg",
+    image: "/images/souq-hero-flagship.webp",
     tag: "luxury",
   },
   {
@@ -232,7 +232,7 @@ export const STORE_CATEGORY_THEMES: StoreCategoryTheme[] = [
     descEn: "Executive corporate & property showcase sites built for leads and inquiries.",
     templatesCount: 9,
     icon: "store",
-    image: "/images/souq-auto.jpg",
+    image: "/images/souq-auto.webp",
     tag: "services",
   },
 ];
@@ -252,7 +252,7 @@ export const BUILTIN_BLOG_ARTICLES: BlogArticle[] = [
     readTimeAr: "4 دقائق قراءة",
     readTimeEn: "4 min read",
     date: "2026-05-12",
-    image: "/images/souq-hero-flagship.jpg",
+    image: "/images/souq-hero-flagship.webp",
     contentAr: [
       "في السوق السعودي التنافسي اليوم، يتخذ المتسوق قرار الثقة بمتجرك خلال أول 3 ثوانٍ من فتح الصفحة على الجوال. الواجهة المزدحمة أو الصور غير المتناسقة ترفع معدل الارتداد فوراً مهما كانت جودة المنتج.",
       "الاعتماد على هوية لونية متوازنة من 4 ألوان رئيسية مع مساحات بيضاء مريحة وصور منتجات عالية الدقة يمنح علامتك التجارية حضوراً يوازي كبرى العلامات العالمية. ومع استوديو سوق بوينت بالذكاء الاصطناعي، يمكنك تحويل صور الجوال البسيطة إلى صور إعلانية فاخرة خلال ثوانٍ.",
@@ -288,7 +288,7 @@ export const BUILTIN_BLOG_ARTICLES: BlogArticle[] = [
     readTimeAr: "5 دقائق قراءة",
     readTimeEn: "5 min read",
     date: "2026-05-04",
-    image: "/images/souq-ai-studio.jpg",
+    image: "/images/souq-ai-studio.webp",
     contentAr: [
       "أحد أكبر التحديات التي تواجه نمو المتاجر الإلكترونية هو اقتطاع نسب متكررة على كل عملية بيع. عندما ينمو متجرك وتصل مبيعاتك الشهرية لعشرات أو مئات الآلاف، تصبح العمولات عبئاً يلتهم ميزانية التسويق.",
       "في سوق بوينت، تعتمد الباقات على اشتراك شفاف و0% عمولة من المنصة على مبيعاتك. يمكنك ربط مدى و Apple Pay وفيزا وماستركارد و STC Pay بالإضافة إلى خيارات التقسيط عبر تمارا وتابي مباشرة من إعدادات المتجر.",
@@ -324,7 +324,7 @@ export const BUILTIN_BLOG_ARTICLES: BlogArticle[] = [
     readTimeAr: "3 دقائق قراءة",
     readTimeEn: "3 min read",
     date: "2026-04-26",
-    image: "/images/souq-onboarding.jpg",
+    image: "/images/souq-onboarding.webp",
     contentAr: [
       "معدل فتح رسائل البريد الإلكتروني لا يتجاوز 18% غالباً، بينما تتجاوز نسبة قراءة رسائل واتساب في الخليج 92% خلال أول 10 دقائق. هذا يجعل واتساب القناة الأقوى لاستعادة السلات المتروكة وبناء علاقة طويلة مع العميل.",
       "السر في نجاح الرسالة هو التوقيت والوضوح: أرسل تذكيراً لطيفاً بعد 30 دقيقة يتضمن رابطاً مباشراً يعيد العميل لنفس السلة دون إعادة تعبئة بياناته، ثم قدّم ميزة شحن مجاني أو خصم 10% بعد 12 ساعة.",
@@ -360,7 +360,7 @@ export const BUILTIN_BLOG_ARTICLES: BlogArticle[] = [
     readTimeAr: "4 دقائق قراءة",
     readTimeEn: "4 min read",
     date: "2026-04-18",
-    image: "/images/souq-coffee.jpg",
+    image: "/images/souq-coffee.webp",
     contentAr: [
       "لم يعد إطلاق متجر إلكتروني احترافي يتطلب شهوراً من البرمجة أو ميزانيات ضخمة. اختيار قالب مصمم خصيصاً لقطاعك — سواء أزياء، عطور، قهوة مختصة، إلكترونيات، أو خدمات — يختصر 80% من وقت التأسيس.",
       "ابدأ برفع شعارك وتخصيص لوحة الألوان والتدرجات وتخطيط كل قسم عبر أداة تخصيص المتجر الحية. جرّب العرض على الجوال والتابلت وسطح المكتب للتأكد من سلاسة التصفح قبل النشر.",

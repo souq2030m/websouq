@@ -1,0 +1,35 @@
+---
+description: Keep new code short, organized, fast, and free of leftovers
+alwaysApply: true
+---
+
+# Lean Code · Folders · Speed
+
+## Where files go
+
+- Pages: `src/app/[locale]/<page>/`. API routes: `src/app/api/<route>/`.
+- New components: `src/components/<area>/PascalCase.tsx` (for example `landing/`, `brand/`).
+- Helpers and data: `src/lib/camelCase.ts`. Translations: `src/i18n/`.
+- Media: `public/images/`, `public/logos/`, `public/videos/`. Never `public/assets/` or `/master`, which belong to Master Admin.
+- Reusable scripts: `scripts/<area>/kebab-case.mjs`. Docs: `docs/`. No new files in the repo root.
+
+## Fewer lines, fewer files
+
+- Extend an existing component or helper before adding a file.
+- Keep each new code file under 400 lines.
+- Logic or markup used twice becomes one function, component, or list.
+- No `v2`/`new`/`final`/`copy` files, commented-out code, or speculative abstractions.
+- Remove replaced code, unused imports, and dependencies with no imports left.
+
+## Speed and images
+
+- Lazy-load heavy drawers, modals, and below-fold sections with `next/dynamic`.
+- One copy per image, WebP, under 300 KB, at most 1920 px wide, lowercase-kebab names.
+
+## No leftovers
+
+- One-off scripts, logs, and screenshots go in `.tmp/` and are deleted when the task ends.
+
+## Check
+
+- Run `npm run check:lean` and `npm run build` before finishing. Report net lines added or removed.

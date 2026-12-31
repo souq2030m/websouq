@@ -349,7 +349,7 @@ export function InstallGuideBlogPage({ locale }: { locale: Locale }) {
       {/* Hero Banner with crisp Heading & Subheading over Banner Image */}
       <InnerPageBanner
         locale={locale}
-        image={page.heroImage || "/images/souq-onboarding.jpg"}
+        image={page.heroImage || "/images/souq-onboarding.webp"}
         breadcrumbLabel={isAr ? page.titleAr : page.titleEn}
         eyebrow={isAr ? page.eyebrowAr : page.eyebrowEn}
         eyebrowIcon={<BookOpen size={15} />}
@@ -1326,7 +1326,7 @@ export function InstallGuideBlogPage({ locale }: { locale: Locale }) {
                       onChange={(e) =>
                         updateManagedPage("installGuide", { heroImage: e.target.value })
                       }
-                      placeholder="/images/souq-onboarding.jpg"
+                      placeholder="/images/souq-onboarding.webp"
                       className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:border-[#1D7893]"
                     />
                     <input

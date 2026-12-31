@@ -3,9 +3,9 @@
 > Saudi multi-store e-commerce SaaS: Master Admin, isolated merchant stores, AI Design Studio, WhatsApp & social commerce, seasonal offers, Saudi payments, and courier shipping — invite-only onboarding.
 
 ## Site
-- Arabic (RTL): https://souq.mieraf-ksa.com/ar/
-- English (LTR): https://souq.mieraf-ksa.com/en/
-- Sitemap: https://souq.mieraf-ksa.com/sitemap.xml
+- Arabic (RTL): https://www.souq-point.com/ar
+- English (LTR): https://www.souq-point.com/en
+- Sitemap: https://www.souq-point.com/sitemap.xml
 
 ## Product facts
 - Invite-only merchant onboarding (Master sends registration link)
@@ -17,5 +17,5 @@
 - Shipping: SMSA, Aramex, RedBox, AyMakan, DHL Express, J&T Express
 
 ## Contact
-- Request invite: https://souq.mieraf-ksa.com/ar/contact/
+- Request invite: https://www.souq-point.com/ar/contact
 - Platform origin: https://mieraf-ksa.com

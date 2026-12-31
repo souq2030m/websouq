@@ -27,7 +27,7 @@ export function AboutPageClient({ locale }: { locale: Locale }) {
   const about = config.innerPages?.about ?? DEFAULT_INNER_PAGES.about;
   const defaults = DEFAULT_INNER_PAGES.about;
 
-  const storyImg = about.storyImage || defaults.storyImage || "/images/souq-hero-flagship.jpg";
+  const storyImg = about.storyImage || defaults.storyImage || "/images/souq-hero-flagship.webp";
   const isExternalStory = storyImg.startsWith("data:") || storyImg.startsWith("http");
 
   const missionTitle = isAr

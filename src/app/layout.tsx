@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { ThemeStyle } from "@/components/ThemeStyle";
-import { BootSplash } from "@/components/BootSplash";
 import { StoreCustomizerProvider } from "@/lib/storeCustomizer";
 import { fontVariables, GOOGLE_FONTS_STYLESHEET } from "@/lib/fonts";
 import { siteConfig } from "@/lib/env";
@@ -95,7 +94,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="souq-shell" suppressHydrationWarning>
         <ThemeStyle />
         <StoreCustomizerProvider>
-          <BootSplash />
           {children}
         </StoreCustomizerProvider>
       </body>

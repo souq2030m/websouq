@@ -1,4 +1,8 @@
 import crypto from "crypto";
+import fs from "fs";
+import path from "path";
+import { getSecret, safeEqual } from "@/lib/adminAuth";
+import { DATA_DIR } from "@/lib/serverStore";
 
 export type TicketStatus = "open" | "connected" | "resolved";
 export type TicketMessageSender = "customer" | "ai" | "superadmin" | "system";
@@ -30,41 +34,42 @@ type StoredTicketRecord = {
 
 const globalForSupport = globalThis as unknown as {
   __souqSupportTickets?: Map<string, StoredTicketRecord>;
-  __souqSupportHmacKey?: string;
 };
 
 const TOKEN_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const MAX_TICKETS = 300;
 const MAX_MESSAGES_PER_TICKET = 80;
 
+const TICKETS_FILE = path.join(DATA_DIR, "support-tickets.json");
+
 function getSupportStore(): Map<string, StoredTicketRecord> {
   if (!globalForSupport.__souqSupportTickets) {
-    globalForSupport.__souqSupportTickets = new Map();
+    let saved: StoredTicketRecord[] = [];
+    try {
+      saved = JSON.parse(fs.readFileSync(TICKETS_FILE, "utf8"));
+    } catch {
+      // No saved tickets yet.
+    }
+    globalForSupport.__souqSupportTickets = new Map(saved.map((r) => [r.ticket.token, r]));
   }
   return globalForSupport.__souqSupportTickets;
 }
 
-function getSecretKey(): string {
-  const configured = process.env.ADMIN_SESSION_SECRET?.trim();
-  if (configured && configured.length >= 16) return configured;
-  if (!globalForSupport.__souqSupportHmacKey) {
-    globalForSupport.__souqSupportHmacKey = crypto.randomBytes(32).toString("hex");
+function saveTickets() {
+  try {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.writeFileSync(`${TICKETS_FILE}.tmp`, JSON.stringify([...getSupportStore().values()]));
+    fs.renameSync(`${TICKETS_FILE}.tmp`, TICKETS_FILE);
+  } catch {
+    // Read-only filesystem: tickets stay in memory.
   }
-  return globalForSupport.__souqSupportHmacKey;
 }
 
 function hashCustomerSecret(token: string, rawSecret: string): string {
   return crypto
-    .createHmac("sha256", getSecretKey())
+    .createHmac("sha256", getSecret())
     .update(`${token}:${rawSecret}`)
     .digest("hex");
-}
-
-function safeEqualHex(a: string, b: string): boolean {
-  const bufA = Buffer.from(a);
-  const bufB = Buffer.from(b);
-  if (bufA.length !== bufB.length) return false;
-  return crypto.timingSafeEqual(bufA, bufB);
 }
 
 function cleanText(raw: unknown, maxLen: number): string {
@@ -72,7 +77,7 @@ function cleanText(raw: unknown, maxLen: number): string {
   return raw.replace(/\0/g, "").trim().slice(0, maxLen);
 }
 
-export function generateSupportToken(): string {
+function generateSupportToken(): string {
   const store = getSupportStore();
   const year = new Date().getFullYear();
   for (let attempt = 0; attempt < 10; attempt++) {
@@ -175,6 +180,7 @@ export function createSupportTicket(input: {
     secretHash: hashCustomerSecret(token, customerSecret),
   });
 
+  saveTickets();
   return { ticket, customerSecret };
 }
 
@@ -188,7 +194,7 @@ export function getTicketForCustomer(
   const record = getSupportStore().get(token);
   if (!record) return null;
   const candidateHash = hashCustomerSecret(token, secret);
-  if (!safeEqualHex(record.secretHash, candidateHash)) return null;
+  if (!safeEqual(record.secretHash, candidateHash)) return null;
   return record.ticket;
 }
 
@@ -209,7 +215,7 @@ export function appendCustomerMessage(
 
   const record = getSupportStore().get(token);
   if (!record) return null;
-  if (!safeEqualHex(record.secretHash, hashCustomerSecret(token, secret))) {
+  if (!safeEqual(record.secretHash, hashCustomerSecret(token, secret))) {
     return null;
   }
 
@@ -227,6 +233,7 @@ export function appendCustomerMessage(
     record.ticket.status = "open";
   }
   record.ticket.updatedAt = now;
+  saveTickets();
   return record.ticket;
 }
 
@@ -261,11 +268,14 @@ export function updateTicketAsSuperAdmin(
   }
 
   record.ticket.updatedAt = now;
+  saveTickets();
   return record.ticket;
 }
 
 export function deleteTicketAsSuperAdmin(tokenRaw: string): boolean {
   const token = cleanText(tokenRaw, 40).toUpperCase();
   if (!token) return false;
-  return getSupportStore().delete(token);
+  const deleted = getSupportStore().delete(token);
+  if (deleted) saveTickets();
+  return deleted;
 }

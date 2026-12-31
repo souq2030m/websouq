@@ -1,10 +1,6 @@
-import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
-import {
-  SUPERADMIN_COOKIE,
-  checkRateLimit,
-  verifySessionToken,
-} from "@/lib/adminAuth";
+import { checkRateLimit, getAdminSession } from "@/lib/adminAuth";
+import { NO_STORE_HEADERS, requireAdmin } from "@/lib/serverStore";
 import {
   appendCustomerMessage,
   createSupportTicket,
@@ -17,16 +13,7 @@ import {
 
 import { getClientIp, isSameOriginSafe } from "@/lib/requestSecurity";
 
-const NO_STORE_HEADERS = {
-  "Cache-Control": "no-store, no-cache, must-revalidate, private",
-  Pragma: "no-cache",
-};
-
-async function isVerifiedSuperAdmin(): Promise<boolean> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(SUPERADMIN_COOKIE)?.value;
-  return verifySessionToken(token).valid;
-}
+const isVerifiedSuperAdmin = async () => (await getAdminSession()).valid;
 
 export async function GET(req: NextRequest) {
   const token = req.nextUrl.searchParams.get("token")?.trim() || "";
@@ -236,20 +223,8 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  if (!isSameOriginSafe(req)) {
-    return NextResponse.json(
-      { ok: false, error: "Forbidden cross-origin request." },
-      { status: 403, headers: NO_STORE_HEADERS },
-    );
-  }
-
-  const isAdmin = await isVerifiedSuperAdmin();
-  if (!isAdmin) {
-    return NextResponse.json(
-      { ok: false, error: "SuperAdmin authentication required." },
-      { status: 401, headers: NO_STORE_HEADERS },
-    );
-  }
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
 
   const token = req.nextUrl.searchParams.get("token")?.trim() || "";
   if (!token) {

@@ -182,7 +182,7 @@ export function ThemesCatalogClient({ locale }: { locale: Locale }) {
       {/* Topic-Matched Store Themes Hero Banner */}
       <InnerPageBanner
         locale={locale}
-        image={themesPage.heroImage || "/images/souq-parallax-aistudio.jpg"}
+        image={themesPage.heroImage || "/images/souq-parallax-aistudio.webp"}
         breadcrumbLabel={isAr ? themesPage.titleAr : themesPage.titleEn}
         eyebrow={isAr ? themesPage.eyebrowAr : themesPage.eyebrowEn}
         title={isAr ? themesPage.titleAr : themesPage.titleEn}

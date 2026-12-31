@@ -204,7 +204,7 @@ export function SuperAdminGateClient({ locale }: { locale: Locale }) {
         }
 
         const fallbackErr =
-          data.error ||
+          (data.code !== "EMAIL_DELIVERY_FAILED" && data.error) ||
           (isAr
             ? "تعذر إرسال رمز التحقق حالياً. يرجى المحاولة مرة أخرى."
             : "Unable to process OTP request right now. Please try again.");

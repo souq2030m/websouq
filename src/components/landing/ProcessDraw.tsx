@@ -17,7 +17,7 @@ export function ProcessDraw({ locale }: { locale: Locale }) {
   const { section } = useSectionConfig("processDraw");
   const title = section.customTitle || t.processTitle;
   const body = section.customSubtitle || t.processBody;
-  const featuredImg = section.image || "/images/souq-onboarding.jpg";
+  const featuredImg = section.image || "/images/souq-onboarding.webp";
   const steps = [t.process1, t.process2, t.process3, t.process4];
 
   return (

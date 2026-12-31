@@ -22,7 +22,7 @@ export function AdvancedFeatures({ locale }: { locale: Locale }) {
   const noMotion = motionStyle === "minimal";
   const title = section.customTitle || t.advancedTitle;
   const sub = section.customSubtitle || t.advancedSub;
-  const primaryImg = section.image || "/images/souq-ai-studio.jpg";
+  const primaryImg = section.image || "/images/souq-ai-studio.webp";
   const installHref = onboardingUrl();
 
   const highlights = [
@@ -36,13 +36,13 @@ export function AdvancedFeatures({ locale }: { locale: Locale }) {
       icon: Share2,
       title: t.heroCardSocialTitle,
       body: t.heroCardSocialBody,
-      img: section.galleryImages?.[1] || "/images/souq-onboarding.jpg",
+      img: section.galleryImages?.[1] || "/images/souq-onboarding.webp",
     },
     {
       icon: Tags,
       title: t.heroCardOffersTitle,
       body: t.heroCardOffersBody,
-      img: section.galleryImages?.[2] || "/images/souq-gifts.jpg",
+      img: section.galleryImages?.[2] || "/images/souq-gifts.webp",
     },
   ];
 

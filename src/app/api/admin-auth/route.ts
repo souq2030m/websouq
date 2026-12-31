@@ -1,4 +1,3 @@
-import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import {
   SUPERADMIN_COOKIE,
@@ -6,9 +5,9 @@ import {
   createOtpChallenge,
   createSessionToken,
   generateOtpCode,
+  getAdminSession,
   getSuperAdminEmail,
   verifyOtpChallenge,
-  verifySessionToken,
 } from "@/lib/adminAuth";
 
 import { getClientIp, isSameOriginSafe } from "@/lib/requestSecurity";
@@ -41,9 +40,7 @@ function setSessionCookie(res: NextResponse, req: NextRequest, value: string, ma
 }
 
 export async function GET() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(SUPERADMIN_COOKIE)?.value;
-  const check = verifySessionToken(token);
+  const check = await getAdminSession();
   return NextResponse.json(
     {
       authenticated: check.valid,
@@ -127,6 +124,14 @@ export async function POST(req: NextRequest) {
       const fromEmail =
         process.env.OTP_FROM_EMAIL?.trim() || "Souq Point Security <onboarding@resend.dev>";
 
+      // Never expose an OTP in production: without mail delivery the gate stays closed.
+      if (!resendKey && process.env.NODE_ENV === "production") {
+        return NextResponse.json(
+          { ok: false, code: "EMAIL_DELIVERY_FAILED", error: "Verification email is not configured." },
+          { status: 503, headers: NO_STORE_HEADERS },
+        );
+      }
+
       if (resendKey) {
         const mailRes = await fetch("https://api.resend.com/emails", {
           method: "POST",
@@ -170,7 +175,7 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      // Sandbox preview mode only when RESEND_API_KEY is not yet configured
+      // Local development only
       return NextResponse.json(
         {
           ok: true,

@@ -553,7 +553,7 @@ export default function ContactUsPage({ locale }: { locale: Locale }) {
       {/* ================= EDITORIAL HERO BANNER ================= */}
       <InnerPageBanner
         locale={locale}
-        image={contact.heroImage || "/images/office-contact.jpg"}
+        image={contact.heroImage || "/images/souq-onboarding.webp"}
         breadcrumbLabel={isAr ? "تواصل معنا" : "Contact Us"}
         eyebrow={isAr ? contact.eyebrowAr : contact.eyebrowEn}
         eyebrowIcon={<Headphones size={15} />}

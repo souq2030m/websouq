@@ -14,7 +14,7 @@ export function OfferBanner({ locale }: { locale: Locale }) {
   const noMotion = motionStyle === "minimal";
   const title = section.customTitle || t.offerTitle;
   const body = section.customSubtitle || t.offerBody;
-  const img = section.image || "/images/souq-ai-studio.jpg";
+  const img = section.image || "/images/souq-ai-studio.webp";
   const perks = [t.offerPerk1, t.offerPerk2, t.offerPerk3];
 
   return (

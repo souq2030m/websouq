@@ -96,7 +96,7 @@ export function BlogArticleClient({
     <article className="min-h-screen bg-white text-[#0B1F35]">
       <InnerPageBanner
         locale={locale}
-        image={article.image || "/images/banners/banner-blog-editorial.jpg"}
+        image={article.image || "/images/banners/banner-blog-editorial.webp"}
         breadcrumbParent={{
           label: isAr ? "المدونة" : "Blog",
           href: `/${locale}/blog`,

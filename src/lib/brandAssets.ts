@@ -9,7 +9,7 @@ export const clientBrands = [
     wordAr: "هدايا",
     wordEn: "Hadaya",
     tone: "accent" as const,
-    thumb: "/images/project-gifts.jpg",
+    thumb: "/images/souq-gifts.webp",
   },
   {
     key: "hibrew",
@@ -18,7 +18,7 @@ export const clientBrands = [
     wordAr: "هاي برو",
     wordEn: "HiBrew",
     tone: "gold" as const,
-    thumb: "/images/project-coffee.jpg",
+    thumb: "/images/souq-coffee.webp",
   },
   {
     key: "alsaeedi",
@@ -27,7 +27,7 @@ export const clientBrands = [
     wordAr: "السعيدي",
     wordEn: "Al-Saeedi",
     tone: "primary" as const,
-    thumb: "/images/project-auto.jpg",
+    thumb: "/images/souq-auto.webp",
   },
 ] as const;
 
@@ -77,10 +77,6 @@ export function partnerLabel(key: PartnerBrandKey, locale: Locale) {
   return locale === "ar" ? row.ar : row.en;
 }
 
-export function partnerLogoSrc(key: PartnerBrandKey) {
-  return partnerBrands.find((p) => p.key === key)!.logo;
-}
-
 /** SEO-friendly alt text for partner logos */
 export function partnerLogoAlt(key: PartnerBrandKey, locale: Locale) {
   const row = partnerBrands.find((p) => p.key === key)!;
@@ -94,13 +90,3 @@ export function partnerLogoAlt(key: PartnerBrandKey, locale: Locale) {
     ? `${name} payment logo on Souq Platform`
     : `${name} shipping logo on Souq Platform`;
 }
-
-/** @deprecated use clientBrands */
-export const clientLogos = clientBrands.map(({ key, ar, en, tone }) => ({
-  key,
-  ar,
-  en,
-  color: toneToCssVar[tone === "accent" ? "accent" : tone === "gold" ? "gold" : "primary"],
-}));
-
-export const partnerLogos = partnerBrands.map(({ key, ar, en }) => ({ key, ar, en }));

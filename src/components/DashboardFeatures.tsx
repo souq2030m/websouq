@@ -30,9 +30,9 @@ import { SectionDecor } from "./SectionDecor";
 type Feature = { icon: LucideIcon; title: string; body: string; tag: string };
 
 const TAB_MEDIA: Record<"ops" | "growth" | "design", string> = {
-  ops: "/images/souq-onboarding.jpg",
-  growth: "/images/souq-gifts.jpg",
-  design: "/images/souq-ai-studio.jpg",
+  ops: "/images/souq-onboarding.webp",
+  growth: "/images/souq-gifts.webp",
+  design: "/images/souq-ai-studio.webp",
 };
 
 export function DashboardFeatures({ locale }: { locale: Locale }) {

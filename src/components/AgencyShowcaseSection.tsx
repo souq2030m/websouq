@@ -23,7 +23,7 @@ const CAPABILITIES = [
       "هندسة واجهات متاجر سعودية تبرز قيمة منتجاتك وتمنح عميلك انطباعاً فاخراً من الثانية الأولى — بسرعة تحميل فائقة وبدون أي قوالب مكررة.",
     bodyEn:
       "Editorial-grade Saudi storefronts crafted to elevate perceived brand value from the very first scroll — ultra-fast, crisp, and built to convert.",
-    image: "/images/souq-parallax-launch.jpg",
+    image: "/images/souq-parallax-launch.webp",
     metric: "0.4s",
     metricLabelAr: "زمن استجابة الصفحة",
     metricLabelEn: "First Paint Speed",
@@ -40,7 +40,7 @@ const CAPABILITIES = [
       "استبدل جلسات التصوير المكلفة باستوديو ذكاء اصطناعي مدمج يصنع صوراً عصرية لمنتجاتك وبنرات عروض متناسقة مع ألوان علامتك.",
     bodyEn:
       "Replace expensive studio shoots with an integrated AI creative studio generating cohesive luxury product shots and seasonal campaign banners.",
-    image: "/images/souq-parallax-aistudio.jpg",
+    image: "/images/souq-parallax-aistudio.webp",
     metric: "10×",
     metricLabelAr: "سرعة إطلاق الحملات",
     metricLabelEn: "Faster Campaign Launch",
@@ -57,7 +57,7 @@ const CAPABILITIES = [
       "تصميم رحلة العميل بعناية من صفحة المنتج حتى إتمام الدفع عبر أبل باي ومدى وتمارا وتابي بضغطتين فقط لرفع معدل إتمام الطلبات.",
     bodyEn:
       "Precision-engineered shopping flows from product discovery to two-tap Apple Pay, Mada, Tamara, and Tabby checkout that maximize order completion.",
-    image: "/images/souq-parallax-growth.jpg",
+    image: "/images/souq-parallax-growth.webp",
     metric: "+42%",
     metricLabelAr: "نمو إتمام الطلبات",
     metricLabelEn: "Checkout Completion Lift",
@@ -74,7 +74,7 @@ const CAPABILITIES = [
       "ربط آلي مع المستودعات، شركات الشحن، والفوترة الإلكترونية للزكاة والضريبة لتدير آلاف الطلبات اليومية بسلاسة تامة.",
     bodyEn:
       "Automated courier dispatch, real-time multi-warehouse sync, and ZATCA e-invoicing built to handle thousands of concurrent peak orders smoothly.",
-    image: "/images/souq-parallax-scale.jpg",
+    image: "/images/souq-parallax-scale.webp",
     metric: "99.9%",
     metricLabelAr: "استقرار المنصة",
     metricLabelEn: "Platform Reliability",
@@ -89,7 +89,7 @@ export function AgencyShowcaseSection({ locale }: { locale: Locale }) {
     ...c,
     image:
       section.galleryImages?.[idx] ||
-      (idx === 0 && section.image && section.image !== "/images/souq-ai-studio.jpg"
+      (idx === 0 && section.image && section.image !== "/images/souq-ai-studio.webp"
         ? section.image
         : c.image),
   }));

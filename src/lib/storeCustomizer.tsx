@@ -265,18 +265,18 @@ export const ICON_REGISTRY: Record<IconKey, LucideIcon> = {
 };
 
 export const CURATED_IMAGES = [
-  { id: "parallax-launch", labelAr: "بوتيك الرياض الفاخر", labelEn: "01 Riyadh Flagship Boutique", src: "/images/souq-parallax-launch.jpg" },
-  { id: "parallax-aistudio", labelAr: "استوديو التصوير الفاخر", labelEn: "02 Luxury Product Studio", src: "/images/souq-parallax-aistudio.jpg" },
-  { id: "parallax-growth", labelAr: "مكتب الرياض — أفق المملكة", labelEn: "03 Riyadh Executive Desk", src: "/images/souq-parallax-growth.jpg" },
-  { id: "parallax-scale", labelAr: "المركز المالي — المساء", labelEn: "04 Riyadh Financial Twilight", src: "/images/souq-parallax-scale.jpg" },
-  { id: "banner-payment", labelAr: "بانر الدفع والفوترة", labelEn: "05 Payment Terminal Banner", src: "/images/banners/banner-payment-terms.jpg" },
-  { id: "banner-shipping", labelAr: "بانر الشحن واللوجستيات", labelEn: "06 Fulfillment & Shipping Banner", src: "/images/banners/banner-shipping-terms.jpg" },
-  { id: "banner-privacy", labelAr: "بانر الخصوصية والأمان", labelEn: "07 Privacy & Security Banner", src: "/images/banners/banner-privacy-policy.jpg" },
-  { id: "banner-return", labelAr: "بانر الإرجاع والاسترداد", labelEn: "08 Returns & Care Banner", src: "/images/banners/banner-return-refund.jpg" },
-  { id: "banner-faq", labelAr: "بانر مركز المساعدة", labelEn: "09 Help Center & FAQ Banner", src: "/images/banners/banner-faq-help.jpg" },
-  { id: "banner-blog", labelAr: "بانر المدونة والتحرير", labelEn: "10 Editorial Blog Banner", src: "/images/banners/banner-blog-editorial.jpg" },
-  { id: "office-contact", labelAr: "مكتب الدعم والتواصل", labelEn: "11 Support Office Banner", src: "/images/office-contact.jpg" },
-  { id: "coffee", labelAr: "متجر القهوة المختصة", labelEn: "12 Specialty Coffee", src: "/images/souq-coffee.jpg" },
+  { id: "parallax-launch", labelAr: "بوتيك الرياض الفاخر", labelEn: "01 Riyadh Flagship Boutique", src: "/images/souq-parallax-launch.webp" },
+  { id: "parallax-aistudio", labelAr: "استوديو التصوير الفاخر", labelEn: "02 Luxury Product Studio", src: "/images/souq-parallax-aistudio.webp" },
+  { id: "parallax-growth", labelAr: "مكتب الرياض — أفق المملكة", labelEn: "03 Riyadh Executive Desk", src: "/images/souq-parallax-growth.webp" },
+  { id: "parallax-scale", labelAr: "المركز المالي — المساء", labelEn: "04 Riyadh Financial Twilight", src: "/images/souq-parallax-scale.webp" },
+  { id: "banner-payment", labelAr: "بانر الدفع والفوترة", labelEn: "05 Payment Terminal Banner", src: "/images/banners/banner-payment-terms.webp" },
+  { id: "banner-shipping", labelAr: "بانر الشحن واللوجستيات", labelEn: "06 Fulfillment & Shipping Banner", src: "/images/banners/banner-shipping-terms.webp" },
+  { id: "banner-privacy", labelAr: "بانر الخصوصية والأمان", labelEn: "07 Privacy & Security Banner", src: "/images/banners/banner-privacy-policy.webp" },
+  { id: "banner-return", labelAr: "بانر الإرجاع والاسترداد", labelEn: "08 Returns & Care Banner", src: "/images/banners/banner-return-refund.webp" },
+  { id: "banner-faq", labelAr: "بانر مركز المساعدة", labelEn: "09 Help Center & FAQ Banner", src: "/images/banners/banner-faq-help.webp" },
+  { id: "banner-blog", labelAr: "بانر المدونة والتحرير", labelEn: "10 Editorial Blog Banner", src: "/images/banners/banner-blog-editorial.webp" },
+  { id: "office-contact", labelAr: "مكتب الدعم والتواصل", labelEn: "11 Support Office Banner", src: "/images/souq-onboarding.webp" },
+  { id: "coffee", labelAr: "متجر القهوة المختصة", labelEn: "12 Specialty Coffee", src: "/images/souq-coffee.webp" },
 ] as const;
 
 export const GRADIENT_PRESETS = [
@@ -552,20 +552,20 @@ export const HERO_SLIDE_PLACEHOLDERS: Record<
 
 export const DEFAULT_HERO_SLIDES: HeroSlidesConfig = {
   slider1: [
-    "/images/souq-parallax-launch.jpg",
-    "/images/souq-parallax-aistudio.jpg",
-    "/images/souq-parallax-growth.jpg",
-    "/images/souq-parallax-scale.jpg",
+    "/images/souq-parallax-launch.webp",
+    "/images/souq-parallax-aistudio.webp",
+    "/images/souq-parallax-growth.webp",
+    "/images/souq-parallax-scale.webp",
   ],
   slider2: [
-    "/images/souq-parallax-launch.jpg",
-    "/images/souq-parallax-aistudio.jpg",
-    "/images/souq-parallax-scale.jpg",
+    "/images/souq-parallax-launch.webp",
+    "/images/souq-parallax-aistudio.webp",
+    "/images/souq-parallax-scale.webp",
   ],
   slider3: [
-    "/images/souq-parallax-launch.jpg",
-    "/images/souq-parallax-aistudio.jpg",
-    "/images/souq-parallax-growth.jpg",
+    "/images/souq-parallax-launch.webp",
+    "/images/souq-parallax-aistudio.webp",
+    "/images/souq-parallax-growth.webp",
   ],
 };
 
@@ -578,47 +578,47 @@ export type SectionImageSlotMeta = {
 
 export const SECTION_GALLERY_SLOTS: Partial<Record<SectionId, SectionImageSlotMeta[]>> = {
   agencyShowcase: [
-    { index: 0, labelAr: "صورة القدرة 01 (الإطلاق)", labelEn: "Capability 01 (Launch)", defaultSrc: "/images/souq-parallax-launch.jpg" },
-    { index: 1, labelAr: "صورة القدرة 02 (الذكاء)", labelEn: "Capability 02 (AI Studio)", defaultSrc: "/images/souq-parallax-aistudio.jpg" },
-    { index: 2, labelAr: "صورة القدرة 03 (النمو)", labelEn: "Capability 03 (Growth)", defaultSrc: "/images/souq-parallax-growth.jpg" },
-    { index: 3, labelAr: "صورة القدرة 04 (التوسع)", labelEn: "Capability 04 (Scale)", defaultSrc: "/images/souq-parallax-scale.jpg" },
+    { index: 0, labelAr: "صورة القدرة 01 (الإطلاق)", labelEn: "Capability 01 (Launch)", defaultSrc: "/images/souq-parallax-launch.webp" },
+    { index: 1, labelAr: "صورة القدرة 02 (الذكاء)", labelEn: "Capability 02 (AI Studio)", defaultSrc: "/images/souq-parallax-aistudio.webp" },
+    { index: 2, labelAr: "صورة القدرة 03 (النمو)", labelEn: "Capability 03 (Growth)", defaultSrc: "/images/souq-parallax-growth.webp" },
+    { index: 3, labelAr: "صورة القدرة 04 (التوسع)", labelEn: "Capability 04 (Scale)", defaultSrc: "/images/souq-parallax-scale.webp" },
   ],
   advancedFeatures: [
-    { index: 0, labelAr: "بطاقة الميزة 01", labelEn: "Feature Card 01", defaultSrc: "/images/souq-ai-studio.jpg" },
-    { index: 1, labelAr: "بطاقة الميزة 02", labelEn: "Feature Card 02", defaultSrc: "/images/souq-onboarding.jpg" },
-    { index: 2, labelAr: "بطاقة الميزة 03", labelEn: "Feature Card 03", defaultSrc: "/images/souq-gifts.jpg" },
+    { index: 0, labelAr: "بطاقة الميزة 01", labelEn: "Feature Card 01", defaultSrc: "/images/souq-ai-studio.webp" },
+    { index: 1, labelAr: "بطاقة الميزة 02", labelEn: "Feature Card 02", defaultSrc: "/images/souq-onboarding.webp" },
+    { index: 2, labelAr: "بطاقة الميزة 03", labelEn: "Feature Card 03", defaultSrc: "/images/souq-gifts.webp" },
   ],
   dualBenefits: [
-    { index: 0, labelAr: "صورة التاجر", labelEn: "Merchant Panel Photo", defaultSrc: "/images/souq-onboarding.jpg" },
-    { index: 1, labelAr: "صورة المتسوق", labelEn: "Shopper Panel Photo", defaultSrc: "/images/souq-coffee.jpg" },
+    { index: 0, labelAr: "صورة التاجر", labelEn: "Merchant Panel Photo", defaultSrc: "/images/souq-onboarding.webp" },
+    { index: 1, labelAr: "صورة المتسوق", labelEn: "Shopper Panel Photo", defaultSrc: "/images/souq-coffee.webp" },
   ],
   dashboardFeatures: [
-    { index: 0, labelAr: "صورة العمليات (Ops)", labelEn: "Operations Tab Photo", defaultSrc: "/images/souq-onboarding.jpg" },
-    { index: 1, labelAr: "صورة النمو (Growth)", labelEn: "Growth Tab Photo", defaultSrc: "/images/souq-gifts.jpg" },
-    { index: 2, labelAr: "صورة التصميم (Design)", labelEn: "Design Tab Photo", defaultSrc: "/images/souq-ai-studio.jpg" },
+    { index: 0, labelAr: "صورة العمليات (Ops)", labelEn: "Operations Tab Photo", defaultSrc: "/images/souq-onboarding.webp" },
+    { index: 1, labelAr: "صورة النمو (Growth)", labelEn: "Growth Tab Photo", defaultSrc: "/images/souq-gifts.webp" },
+    { index: 2, labelAr: "صورة التصميم (Design)", labelEn: "Design Tab Photo", defaultSrc: "/images/souq-ai-studio.webp" },
   ],
   cursorTour: [
-    { index: 0, labelAr: "جولة 01", labelEn: "Tour Slide 01", defaultSrc: "/images/souq-onboarding.jpg" },
-    { index: 1, labelAr: "جولة 02", labelEn: "Tour Slide 02", defaultSrc: "/images/souq-ai-studio.jpg" },
-    { index: 2, labelAr: "جولة 03", labelEn: "Tour Slide 03", defaultSrc: "/images/souq-gifts.jpg" },
-    { index: 3, labelAr: "جولة 04", labelEn: "Tour Slide 04", defaultSrc: "/images/souq-coffee.jpg" },
+    { index: 0, labelAr: "جولة 01", labelEn: "Tour Slide 01", defaultSrc: "/images/souq-onboarding.webp" },
+    { index: 1, labelAr: "جولة 02", labelEn: "Tour Slide 02", defaultSrc: "/images/souq-ai-studio.webp" },
+    { index: 2, labelAr: "جولة 03", labelEn: "Tour Slide 03", defaultSrc: "/images/souq-gifts.webp" },
+    { index: 3, labelAr: "جولة 04", labelEn: "Tour Slide 04", defaultSrc: "/images/souq-coffee.webp" },
   ],
   beforeAfter: [
-    { index: 0, labelAr: "صورة قبل (Before)", labelEn: "Before Photo", defaultSrc: "/images/souq-auto.jpg" },
-    { index: 1, labelAr: "صورة بعد (After)", labelEn: "After Photo", defaultSrc: "/images/souq-gifts.jpg" },
+    { index: 0, labelAr: "صورة قبل (Before)", labelEn: "Before Photo", defaultSrc: "/images/souq-auto.webp" },
+    { index: 1, labelAr: "صورة بعد (After)", labelEn: "After Photo", defaultSrc: "/images/souq-gifts.webp" },
   ],
   services: [
-    { index: 0, labelAr: "خدمة 01", labelEn: "Service 01", defaultSrc: "/images/souq-hero-flagship.jpg" },
-    { index: 1, labelAr: "خدمة 02", labelEn: "Service 02", defaultSrc: "/images/souq-ai-studio.jpg" },
-    { index: 2, labelAr: "خدمة 03", labelEn: "Service 03", defaultSrc: "/images/souq-gifts.jpg" },
-    { index: 3, labelAr: "خدمة 04", labelEn: "Service 04", defaultSrc: "/images/souq-onboarding.jpg" },
-    { index: 4, labelAr: "خدمة 05", labelEn: "Service 05", defaultSrc: "/images/souq-coffee.jpg" },
-    { index: 5, labelAr: "خدمة 06", labelEn: "Service 06", defaultSrc: "/images/souq-auto.jpg" },
+    { index: 0, labelAr: "خدمة 01", labelEn: "Service 01", defaultSrc: "/images/souq-hero-flagship.webp" },
+    { index: 1, labelAr: "خدمة 02", labelEn: "Service 02", defaultSrc: "/images/souq-ai-studio.webp" },
+    { index: 2, labelAr: "خدمة 03", labelEn: "Service 03", defaultSrc: "/images/souq-gifts.webp" },
+    { index: 3, labelAr: "خدمة 04", labelEn: "Service 04", defaultSrc: "/images/souq-onboarding.webp" },
+    { index: 4, labelAr: "خدمة 05", labelEn: "Service 05", defaultSrc: "/images/souq-coffee.webp" },
+    { index: 5, labelAr: "خدمة 06", labelEn: "Service 06", defaultSrc: "/images/souq-auto.webp" },
   ],
   portfolio: [
-    { index: 0, labelAr: "متجر 01 (هدايا)", labelEn: "Store 01 (Gifts)", defaultSrc: "/images/souq-gifts.jpg" },
-    { index: 1, labelAr: "متجر 02 (قهوة)", labelEn: "Store 02 (Coffee)", defaultSrc: "/images/souq-coffee.jpg" },
-    { index: 2, labelAr: "متجر 03 (سيارات)", labelEn: "Store 03 (Auto)", defaultSrc: "/images/souq-auto.jpg" },
+    { index: 0, labelAr: "متجر 01 (هدايا)", labelEn: "Store 01 (Gifts)", defaultSrc: "/images/souq-gifts.webp" },
+    { index: 1, labelAr: "متجر 02 (قهوة)", labelEn: "Store 02 (Coffee)", defaultSrc: "/images/souq-coffee.webp" },
+    { index: 2, labelAr: "متجر 03 (سيارات)", labelEn: "Store 03 (Auto)", defaultSrc: "/images/souq-auto.webp" },
   ],
 };
 
@@ -1159,28 +1159,28 @@ export const DEFAULT_CUSTOMIZER_CONFIG: StoreCustomizerConfig = {
   installStepOverrides: {},
   contactConfig: DEFAULT_CONTACT_CONFIG,
   sections: {
-    hero: makeSection("rocket", "/images/souq-hero-flagship.jpg"),
+    hero: makeSection("rocket", "/images/souq-hero-flagship.webp"),
     counters: makeSection("trending"),
-    categories: makeSection("palette", "/images/souq-hero-flagship.jpg"),
-    agencyShowcase: makeSection("sparkles", "/images/souq-ai-studio.jpg"),
-    offerBanner: makeSection("gift", "/images/souq-ai-studio.jpg"),
-    advancedFeatures: makeSection("cpu", "/images/souq-ai-studio.jpg"),
+    categories: makeSection("palette", "/images/souq-hero-flagship.webp"),
+    agencyShowcase: makeSection("sparkles", "/images/souq-ai-studio.webp"),
+    offerBanner: makeSection("gift", "/images/souq-ai-studio.webp"),
+    advancedFeatures: makeSection("cpu", "/images/souq-ai-studio.webp"),
     contactInfo: makeSection("chat"),
     partners: makeSection("globe"),
-    dualBenefits: makeSection("store", "/images/souq-onboarding.jpg"),
-    dashboardFeatures: makeSection("dashboard", "/images/souq-onboarding.jpg"),
-    cursorTour: makeSection("zap", "/images/souq-hero-flagship.jpg"),
+    dualBenefits: makeSection("store", "/images/souq-onboarding.webp"),
+    dashboardFeatures: makeSection("dashboard", "/images/souq-onboarding.webp"),
+    cursorTour: makeSection("zap", "/images/souq-hero-flagship.webp"),
     bentoBuild: makeSection("layers"),
     processDraw: makeSection("rocket"),
-    beforeAfter: makeSection("sparkles", "/images/souq-gifts.jpg"),
+    beforeAfter: makeSection("sparkles", "/images/souq-gifts.webp"),
     usVsThem: makeSection("shield"),
-    services: makeSection("layers", "/images/souq-hero-flagship.jpg"),
-    portfolio: makeSection("bag", "/images/souq-gifts.jpg"),
+    services: makeSection("layers", "/images/souq-hero-flagship.webp"),
+    portfolio: makeSection("bag", "/images/souq-gifts.webp"),
     pricing: makeSection("crown"),
-    blog: makeSection("sparkles", "/images/souq-ai-studio.jpg"),
+    blog: makeSection("sparkles", "/images/souq-ai-studio.webp"),
     marketplaceExtras: makeSection("bag"),
     reviews: makeSection("award"),
-    invite: makeSection("sparkles", "/images/souq-onboarding.jpg"),
+    invite: makeSection("sparkles", "/images/souq-onboarding.webp"),
     faq: makeSection("chat"),
     footer: makeSection("store"),
   },
@@ -1813,16 +1813,16 @@ function mergeStoredConfig(raw: unknown): StoreCustomizerConfig {
       Array.isArray(parsed.blogPosts) && parsed.blogPosts.length > 0
         ? parsed.blogPosts.map((p) => ({
             ...p,
-            image: sanitizeMediaUrl(p.image) || "/images/souq-ai-studio.jpg",
+            image: sanitizeMediaUrl(p.image) || "/images/souq-ai-studio.webp",
           }))
         : cloneDefaultBlogPosts(),
     managedPages: (() => {
       const defaults = cloneManagedPages();
       if (!parsed.managedPages) return defaults;
       const legacyGenericHeroImages = new Set([
-        "/images/souq-hero-flagship.jpg",
-        "/images/souq-ai-studio.jpg",
-        "/images/souq-gifts.jpg",
+        "/images/souq-hero-flagship.webp",
+        "/images/souq-ai-studio.webp",
+        "/images/souq-gifts.webp",
       ]);
       for (const pageId of Object.keys(defaults) as ManagedPageId[]) {
         const stored = parsed.managedPages[pageId];
@@ -1831,7 +1831,7 @@ function mergeStoredConfig(raw: unknown): StoreCustomizerConfig {
           const shouldUpgradeBanner =
             !cleanedHero ||
             legacyGenericHeroImages.has(cleanedHero) ||
-            (pageId === "shippingTerms" && cleanedHero === "/images/souq-onboarding.jpg");
+            (pageId === "shippingTerms" && cleanedHero === "/images/souq-onboarding.webp");
           const isLegacySixStepInstallGuide =
             pageId === "installGuide" &&
             Array.isArray(stored.items) &&
@@ -1902,7 +1902,7 @@ function mergeStoredConfig(raw: unknown): StoreCustomizerConfig {
         const cleaned = parsed.contactConfig?.heroImage
           ? sanitizeMediaUrl(parsed.contactConfig.heroImage)
           : "";
-        if (!cleaned || cleaned === "/images/souq-hero-flagship.jpg") {
+        if (!cleaned || cleaned === "/images/souq-hero-flagship.webp") {
           return DEFAULT_CONTACT_CONFIG.heroImage;
         }
         return cleaned;
@@ -3000,7 +3000,7 @@ export function StoreCustomizerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const upsertBlogPost = useCallback((post: EditableBlogPost) => {
-    const cleanImg = sanitizeMediaUrl(post.image) || "/images/souq-ai-studio.jpg";
+    const cleanImg = sanitizeMediaUrl(post.image) || "/images/souq-ai-studio.webp";
     const safeSlug =
       post.slug
         .trim()

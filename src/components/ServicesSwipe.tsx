@@ -30,14 +30,14 @@ const icons: LucideIcon[] = [
 ];
 
 const serviceImages = [
-  "/images/souq-hero-flagship.jpg",
-  "/images/souq-ai-studio.jpg",
-  "/images/souq-gifts.jpg",
-  "/images/souq-onboarding.jpg",
-  "/images/souq-coffee.jpg",
-  "/images/souq-auto.jpg",
-  "/images/souq-ai-studio.jpg",
-  "/images/souq-hero-flagship.jpg",
+  "/images/souq-hero-flagship.webp",
+  "/images/souq-ai-studio.webp",
+  "/images/souq-gifts.webp",
+  "/images/souq-onboarding.webp",
+  "/images/souq-coffee.webp",
+  "/images/souq-auto.webp",
+  "/images/souq-ai-studio.webp",
+  "/images/souq-hero-flagship.webp",
 ];
 
 export function ServicesSwipe({ locale, limit }: { locale: Locale; limit?: number }) {

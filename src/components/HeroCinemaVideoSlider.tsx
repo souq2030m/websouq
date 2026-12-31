@@ -62,7 +62,7 @@ export function HeroCinemaVideoSlider({
 
   const videoUrl = config.heroVideoUrl || DEFAULT_HERO_VIDEO_URL;
   const resolved = useMemo(() => resolveHeroVideoSource(videoUrl), [videoUrl]);
-  const posterSrc = "/images/souq-hero-flagship.jpg";
+  const posterSrc = "/images/souq-hero-flagship.webp";
 
   useEffect(() => {
     setVideoFailed(false);

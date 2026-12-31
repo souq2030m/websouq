@@ -15,7 +15,7 @@ export function InviteSection({ locale }: { locale: Locale }) {
   const noMotion = motionStyle === "minimal";
   const title = section.customTitle || t.contactFlowTitle;
   const sub = section.customSubtitle || t.contactPreviewBody;
-  const media = section.image || "/images/souq-onboarding.jpg";
+  const media = section.image || "/images/souq-onboarding.webp";
 
   return (
     <CustomizableSection sectionId="invite" locale={locale}>

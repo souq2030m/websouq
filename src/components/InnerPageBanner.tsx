@@ -36,7 +36,7 @@ export function InnerPageBanner({
   bottomSlot,
 }: InnerPageBannerProps) {
   const isAr = locale === "ar";
-  const safeSrc = image?.trim() || "/images/souq-hero-flagship.jpg";
+  const safeSrc = image?.trim() || "/images/souq-hero-flagship.webp";
   const isDataOrExternal = safeSrc.startsWith("data:") || safeSrc.startsWith("http");
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);

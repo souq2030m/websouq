@@ -6,6 +6,9 @@ export const dynamic = "force-static";
 
 const paths = [
   "",
+  "/about",
+  "/services",
+  "/projects",
   "/themes",
   "/pricing",
   "/blog",
@@ -19,12 +22,12 @@ const paths = [
 ] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = siteConfig.siteUrl.replace(/\/$/, "");
+  const base = siteConfig.siteUrl;
   const now = new Date();
 
   return locales.flatMap((locale) =>
     paths.map((path) => {
-      const loc = `${base}/${locale}${path}/`;
+      const loc = `${base}/${locale}${path}`;
       return {
         url: loc,
         lastModified: now,
@@ -32,7 +35,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: path === "" ? 1 : path === "/contact" ? 0.9 : 0.75,
         alternates: {
           languages: Object.fromEntries(
-            locales.map((l) => [l, `${base}/${l}${path}/`]),
+            locales.map((l) => [l, `${base}/${l}${path}`]),
           ),
         },
       };

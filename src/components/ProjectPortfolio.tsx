@@ -27,7 +27,7 @@ export function ProjectPortfolio({ locale, showHeader = true, limit }: Props) {
   const projects = [
     {
       id: "showcase-gifts",
-      img: section.galleryImages?.[0] || section.image || "/images/souq-gifts.jpg",
+      img: section.galleryImages?.[0] || section.image || "/images/souq-gifts.webp",
       name: isAr ? t.project1NameAr : t.project1Name,
       cat: t.project1Cat,
       body: t.project1Body,
@@ -35,7 +35,7 @@ export function ProjectPortfolio({ locale, showHeader = true, limit }: Props) {
     },
     {
       id: "showcase-coffee",
-      img: section.galleryImages?.[1] || "/images/souq-coffee.jpg",
+      img: section.galleryImages?.[1] || "/images/souq-coffee.webp",
       name: isAr ? t.project2NameAr : t.project2Name,
       cat: t.project2Cat,
       body: t.project2Body,
@@ -43,7 +43,7 @@ export function ProjectPortfolio({ locale, showHeader = true, limit }: Props) {
     },
     {
       id: "showcase-auto",
-      img: section.galleryImages?.[2] || "/images/souq-auto.jpg",
+      img: section.galleryImages?.[2] || "/images/souq-auto.webp",
       name: isAr ? t.project3NameAr : t.project3Name,
       cat: t.project3Cat,
       body: t.project3Body,

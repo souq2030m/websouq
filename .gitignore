@@ -3,7 +3,9 @@ node_modules/
 coverage/
 .DS_Store
 *.log
+*.tsbuildinfo
 .env*
 !.env.example
-data/site-config.json
-data/uploads/
+data/
+.tmp/
+.aistudio/

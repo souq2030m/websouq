@@ -20,7 +20,7 @@ export default async function ProjectsPage({ params }: { params: Promise<{ local
         title={t.projectsPageTitle}
         subtitle={t.projectsPageSub}
         eyebrow={t.brand}
-        image="/images/souq-parallax-scale.jpg"
+        image="/images/souq-parallax-scale.webp"
         breadcrumbLabel={t.projectsPageTitle}
       />
       <OfferBanner locale={locale} />

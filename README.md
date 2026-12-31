@@ -1,44 +1,50 @@
-# Souq Platform — Marketing Website
+# Souq Point — Marketing Website
 
-Arabic-first bilingual marketing site for **Souq Platform / منصة سوق** (Saudi multi-store e-commerce SaaS).
+Arabic-first bilingual (AR/EN) Next.js site for **Souq Point / سوق بوينت** at `https://www.souq-point.com`.
 
-## Phase 1 rules
+## What runs on souq-point.com
 
-- **No database** — static/JAMstack marketing site
-- Deploy on **Vercel** first (free domain/hosting)
-- Move to **Hostinger** later without redesign (env-based platform URLs)
-- Global **theme tokens** for colors / fonts / backgrounds (`src/lib/theme.ts`)
-- Customers request invite here → Master sends `/store/register?invite=…` → Master gets notification on register
+| Path | Served by |
+|---|---|
+| `/`, `/ar/*`, `/en/*` | This marketing site (`/` opens `/ar`) |
+| `/master`, `/master/*` | Master Admin, proxied from `https://mieraf-ksa.com` |
+| `/assets/*` and other platform files | Proxied from `mieraf-ksa.com` (files in `public/` win) |
+| `/admin`, `/store/*`, `/join/*`, `/login`, `/?store=…` | Redirect to `mieraf-ksa.com` |
+| `/ar/sp-admin-gate` | Hidden login for this site's customizer |
 
-## Pages
-
-| Route | Page |
-|-------|------|
-| `/ar` `/en` | Home (hero, counters, services swipe, reviews, FAQ) |
-| `/ar/about` `/en/about` | About |
-| `/ar/services` `/en/services` | Services |
-| `/ar/projects` `/en/projects` | Live merchant projects |
-| `/ar/contact` `/en/contact` | Invite request + onboarding flow |
-
-Default locale: **Arabic (`ar`)**.
+Route lists live in `src/lib/env.ts`; rewrites live in `next.config.ts`.
 
 ## Local run
 
 ```bash
-npm install
-cp .env.example .env.local
+npm ci
+cp .env.example .env.local   # set NEXT_PUBLIC_SITE_URL=http://localhost:3000
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) → redirects to `/ar`.
+Checks before pushing: `npm run typecheck`, `npm run check:lean`, `npm run build`.
 
-## Vercel deploy
+## Deploy
 
-1. Push repo to GitHub
-2. Import in Vercel
-3. Set env vars from `.env.example`
-4. Optional: set `NEXT_PUBLIC_LEAD_WEBHOOK_URL` for form → Master notify (else mailto fallback)
+This app has server API routes, so it needs **Node.js hosting** (for example Hostinger Node.js Web App). Uploading static files over FTP is not enough.
 
-## Theme changes (later)
+1. Connect the `souq2030m/websouq` repo, branch `main`, to the Node.js app for `souq-point.com`.
+2. Build with `npm run build` and start with `npm run start`.
+3. Set the variables from `.env.example` before building. `NEXT_PUBLIC_*` values are fixed at build time.
+4. Set `SITE_DATA_DIR` to a writable folder outside the app so customizer content, uploads, and support tickets survive redeploys.
+5. Deploy the platform (`souq2030m/souq`) build that allows Master Admin on `souq-point.com`. An older platform build sends `/master` back to `mieraf-ksa.com`.
 
-Edit `src/lib/theme.ts` — all UI reads CSS variables. Ready for a future Theme Studio UI.
+## Folders
+
+| Folder | Contents |
+|---|---|
+| `src/app/[locale]/` | Pages |
+| `src/app/api/` | Server routes |
+| `src/components/<area>/` | UI components |
+| `src/lib/` | Helpers, data, server storage |
+| `src/i18n/` | Translations |
+| `public/images/`, `public/logos/`, `public/videos/` | Media |
+| `scripts/<area>/` | Reusable scripts |
+| `docs/` | Specs |
+
+Code and file rules: `.cursor/rules/lean-code.mdc`.

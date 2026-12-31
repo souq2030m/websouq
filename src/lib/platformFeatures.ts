@@ -1,6 +1,5 @@
 import type { Locale } from "@/i18n/config";
 
-export { clientBrands, partnerBrands, clientLogos, partnerLogos } from "@/lib/brandAssets";
 
 /** Marketing copy mapped to real Store/Master dashboard surfaces — no fake modules. */
 export type FeatureCard = {

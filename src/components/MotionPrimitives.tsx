@@ -4,60 +4,7 @@ import { motion, useReducedMotion } from "motion/react";
 import type { CSSProperties, ReactNode } from "react";
 import { easeOutExpo } from "@/lib/motion";
 
-export type SweepDirection = "up" | "down" | "left" | "right";
-
-/**
- * Bidirectional GPU scroll-reveal wrapper (animates smoothly on BOTH scroll down & scroll up).
- * Never hides images behind clip-path — uses subtle translateY + opacity with quick settling.
- */
-export function SweepReveal({
-  children,
-  direction = "up",
-  delay = 0,
-  duration = 0.48,
-  disabled = false,
-  className = "",
-  style,
-}: {
-  children: ReactNode;
-  direction?: SweepDirection;
-  delay?: number;
-  duration?: number;
-  disabled?: boolean;
-  className?: string;
-  style?: CSSProperties;
-}) {
-  const reduce = useReducedMotion();
-  if (reduce || disabled) {
-    return (
-      <div className={`sp-sweep-enter ${className}`} style={style}>
-        {children}
-      </div>
-    );
-  }
-
-  const initialOffset =
-    direction === "up"
-      ? { y: 24, x: 0 }
-      : direction === "down"
-        ? { y: -24, x: 0 }
-        : direction === "left"
-          ? { x: 24, y: 0 }
-          : { x: -24, y: 0 };
-
-  return (
-    <motion.div
-      initial={{ opacity: 0.18, ...initialOffset }}
-      whileInView={{ opacity: 1, x: 0, y: 0 }}
-      viewport={{ once: false, amount: 0.12 }}
-      transition={{ duration, delay: Math.min(delay, 0.22), ease: easeOutExpo }}
-      className={`sp-sweep-enter ${className}`}
-      style={style}
-    >
-      {children}
-    </motion.div>
-  );
-}
+type SweepDirection = "up" | "down" | "left" | "right";
 
 export function FullBleedMedia({
   src,

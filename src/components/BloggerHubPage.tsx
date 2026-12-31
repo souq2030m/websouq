@@ -278,7 +278,7 @@ export function BloggerHubPage({ locale }: { locale: Locale }) {
       {/* Editorial Blog Hero Banner with Heading & Subheading Overlay */}
       <InnerPageBanner
         locale={locale}
-        image={page.heroImage || "/images/banners/banner-blog-editorial.jpg"}
+        image={page.heroImage || "/images/banners/banner-blog-editorial.webp"}
         breadcrumbLabel={isAr ? "المدونة" : "Blog"}
         eyebrow={isAr ? page.eyebrowAr : page.eyebrowEn}
         eyebrowIcon={<BookOpen size={15} />}

@@ -20,10 +20,10 @@ import { SalePings } from "./SalePings";
 
 const STEP_ICONS: LucideIcon[] = [Package, Boxes, CreditCard, Truck];
 const STEP_IMAGES = [
-  "/images/souq-onboarding.jpg",
-  "/images/souq-ai-studio.jpg",
-  "/images/souq-gifts.jpg",
-  "/images/souq-coffee.jpg",
+  "/images/souq-onboarding.webp",
+  "/images/souq-ai-studio.webp",
+  "/images/souq-gifts.webp",
+  "/images/souq-coffee.webp",
 ];
 
 export function CursorTour({ locale }: { locale: Locale }) {
